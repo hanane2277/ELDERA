@@ -1,0 +1,9 @@
+# Keep LF endings for files executed inside Linux containers / bash.
+* text=auto
+*.sh  text eol=lf
+*.sql text eol=lf
+*.yml text eol=lf
+*.bat text eol=crlf
+*.xlsx binary
+*.png binary
+*.jpg binary

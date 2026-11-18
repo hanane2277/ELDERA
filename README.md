@@ -14,4 +14,20 @@ with a rule-based AI caregiver recommendation engine and Firebase Cloud Messagin
 | `docs/` | Planning (Gantt), screenshots checklist, test data, thesis material |
 | `CHANGES.md` | All design refinements made since PSM 1 |
 
-Setup instructions will be added here as each part is built.
+## 1. Database (MySQL 8.4 in Docker)
+
+Requirements: Docker Desktop running ("Engine running").
+
+```bash
+cp .env.example .env          # first time only (development passwords)
+docker compose up -d          # starts container "eldera-mysql" on port 3306
+bash database/tests/run_db_tests.sh   # 30 automated database tests
+```
+
+- Schema: `database/init/01_schema.sql` (12 tables) · Admin seed: `database/init/02_seed_admin.sql`
+  (the development admin email/password are written in the comment at the top of that file).
+- The `init` scripts run **only when the data volume is empty**. To rebuild the database from scratch:
+  `docker compose down -v && docker compose up -d`
+- Connect with MySQL Workbench / DBeaver: host `127.0.0.1`, port `3306`, user/password from `.env`.
+
+Setup instructions for the backend and the Android app are added as each part is built.

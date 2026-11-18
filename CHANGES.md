@@ -74,7 +74,7 @@ Use case IDs refer to the PSM 1 thesis (UC001–UC020). New use cases start at U
 ### CR-06 · Emergency SOS (UC003, TC002)
 - Trigger with a **confirmation dialog** (as UC003) — the "press and hold 3 seconds" in STD TC002 is removed.
 - **Cancel SOS** added as UC003 AF2 → status enum is now `active / resolved / cancelled`.
-- **Recipients:** all **approved linked family members** + **approved caregivers**: the caregivers currently assigned to that elderly user plus approved, available caregivers within 10 km. Each gets an FCM push and an in-app notification.
+- **Recipients (confirmed by student, 18 Nov 2026):** (1) caregivers currently `assigned`/`in_progress` for that elderly user, (2) approved, available caregivers within 10 km, (3) all approved linked family members. Each gets an FCM push and an in-app notification.
 - If nobody can be notified, the elderly user sees a warning with the suggestion to call emergency services (replaces the contradictory AF1/EF2).
 - **Docs:** UC003, TC002_01/02, SD002, AD003, data dictionary.
 
@@ -108,19 +108,28 @@ Use case IDs refer to the PSM 1 thesis (UC001–UC020). New use cases start at U
 
 ---
 
-## C. Database changes (summary — full ERD v2 comes with the code)
+## C. Database changes (implemented in `database/init/01_schema.sql`, Sprint 1)
+
+PSM 1 had 7 tables; PSM 2 has **12**. Naming changed to `snake_case` (MySQL convention).
 
 | Table | Change |
 |---|---|
-| `user` | + `latitude`, `longitude`, `is_active`, `approval_status` (replaces `isApproved`), `rating_avg`, `rating_count`; − `linkedElderlyID`, `relationship`, `location`, `rating`; `userType` limited to `elderly, caregiver, family, admin` |
-| `service_request` | + `request_type ENUM(service, companionship)`, `service_category`, `scheduled_at`, `duration_minutes`, `activity`, `latitude`, `longitude`, `created_at`, `updated_at`; status enum per CR-01 (`requestDate` → `created_at`) |
-| `caregiver_recommendation` | + `distance_km`, `offer_status ENUM(waiting, offered, accepted, declined, expired)`, `offered_at`, `responded_at` |
-| `sos_alert` | + `latitude`, `longitude`, `cancelled_at`, `resolved_at`; status `active/resolved/cancelled` |
-| `medication_reminder` → `medication` + `medication_schedule` + `medication_log` | medicine, its daily times, and taken/missed/snoozed log |
-| `family_link` (new) | `family_id`, `elderly_id`, `relationship`, `status ENUM(pending, approved, rejected)` |
-| `caregiver_rating` (new) | `request_id`, `elderly_id`, `caregiver_id`, `stars 1–5`, `comment` |
-| `device_token` (new) | FCM tokens |
-| `notification`, `chat_message` | unchanged apart from naming (snake_case) |
+| `User` → `users` | + `latitude`, `longitude`, `is_active`, `approval_status` (replaces `isApproved`), `rating_avg`, `rating_count`, `emergency_contact_phone`, `updated_at`; `password` → `password_hash`; `experience` → `experience_years`; `availability` → `is_available`; `permissions` → `admin_permissions`; − `linkedElderlyID`, `relationship` (moved to `family_link`), `location` (now lat/lng + `address`), `rating` (now computed average). CHECK constraint: only caregivers have `approval_status`. |
+| `service_request` | + `request_type ENUM(service, companionship)`, `service_category`, `activity`, `scheduled_at`, `duration_minutes`, `address`, `latitude`, `longitude`, `created_at` (was `requestDate`), `updated_at`, `started_at`, `completed_at`, `cancelled_at`; status enum per CR-01 |
+| `caregiver_recommendation` | `rank` → `rank_position` (`RANK` is a reserved word in MySQL 8); + `distance_km`, `offer_status ENUM(waiting, offered, accepted, declined, expired)`, `offered_at`, `responded_at`; score 0–100, rank 1–5 enforced |
+| `sos_alert` | `location` → `latitude`, `longitude`, `address`; + `resolved_at`, `resolved_by`, `cancelled_at`; status `active/resolved/cancelled` |
+| `MedicationReminder` → `medication` + `medication_schedule` + `medication_log` | medicine (with `created_by`), its daily `time_of_day` values, and a taken/missed log with `reminder_count`, `snooze_count`, `acknowledged_at` (one row per dose, unique) |
+| `family_link` (new) | `family_id`, `elderly_id`, `relationship`, `status ENUM(pending, approved, rejected)`, `requested_at`, `responded_at` |
+| `caregiver_rating` (new) | `request_id` (unique — one rating per request), `elderly_id`, `caregiver_id`, `stars 1–5`, `comment` |
+| `device_token` (new) | FCM tokens, several per user |
+| `notification` | + `title`, `related_id` |
+| `chat_message` | unchanged apart from naming; CHECK sender ≠ receiver |
+
+Additional database decisions:
+- **CR-12 · Data integrity in the database, not only in code:** CHECK constraints (MySQL 8.0.16+) for lat/lng ranges, rating 1–5, score 0–100, rank 1–5, request duration 15–720 min, "taken" log needs an acknowledgement time, service requests need a category.
+- **CR-13 · Times stored in UTC** (`DATETIME`, server time zone +00:00); medication `time_of_day` is the elderly user's local time because reminders fire on the phone.
+- **CR-14 · Emergency contact phone** added next to the emergency contact name so the SOS screen can offer a "call" button.
+- **CR-15 · Admin seed:** one admin (`admin@eldera.test`) inserted by `02_seed_admin.sql` with a bcrypt (cost 12) hash; there is no API to create admins.
 
 ---
 
@@ -132,7 +141,7 @@ Use case IDs refer to the PSM 1 thesis (UC001–UC020). New use cases start at U
 | JDK | ≥ 11 | **21** (Android Studio bundles its own JBR) | current Android Gradle Plugin needs ≥ 17 |
 | Android UI | not specified | **Jetpack Compose + MVVM + Repository** | modern recommended stack; clean layer split for Chapter 5 |
 | Android SDK | API ≥ 26 | minSdk **26**, compile/target **current SDK** | keeps Android 8.0+ requirement |
-| MySQL | installed locally | **MySQL 8 in Docker (docker compose)** | one-command reproducible setup |
+| MySQL | 8.0, installed locally | **MySQL 8.4 LTS in Docker (`docker-compose.yml`)** | one-command reproducible setup; 8.4 is the current long-term-support release |
 | Real-time chat | not specified | **Socket.IO** | real-time requirement of UC011 |
 | HTTPS | everywhere | HTTP on the local dev network (debug build only); HTTPS when deployed to cloud | no certificate on a local laptop server |
 | Test device | physical Android device | **Android Emulator (API 37)**; physical device when available | no dedicated phone |
