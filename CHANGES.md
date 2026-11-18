@@ -1,0 +1,156 @@
+# ELDERA — Design Refinements (PSM 1 → PSM 2)
+
+This file records every change made to the PSM 1 (FYP1) design during PSM 2 implementation.
+Use it when writing Chapter 5 (Implementation) / Chapter 6 (Conclusion) and when updating the
+SRS / SDD / STD with the `templates_FYP2` templates.
+
+Each entry: **ID · what PSM 1 said · what PSM 2 does · why · documents to update**.
+
+Use case IDs refer to the PSM 1 thesis (UC001–UC020). New use cases start at UC021.
+
+---
+
+## A. New use cases
+
+| ID | Name | Actor(s) | Reason |
+|---|---|---|---|
+| UC021 | Update Service Progress | Caregiver | PSM 1 state machine had `InProgress` / `Completed` but no use case moved a request into them. Caregiver now taps **Start Service** and **Complete Service**. |
+| UC022 | Rate Caregiver | Elderly User | `rating` was used by the AI recommendation but nothing ever set it. After a request is `completed` the elderly user gives 1–5 stars + optional comment. |
+| UC023 | Manage Medication | Elderly User, Family Member (approved link), Caregiver (with an active request for that elderly user) | PSM 1 only had *Receive* Medication Reminder; no one could create the schedule. |
+| UC024 | Respond to Link Request | Elderly User | Family linking now needs the elderly user's approval (privacy). |
+
+---
+
+## B. Changes to existing use cases
+
+### CR-01 · Service request lifecycle (UC005, UC006, UC009, UC012, UC013, State Machine)
+- **PSM 1:** DB enum `pending/assigned/completed/cancelled`; state machine had `Pending/Recommended/Assigned/InProgress/Completed/Cancelled` — inconsistent.
+- **PSM 2:** one lifecycle used everywhere:
+  `pending → recommended → assigned → in_progress → completed`, plus `cancelled`.
+  - `pending` — request saved, no caregiver offered yet (or every offered caregiver declined).
+  - `recommended` — offered to one caregiver, waiting for accept/decline.
+  - `assigned` — caregiver accepted.
+  - `in_progress` / `completed` — set by the caregiver (UC021).
+- **Fixes TC004_01 / TC005_01:** selecting a caregiver sets `recommended`, not `assigned`; it becomes `assigned` only after the caregiver accepts (as UC005 already said).
+- **Docs:** SRS state diagram, ERD enum, data dictionary, STD TC004/TC005/TC008.
+
+### CR-02 · Caregiver declines (UC009, UC005 AF1)
+- **PSM 1:** UC009 said "back to Pending + new recommendation"; TC008_02 said "reassigned to next ranked caregiver". Contradictory.
+- **PSM 2:** **automatic forwarding** to the next caregiver in the stored Top-5 list.
+  - Also forwarded automatically if the caregiver does **not respond within 30 minutes**.
+  - Elderly user gets a notification each time ("Sarah is unavailable, we sent your request to Michael").
+  - If all 5 decline / time out → status returns to `pending` and the elderly user is told "No caregiver available, please try again later".
+- **Why automatic:** elderly users should not have to repeat the selection (usability NFR: few taps); the ranked list already exists in `caregiver_recommendation`.
+- **Docs:** UC009 AF1, UC005 AF1, TC008_02, sequence/activity diagrams SD008/AD009.
+
+### CR-03 · Cancelling a request (UC013)
+- **PSM 1:** UC013 EF1 "assigned requests cannot be cancelled", but the state machine allowed `Assigned → Cancelled`.
+- **PSM 2:** cancel is allowed while status is `pending`, `recommended` or `assigned`. Not allowed once `in_progress` or `completed` ("cannot cancel" message). If a caregiver was assigned/offered, they are notified.
+- **Why:** an elderly user's plans change; blocking cancel after acceptance would leave a caregiver travelling for nothing. Once service has started, cancellation no longer makes sense.
+- **Docs:** UC013 EF1, TC012_02, state diagram (already correct).
+
+### CR-04 · Rule-based AI recommendation (UC007, SDD Algorithm Viewpoint, TC006)
+- **PSM 1:** weights Availability 30 % / Proximity 30 % / Rating 25 % / Experience 15 %, while availability was *also* a filter (so it never changed the ranking). Proximity used a text `location` field.
+- **PSM 2:**
+  1. **Filter** (hard rules): role = caregiver, `approval_status = approved`, `is_active`, `is_available = true`, distance ≤ **10 km** (Haversine on GPS lat/lng), and no other `assigned`/`in_progress` request overlapping the requested time.
+  2. **Score** (availability removed, remaining weights re-normalised to 100 %):
+
+     | Criterion | PSM 1 weight | PSM 2 weight | Normalised value (0–1) |
+     |---|---|---|---|
+     | Proximity | 30 % | **42.86 %** (30/70) | `1 − distance_km / 10` |
+     | Rating | 25 % | **35.71 %** (25/70) | `avg_rating / 5` (no ratings yet → 3/5 = 0.6, neutral) |
+     | Experience | 15 % | **21.43 %** (15/70) | `min(years, 20) / 20` |
+
+     `score = round(100 × Σ weight × value)` → shown as "Score 0–100" on the recommendation screen.
+  3. **Rank** descending; ties broken by higher rating, then shorter distance.
+  4. Return **Top-5**; store all 5 in `caregiver_recommendation` with rank (used for automatic forwarding, CR-02).
+- `specialization` is shown on the caregiver card but not scored (kept out of scope).
+- **Docs:** Chapter 2 §2.5.4, SDD algorithm table, TC006 (recalculate expected ranks with new formula), EP/BVA on distance (0, 9.99, 10, 10.01 km).
+
+### CR-05 · Location (UC003, UC005, UC007)
+- **PSM 1:** `location VARCHAR(255)` only.
+- **PSM 2:** `latitude DECIMAL(9,6)`, `longitude DECIMAL(9,6)` on user (caregivers update theirs from the phone GPS), on service requests and on SOS alerts; text `address` kept for display.
+
+### CR-06 · Emergency SOS (UC003, TC002)
+- Trigger with a **confirmation dialog** (as UC003) — the "press and hold 3 seconds" in STD TC002 is removed.
+- **Cancel SOS** added as UC003 AF2 → status enum is now `active / resolved / cancelled`.
+- **Recipients:** all **approved linked family members** + **approved caregivers**: the caregivers currently assigned to that elderly user plus approved, available caregivers within 10 km. Each gets an FCM push and an in-app notification.
+- If nobody can be notified, the elderly user sees a warning with the suggestion to call emergency services (replaces the contradictory AF1/EF2).
+- **Docs:** UC003, TC002_01/02, SD002, AD003, data dictionary.
+
+### CR-07 · Medication reminders (UC004, new UC023, TC003)
+- **Who adds medicines:** elderly user, approved linked family member, or a caregiver with an active request for that elderly user.
+- **Schedule:** a medicine has one or more **times of day**, repeated **daily** (e.g. 08:00, 14:00, 20:00).
+- **Reminders are local** (Android `AlarmManager`) so they work even without internet; **acknowledgements are saved on the server** (synced when online).
+- Reminder popup has **Mark as Taken** and **Snooze 15 min**. If ignored, it repeats automatically after **15 min**. If the second reminder is also ignored → logged as `missed` and linked family members are notified (UC004 EF1).
+- Note: this slightly relaxes the PSM 1 NFR "no offline functionality" (reminders fire offline; everything else still needs internet).
+- **Docs:** UC004 flows, new UC023 description + diagrams, TC003_01/02, ERD.
+
+### CR-08 · Family linking (UC018, new UC024)
+- **PSM 1:** linking was immediate (anyone knowing an email could monitor an elderly user); DB had a single `linkedElderlyID` while the class diagram said 1..*.
+- **PSM 2:** family member sends a link request (elderly email) → elderly user **approves or rejects** (UC024). Many-to-many: one family member can link to several elderly users and an elderly user can have several family members.
+- **Docs:** UC018, TC016, ERD, class diagram.
+
+### CR-09 · Chat (UC011)
+- Real-time via **Socket.IO** (messages also saved in MySQL; history loaded via REST).
+- **Contacts rule:** elderly ↔ approved linked family; elderly ↔ caregivers who have (or had) an assigned request with them; family ↔ those same caregivers. Admin has no chat.
+
+### CR-10 · Accounts, roles and admin (UC001, UC002, UC010, UC019)
+- Registration offers only **Elderly User / Caregiver / Family Member**. **Admin accounts are seeded** in the database (no public admin sign-up — security).
+- Login with **email + password**; password policy ≥ 8 characters with at least one letter and one digit; Confirm Password field on registration.
+- After successful registration the user returns to the **Login** screen (UC001) — TC001_01 corrected.
+- Caregiver approval: boolean `isApproved` → `approval_status ENUM(pending, approved, rejected)` (a boolean could not represent "rejected"). A pending caregiver can log in but only sees a "waiting for approval" screen.
+- Admin "delete user" = **deactivate** (`is_active = false`, soft delete) — column added.
+
+### CR-11 · Notifications (UC017)
+- Firebase Cloud Messaging; device tokens stored in a `device_token` table (one user may have several devices).
+- Every notification is also stored in `notification` so the in-app list works even if a push was missed.
+
+---
+
+## C. Database changes (summary — full ERD v2 comes with the code)
+
+| Table | Change |
+|---|---|
+| `user` | + `latitude`, `longitude`, `is_active`, `approval_status` (replaces `isApproved`), `rating_avg`, `rating_count`; − `linkedElderlyID`, `relationship`, `location`, `rating`; `userType` limited to `elderly, caregiver, family, admin` |
+| `service_request` | + `request_type ENUM(service, companionship)`, `service_category`, `scheduled_at`, `duration_minutes`, `activity`, `latitude`, `longitude`, `created_at`, `updated_at`; status enum per CR-01 (`requestDate` → `created_at`) |
+| `caregiver_recommendation` | + `distance_km`, `offer_status ENUM(waiting, offered, accepted, declined, expired)`, `offered_at`, `responded_at` |
+| `sos_alert` | + `latitude`, `longitude`, `cancelled_at`, `resolved_at`; status `active/resolved/cancelled` |
+| `medication_reminder` → `medication` + `medication_schedule` + `medication_log` | medicine, its daily times, and taken/missed/snoozed log |
+| `family_link` (new) | `family_id`, `elderly_id`, `relationship`, `status ENUM(pending, approved, rejected)` |
+| `caregiver_rating` (new) | `request_id`, `elderly_id`, `caregiver_id`, `stars 1–5`, `comment` |
+| `device_token` (new) | FCM tokens |
+| `notification`, `chat_message` | unchanged apart from naming (snake_case) |
+
+---
+
+## D. Technology / environment changes
+
+| Item | PSM 1 | PSM 2 | Why |
+|---|---|---|---|
+| Node.js | ≥ 14 | **24 LTS** (installed) | 14 is end-of-life |
+| JDK | ≥ 11 | **21** (Android Studio bundles its own JBR) | current Android Gradle Plugin needs ≥ 17 |
+| Android UI | not specified | **Jetpack Compose + MVVM + Repository** | modern recommended stack; clean layer split for Chapter 5 |
+| Android SDK | API ≥ 26 | minSdk **26**, compile/target **current SDK** | keeps Android 8.0+ requirement |
+| MySQL | installed locally | **MySQL 8 in Docker (docker compose)** | one-command reproducible setup |
+| Real-time chat | not specified | **Socket.IO** | real-time requirement of UC011 |
+| HTTPS | everywhere | HTTP on the local dev network (debug build only); HTTPS when deployed to cloud | no certificate on a local laptop server |
+| Test device | physical Android device | **Android Emulator (API 37)**; physical device when available | no dedicated phone |
+| Language | — | English only | |
+| Schedule | 4 sprints × ~3 weeks | 4 sprints in **1 Oct – 10 Dec 2026** (see `docs/planning`) | actual PSM 2 deadline |
+
+---
+
+## E. PSM 1 documentation errors to fix when updating the reports
+
+1. STD TC011–TC019 bodies are copies of the SOS test — rewrite for their real use cases.
+2. STD use-case numbers are shifted by one vs. SRS (STD UC002 = SOS, SRS UC003 = SOS); TC009 "Manage Users" actually tests caregiver approval.
+3. Chapter 4 summary says "ten sequence / eleven activity diagrams" — report has 19 SD and 20 AD. SDD labels AD007 twice.
+4. "Tables 4.11–4.17" in §4.4.2 should be "Tables 4.21–4.27".
+5. Sprint naming: Ch 4/5 say survey = Sprint 1, design = Sprint 2, Objective 3/4 = Sprint 3/4; Ch 3 says PSM 1 = Sprint 0 and PSM 2 = Sprints 1–4.
+6. Survey: "30 participants" but most percentages use 29 as denominator; "22 respondents" to the satisfaction question vs 41.4 % prior users; Objective 1 mentions interviews that were not done.
+7. Three project names used (ELDERA / Smart Elder Care Mobile Application / Smart Elderly Care System using AI) — pick one.
+8. Matric number QIU231SECJ005 vs QIU230005 (Appendix E).
+9. Appendix E lists a "Waterfall Methodology Justification" prompt although Scrum was chosen.
+10. STD template requires **Actual Result + Pass/Fail** and **Test Approach Analysis (EP/BVA)** — missing in PSM 1 STD.
+11. Add a separate **Problem Statement** section to Chapter 1 (sample PSM 2 thesis has one).

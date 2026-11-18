@@ -1,0 +1,34 @@
+# OS / editors
+.DS_Store
+Thumbs.db
+.vscode/
+*.log
+
+# Secrets
+.env
+*.env.local
+backend/firebase-service-account*.json
+android/app/google-services.json
+
+# Node
+node_modules/
+coverage/
+
+# Android / Gradle
+.gradle/
+.idea/
+*.iml
+local.properties
+android/build/
+android/app/build/
+android/**/build/
+captures/
+.externalNativeBuild/
+.cxx/
+*.apk
+*.aab
+*.keystore
+!debug.keystore
+
+# Office temp files
+~$*
