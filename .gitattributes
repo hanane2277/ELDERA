@@ -7,3 +7,5 @@
 *.xlsx binary
 *.png binary
 *.jpg binary
+gradlew text eol=lf
+*.kts text eol=lf
