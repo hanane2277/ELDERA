@@ -32,3 +32,6 @@ captures/
 
 # Office temp files
 ~$*
+
+# Kotlin 2.x compiler caches
+.kotlin/

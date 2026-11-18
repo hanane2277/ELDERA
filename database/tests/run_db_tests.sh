@@ -47,6 +47,8 @@ for i in $(seq 1 60); do
 done
 [ "$st" = "healthy" ] || { echo "Container not healthy (status: $st). Run: docker compose up -d"; exit 1; }
 
+USERS_BEFORE=$(sql "SELECT COUNT(*) FROM users")
+
 echo; echo "== Structure"
 expect_value "DB01 all 12 tables exist" \
   "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='$DB' AND table_name IN ('users','family_link','service_request','caregiver_recommendation','caregiver_rating','sos_alert','medication','medication_schedule','medication_log','notification','chat_message','device_token')" "12"
@@ -119,7 +121,7 @@ expect_fail "DB29 chat message to yourself is rejected" \
   "$ELDERLY; INSERT INTO chat_message (sender_id,receiver_id,content) VALUES (@e,@e,'hi')" "ck_chat_not_self"
 
 echo; echo "== Clean-up check"
-expect_value "DB30 tests left no extra users behind" "SELECT COUNT(*) FROM users" "1"
+expect_value "DB30 tests left no extra users behind (all test data rolled back)" "SELECT COUNT(*) FROM users" "$USERS_BEFORE"
 
 echo
 echo "Result: $PASS passed, $FAIL failed"

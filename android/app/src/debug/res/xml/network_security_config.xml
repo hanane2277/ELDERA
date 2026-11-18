@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- DEBUG builds only (overrides src/main): the local development backend runs over
+     plain HTTP on the PC (CHANGES.md, section D), reached from the emulator via 10.0.2.2
+     or from a phone on the same Wi-Fi via the PC's LAN IP. Release builds stay HTTPS-only. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>
