@@ -106,6 +106,21 @@ Use case IDs refer to the PSM 1 thesis (UC001–UC020). New use cases start at U
 - Firebase Cloud Messaging; device tokens stored in a `device_token` table (one user may have several devices).
 - Every notification is also stored in `notification` so the in-app list works even if a push was missed.
 
+### CR-16 · Backend implementation decisions (Sprint 1)
+- **Layered backend:** `routes → (validation middleware) → service → repository → MySQL`. PSM 1 only said "controllers". Each layer has one job, so every layer can be explained (and screenshotted) separately in Chapter 5.
+- **Input validation library:** `zod` v4 schemas for every request. `details` lists every invalid field so the app can show the message under the right text box.
+- **Uniform error format** `{ error: { code, message, details } }` with stable codes (see `backend/API.md`).
+- **JWT:** HS256, valid **7 days** (elderly users should not have to log in every day). The token holds only the user id and role. On every request the user is reloaded from the database, so a **deactivated account is locked out immediately** even if its token has not expired.
+- **Password hashing:** bcrypt, cost 12, plus the password policy from CR-10. Maximum 72 characters, because bcrypt ignores anything beyond 72 bytes.
+- **Login security:** the same message ("Invalid email or password") for an unknown email and for a wrong password, so attackers cannot discover registered emails. Max **10 login attempts per IP per 15 minutes** (HTTP 429).
+- **Security headers** with `helmet`; JSON body limited to 100 KB; all SQL is parameterised (prevents SQL injection).
+- **Profile (UC014):** a user **cannot change their own email or role** (email is the login identifier). An admin can correct an email (UC010). A **Change Password** function was added to UC014; PSM 1 had none.
+- **RBAC on data, not only on endpoints:** each role can only set its own fields. A caregiver cannot store medical notes; an elderly user cannot set experience years.
+- **Admin (UC010):** admins manage elderly / caregiver / family accounts but **cannot edit or deactivate other admins**. "Delete" = deactivate (soft delete), and re-activation is possible.
+- **Approve caregiver (UC019):** an optional rejection **reason** is sent to the caregiver. Repeating the same decision returns 409. The approval/rejection is stored as an in-app notification; FCM push is added in Sprint 3 (CR-11).
+- **Pending caregivers can log in** and only see a "waiting for approval" screen (CR-10). A `requireApprovedCaregiver` middleware is ready for the Sprint 2 caregiver features.
+- **Automated tests** use a separate `eldera_test` database that is built from the same SQL files as Docker, so tests never touch the development data.
+
 ---
 
 ## C. Database changes (implemented in `database/init/01_schema.sql`, Sprint 1)
@@ -143,6 +158,8 @@ Additional database decisions:
 | Android SDK | API ≥ 26 | minSdk **26**, compile/target **current SDK** | keeps Android 8.0+ requirement |
 | MySQL | 8.0, installed locally | **MySQL 8.4 LTS in Docker (`docker-compose.yml`)** | one-command reproducible setup; 8.4 is the current long-term-support release |
 | Real-time chat | not specified | **Socket.IO** | real-time requirement of UC011 |
+| Express | "latest" | **Express 5** | native async error handling |
+| Backend testing | Postman only | **Jest + Supertest** automated tests, **plus** a Postman collection for manual testing | repeatable regression tests; evidence for the STD |
 | HTTPS | everywhere | HTTP on the local dev network (debug build only); HTTPS when deployed to cloud | no certificate on a local laptop server |
 | Test device | physical Android device | **Android Emulator (API 37)**; physical device when available | no dedicated phone |
 | Language | — | English only | |

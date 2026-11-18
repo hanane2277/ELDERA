@@ -30,4 +30,20 @@ bash database/tests/run_db_tests.sh   # 30 automated database tests
   `docker compose down -v && docker compose up -d`
 - Connect with MySQL Workbench / DBeaver: host `127.0.0.1`, port `3306`, user/password from `.env`.
 
-Setup instructions for the backend and the Android app are added as each part is built.
+## 2. Backend (Node.js + Express)
+
+Requirements: Node.js 20+ (24 installed), database container running.
+
+```bash
+cd backend
+npm install                   # first time only
+cp .env.example .env          # first time only, then put a long random JWT_SECRET in it
+npm test                      # 78 automated tests (uses a separate eldera_test database)
+npm run dev                   # starts the API on http://localhost:3000 (auto-restart on save)
+```
+
+- Health check: open http://localhost:3000/api/health in a browser → `"database":"connected"`.
+- Endpoints and validation rules: [`backend/API.md`](backend/API.md).
+- Manual testing: import `backend/postman/ELDERA_Sprint1.postman_collection.json` into Postman and run the requests top to bottom.
+
+Setup instructions for the Android app are added when it is built.
