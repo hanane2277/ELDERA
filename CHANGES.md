@@ -121,6 +121,22 @@ Use case IDs refer to the PSM 1 thesis (UC001–UC020). New use cases start at U
 - **Pending caregivers can log in** and only see a "waiting for approval" screen (CR-10). A `requireApprovedCaregiver` middleware is ready for the Sprint 2 caregiver features.
 - **Automated tests** use a separate `eldera_test` database that is built from the same SQL files as Docker, so tests never touch the development data.
 
+### CR-17 · Android ↔ backend connection during development
+- **PSM 1:** not specified (HTTPS everywhere).
+- **Found during testing (18 Nov 2026):** on Android 17 (API 37) the app could not open a connection to `10.0.2.2` (the emulator's alias for the PC), while the same address worked from the emulator shell. Apps targeting API 37 are restricted from reaching local-network addresses.
+- **PSM 2:** the debug app talks to `http://127.0.0.1:3000/api/` and the device port is forwarded to the PC with `adb reverse tcp:3000 tcp:3000`. A Gradle task (`adbReverse`) runs this automatically before every debug build, also from Android Studio's Run button. This works for the emulator **and** for a phone connected by USB. The address can be overridden with `API_BASE_URL` in `android/local.properties`.
+- Cleartext HTTP is allowed **only in debug builds** (`src/debug/res/xml/network_security_config.xml`); release builds are HTTPS-only.
+
+### CR-18 · Android app architecture (Sprint 1)
+- **Single activity + Jetpack Compose + Navigation Compose** with type-safe routes; **MVVM** (one ViewModel per screen exposing a `StateFlow` UI state) and the **Repository** pattern (`AuthRepository`, `ProfileRepository`, `AdminRepository`) over Retrofit.
+- **Manual dependency injection** (`AppContainer`) instead of a DI framework: fewer libraries, easier to explain.
+- **Session:** the JWT is stored with DataStore; on start the Splash screen validates it with `GET /auth/me` and goes straight to the role's dashboard (the user stays logged in for 7 days). If the server answers 401 / account deactivated, the app logs out automatically and shows the reason on the Login screen.
+- **Client-side validation mirrors the backend rules** (instant feedback); server field errors are shown under the matching text field.
+- **Senior-friendly UI rules implemented:** no text smaller than 16 sp, buttons at least 56 dp high, high-contrast blue/white, SOS always first on the elderly dashboard, Show/Hide button on password fields, confirmation dialogs for logout / deactivate / reject.
+- **Registration is two steps:** choose role (big cards) → form showing only that role's fields.
+- Dashboard tiles of features from later sprints open a "coming in the next version" dialog instead of doing nothing.
+- **Admin panel:** Users tab (search, role filter, paging) and Pending tab (approve / reject with reason). Both reload automatically whenever the screen is shown again.
+
 ---
 
 ## C. Database changes (implemented in `database/init/01_schema.sql`, Sprint 1)
@@ -154,8 +170,10 @@ Additional database decisions:
 |---|---|---|---|
 | Node.js | ≥ 14 | **24 LTS** (installed) | 14 is end-of-life |
 | JDK | ≥ 11 | **21** (Android Studio bundles its own JBR) | current Android Gradle Plugin needs ≥ 17 |
-| Android UI | not specified | **Jetpack Compose + MVVM + Repository** | modern recommended stack; clean layer split for Chapter 5 |
-| Android SDK | API ≥ 26 | minSdk **26**, compile/target **current SDK** | keeps Android 8.0+ requirement |
+| Android UI | not specified | **Jetpack Compose + MVVM + Repository** (CR-18) | modern recommended stack; clean layer split for Chapter 5 |
+| Android SDK | API ≥ 26 | minSdk **26**, compile/target **37** (Android 17) | keeps Android 8.0+ requirement |
+| Android build | — | AGP 9.1, Gradle 9.3.1, Kotlin 2.4, Compose BOM 2026.08, Retrofit 3, kotlinx.serialization, DataStore | current stable versions |
+| Android testing | — | JUnit 4 + kotlinx-coroutines-test + OkHttp MockWebServer (29 unit/integration tests) | ViewModels and data layer tested without a device |
 | MySQL | 8.0, installed locally | **MySQL 8.4 LTS in Docker (`docker-compose.yml`)** | one-command reproducible setup; 8.4 is the current long-term-support release |
 | Real-time chat | not specified | **Socket.IO** | real-time requirement of UC011 |
 | Express | "latest" | **Express 5** | native async error handling |

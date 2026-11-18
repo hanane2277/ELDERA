@@ -46,4 +46,22 @@ npm run dev                   # starts the API on http://localhost:3000 (auto-re
 - Endpoints and validation rules: [`backend/API.md`](backend/API.md).
 - Manual testing: import `backend/postman/ELDERA_Sprint1.postman_collection.json` into Postman and run the requests top to bottom.
 
-Setup instructions for the Android app are added when it is built.
+## 3. Android app (Kotlin, Jetpack Compose)
+
+Requirements: Android Studio, an emulator (or a phone connected by USB with USB debugging on),
+the database and backend running.
+
+1. Android Studio → **Open** → select the `android` folder → wait for Gradle sync.
+2. Start the emulator (Device Manager → ▶).
+3. Press **Run ▶**. The build automatically runs `adb reverse tcp:3000 tcp:3000`, so the app reaches
+   the backend on this PC at `http://127.0.0.1:3000/api/` (see CHANGES.md CR-17).
+
+Command line alternative (from `android/`):
+
+```bash
+./gradlew installDebug        # build + install on the running emulator/phone
+./gradlew testDebugUnitTest   # 29 unit tests
+```
+
+Development accounts: the admin is seeded (see `database/init/02_seed_admin.sql`); create other users
+with the app's **Create an account** screen.
