@@ -12,7 +12,14 @@ show line numbers, max ~40 lines per screenshot.
 - [ ] `env-backend-running.png` — terminal with `npm run dev` showing the server started
 
 ## Sprint 1 — User Management
-- (filled in when Sprint 1 code is done)
+
+### Part 1: Database
+- [ ] `s1-db-docker.png` — Docker Desktop → Containers, `eldera-mysql` running (green)
+- [ ] `s1-db-tests.png` — Git Bash: `bash database/tests/run_db_tests.sh`, showing "Result: 30 passed, 0 failed"
+- [ ] `s1-db-schema-users.png` — `database/init/01_schema.sql`, the `CREATE TABLE users` block (≈ lines 13–55)
+- [ ] `s1-db-schema-request.png` — `01_schema.sql`, `CREATE TABLE service_request` + `caregiver_recommendation` (≈ lines 78–140)
+- [ ] `s1-db-erd.png` — MySQL Workbench → Database → Reverse Engineer → all 12 tables (this is the new ERD v2 for Chapter 4 / SDD)
+- [ ] `s1-db-admin-seed.png` — Workbench query `SELECT user_id,name,email,user_type,LEFT(password_hash,20) FROM users;` showing the hashed admin password
 
 ## Sprint 2 — Care Services
 - (filled in when Sprint 2 code is done; must include the recommendation engine scoring function)
