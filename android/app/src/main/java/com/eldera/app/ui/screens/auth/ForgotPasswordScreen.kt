@@ -60,7 +60,6 @@ fun ForgotPasswordScreen(onBack: () -> Unit, onDone: (String) -> Unit) {
                     error = s.errors["identifier"], keyboardType = KeyboardType.Email, imeAction = ImeAction.Done)
                 PrimaryButton("Send Code", vm::sendCode, loading = s.isLoading)
             } else {
-                s.infoMessage?.let { MessageBanner(it, isError = false) }
                 Text("Check your email for the 6-digit code, then choose a new password.",
                     style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 ElderaTextField(s.code, vm::onCodeChange, "6-digit code", error = s.errors["code"],
