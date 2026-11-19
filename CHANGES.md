@@ -143,6 +143,12 @@ All 48 manual test steps of `docs/testing/SPRINT1_TEST_GUIDE.md` passed. Two usa
 2. **Hidden spaces in passwords** — a leading space in *Confirm new password* produced "Passwords do not match" although both values looked identical. Now: (a) a password may not start or end with a space ("Password cannot start or end with a space"), enforced in the app **and** the backend; (b) when the two values differ only by such a space the app says "Remove the extra space at the start or end".
 - Tests added: backend 78 → 81, Android 29 → 30.
 
+### CR-20 · App icon: illustration of the student's grandmother (19 Nov 2026)
+- **PSM 1:** generic icon (white heart + red cross).
+- **PSM 2:** ELDERA was inspired by the student's grandmother. Her photo was turned into a line-art illustration with Google Gemini (`docs/branding/eldera_icon_art.webp`); the whole circular picture is used as the **adaptive launcher icon** (option "J": picture inside the 66 dp safe circle on a white background, so no phone mask ever cuts it). Generated in all densities by `docs/branding/make_icon.py`.
+- Design note: options that zoomed in on the grandmother were also evaluated (clearer at tiny sizes); the student chose the complete picture.
+- To mention in the thesis (Acknowledgement / Appendix 1): the illustration was created with an AI image tool from a family photo.
+
 ---
 
 ## C. Database changes (implemented in `database/init/01_schema.sql`, Sprint 1)
