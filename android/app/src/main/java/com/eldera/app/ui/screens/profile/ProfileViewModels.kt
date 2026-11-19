@@ -40,6 +40,7 @@ data class EditProfileUiState(
     val isSaving: Boolean = false,
     val errorMessage: String? = null,
     val saved: Boolean = false,
+    val errorCount: Int = 0,
 )
 
 /**
@@ -79,7 +80,7 @@ class EditProfileViewModel(
         val s = _state.value
         val form = s.form.validated(s.role, includeEmail = isAdminEdit)
         if (form.errors.isNotEmpty()) {
-            _state.update { it.copy(form = form, errorMessage = "Please correct the highlighted fields") }
+            _state.update { it.copy(form = form, errorMessage = "Please correct the highlighted fields", errorCount = it.errorCount + 1) }
             return
         }
         val request: UpdateProfileRequest = form.toRequest(s.role, includeEmail = isAdminEdit)
@@ -91,7 +92,7 @@ class EditProfileViewModel(
                 is ApiResult.Failure -> {
                     val fe = r.error.fieldErrors.toMutableMap()
                     if (r.error.code == "EMAIL_TAKEN") fe["email"] = r.error.message
-                    _state.update { it.copy(isSaving = false, errorMessage = r.error.message, form = it.form.copy(errors = fe)) }
+                    _state.update { it.copy(isSaving = false, errorMessage = r.error.message, form = it.form.copy(errors = fe), errorCount = it.errorCount + 1) }
                 }
             }
         }
@@ -107,6 +108,7 @@ data class ChangePasswordUiState(
     val isSaving: Boolean = false,
     val errorMessage: String? = null,
     val successMessage: String? = null,
+    val errorCount: Int = 0,
 )
 
 class ChangePasswordViewModel(private val profile: ProfileRepository) : ViewModel() {
@@ -125,7 +127,7 @@ class ChangePasswordViewModel(private val profile: ProfileRepository) : ViewMode
             Validators.confirmPassword(s.new, s.confirm)?.let { put("confirmNewPassword", it) }
         }
         if (e.isNotEmpty()) {
-            _state.update { it.copy(errors = e) }
+            _state.update { it.copy(errors = e, errorCount = it.errorCount + 1) }
             return
         }
         _state.update { it.copy(isSaving = true, errorMessage = null) }
@@ -133,7 +135,7 @@ class ChangePasswordViewModel(private val profile: ProfileRepository) : ViewMode
             when (val r = profile.changePassword(s.current, s.new, s.confirm)) {
                 is ApiResult.Success -> _state.value = ChangePasswordUiState(successMessage = r.data)
                 is ApiResult.Failure -> _state.update {
-                    it.copy(isSaving = false, errorMessage = r.error.message, errors = r.error.fieldErrors)
+                    it.copy(isSaving = false, errorMessage = r.error.message, errors = r.error.fieldErrors, errorCount = it.errorCount + 1)
                 }
             }
         }

@@ -51,6 +51,9 @@ fun RegisterScreen(onBack: () -> Unit, onRegistered: (String) -> Unit) {
     val state by vm.state.collectAsStateWithLifecycle()
 
     LaunchedEffect(state.registeredMessage) { state.registeredMessage?.let(onRegistered) }
+    val scroll = rememberScrollState()
+    // Show the error banner at the top of the form after a failed attempt (elderly users may not scroll up).
+    LaunchedEffect(state.errorCount) { if (state.errorCount > 0) scroll.animateScrollTo(0) }
 
     val role = state.role
     Scaffold(topBar = {
@@ -60,7 +63,7 @@ fun RegisterScreen(onBack: () -> Unit, onRegistered: (String) -> Unit) {
         )
     }) { padding ->
         Column(
-            Modifier.fillMaxSize().padding(padding).imePadding().verticalScroll(rememberScrollState()).padding(20.dp),
+            Modifier.fillMaxSize().padding(padding).imePadding().verticalScroll(scroll).padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             if (role == null) {

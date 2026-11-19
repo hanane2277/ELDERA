@@ -12,6 +12,9 @@ describe('Password policy (EP / BVA)', () => {
     ['symbols only', '!@#$%^&*', 'Password must contain at least one letter'],
     ['letters + digits + symbols', 'Abc!1234', null],
     ['empty', '', 'Password must be at least 8 characters'],
+    ['leading space', ' Test@1234', 'Password cannot start or end with a space'],
+    ['trailing space', 'Test@1234 ', 'Password cannot start or end with a space'],
+    ['space inside is allowed', 'Test @1234', null],
     ['not a string', undefined, 'Password is required'],
   ])('%s', (_label, input, expected) => {
     expect(checkPasswordPolicy(input)).toBe(expected);

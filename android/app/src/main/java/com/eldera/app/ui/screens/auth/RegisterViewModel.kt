@@ -23,6 +23,8 @@ data class RegisterUiState(
     val isLoading: Boolean = false,
     val errorMessage: String? = null,
     val registeredMessage: String? = null,
+    /** Increases on every failed attempt; the screen scrolls to the top so the error banner is visible. */
+    val errorCount: Int = 0,
 )
 
 /** UC001 Register: role selection, client-side validation, then POST /auth/register. */
@@ -46,7 +48,7 @@ class RegisterViewModel(private val auth: AuthRepository) : ViewModel() {
         if (form.errors.isNotEmpty() || passwordError != null || confirmError != null) {
             _state.update {
                 it.copy(form = form, passwordError = passwordError, confirmError = confirmError,
-                    errorMessage = "Please correct the highlighted fields")
+                    errorMessage = "Please correct the highlighted fields", errorCount = it.errorCount + 1)
             }
             return
         }
@@ -87,6 +89,7 @@ class RegisterViewModel(private val auth: AuthRepository) : ViewModel() {
                         it.copy(
                             isLoading = false,
                             errorMessage = r.error.message,
+                            errorCount = it.errorCount + 1,
                             form = it.form.copy(errors = fe - "password" - "confirmPassword"),
                             passwordError = fe["password"],
                             confirmError = fe["confirmPassword"],

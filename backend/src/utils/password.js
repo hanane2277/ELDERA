@@ -8,6 +8,7 @@ const PASSWORD_MAX = 72; // bcrypt only uses the first 72 bytes
 // Returns null when valid, otherwise a human-readable reason.
 function checkPasswordPolicy(password) {
   if (typeof password !== 'string') return 'Password is required';
+  if (password.length > 0 && password !== password.trim()) return 'Password cannot start or end with a space';
   if (password.length < PASSWORD_MIN) return `Password must be at least ${PASSWORD_MIN} characters`;
   if (Buffer.byteLength(password, 'utf8') > PASSWORD_MAX) return `Password must be at most ${PASSWORD_MAX} characters`;
   if (!/[A-Za-z]/.test(password)) return 'Password must contain at least one letter';

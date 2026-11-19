@@ -149,12 +149,14 @@ fun EditProfileScreen(onBack: () -> Unit, onSaved: () -> Unit, adminTargetUserId
     }
     val state by vm.state.collectAsStateWithLifecycle()
     LaunchedEffect(state.saved) { if (state.saved) onSaved() }
+    val scroll = rememberScrollState()
+    LaunchedEffect(state.errorCount) { if (state.errorCount > 0) scroll.animateScrollTo(0) }
 
     Scaffold(topBar = { ElderaTopBar(if (adminTargetUserId != null) "Edit User" else "Edit Profile", onBack) }) { padding ->
         when {
             state.isLoading -> LoadingBox(Modifier.padding(padding))
             else -> Column(
-                Modifier.fillMaxSize().padding(padding).imePadding().verticalScroll(rememberScrollState()).padding(20.dp),
+                Modifier.fillMaxSize().padding(padding).imePadding().verticalScroll(scroll).padding(20.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 state.errorMessage?.let { MessageBanner(it, isError = true) }
@@ -175,10 +177,12 @@ fun EditProfileScreen(onBack: () -> Unit, onSaved: () -> Unit, adminTargetUserId
 fun ChangePasswordScreen(onBack: () -> Unit) {
     val vm = elderaViewModel { ChangePasswordViewModel(it.profileRepository) }
     val s by vm.state.collectAsStateWithLifecycle()
+    val scroll = rememberScrollState()
+    LaunchedEffect(s.errorCount) { if (s.errorCount > 0) scroll.animateScrollTo(0) }
 
     Scaffold(topBar = { ElderaTopBar("Change Password", onBack) }) { padding ->
         Column(
-            Modifier.fillMaxSize().padding(padding).imePadding().verticalScroll(rememberScrollState()).padding(20.dp),
+            Modifier.fillMaxSize().padding(padding).imePadding().verticalScroll(scroll).padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             s.successMessage?.let { MessageBanner(it, isError = false) }

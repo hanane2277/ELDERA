@@ -20,10 +20,18 @@ class ValidatorsTest {
         assertNull(Validators.password("Test@1234"))
     }
 
+    @Test fun `password with leading or trailing space is rejected`() {
+        assertEquals("Password cannot start or end with a space", Validators.password(" Test@1234"))
+        assertEquals("Password cannot start or end with a space", Validators.password("Test@1234 "))
+        assertNull(Validators.password("Test @1234"))   // a space inside is allowed
+    }
+
     @Test fun `confirm password`() {
         assertEquals("Please confirm your password", Validators.confirmPassword("Secret123", ""))
         assertEquals("Passwords do not match", Validators.confirmPassword("Secret123", "Secret124"))
         assertNull(Validators.confirmPassword("Secret123", "Secret123"))
+        // exact case from manual test 3.7: a hidden space in the confirmation field
+        assertEquals("Remove the extra space at the start or end", Validators.confirmPassword("Test@5678", " Test@5678"))
     }
 
     @Test fun `email format`() {

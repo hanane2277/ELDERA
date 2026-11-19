@@ -137,6 +137,12 @@ Use case IDs refer to the PSM 1 thesis (UC001–UC020). New use cases start at U
 - Dashboard tiles of features from later sprints open a "coming in the next version" dialog instead of doing nothing.
 - **Admin panel:** Users tab (search, role filter, paging) and Pending tab (approve / reject with reason). Both reload automatically whenever the screen is shown again.
 
+### CR-19 · Improvements from the student's manual test (19 Nov 2026)
+All 48 manual test steps of `docs/testing/SPRINT1_TEST_GUIDE.md` passed. Two usability issues were observed and fixed:
+1. **Error banner out of view** — after a failed "Create Account / Save / Change Password", the red banner stayed at the top while the user was at the bottom of the form. Forms now scroll back to the top automatically after every failed attempt.
+2. **Hidden spaces in passwords** — a leading space in *Confirm new password* produced "Passwords do not match" although both values looked identical. Now: (a) a password may not start or end with a space ("Password cannot start or end with a space"), enforced in the app **and** the backend; (b) when the two values differ only by such a space the app says "Remove the extra space at the start or end".
+- Tests added: backend 78 → 81, Android 29 → 30.
+
 ---
 
 ## C. Database changes (implemented in `database/init/01_schema.sql`, Sprint 1)

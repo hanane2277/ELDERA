@@ -32,6 +32,8 @@ object Validators {
     }
 
     fun password(value: String): String? = when {
+        // A hidden leading/trailing space made "Passwords do not match" confusing in user testing.
+        value.isNotEmpty() && value != value.trim() -> "Password cannot start or end with a space"
         value.length < PASSWORD_MIN -> "Password must be at least $PASSWORD_MIN characters"
         value.toByteArray().size > PASSWORD_MAX -> "Password must be at most $PASSWORD_MAX characters"
         value.none { it.isLetter() } -> "Password must contain at least one letter"
@@ -39,10 +41,13 @@ object Validators {
         else -> null
     }
 
-    fun confirmPassword(password: String, confirm: String): String? =
-        if (confirm.isEmpty()) "Please confirm your password"
-        else if (password != confirm) "Passwords do not match"
-        else null
+    fun confirmPassword(password: String, confirm: String): String? = when {
+        confirm.isEmpty() -> "Please confirm your password"
+        password == confirm -> null
+        // Same text apart from a space at the start/end: say exactly what is wrong (found in user testing).
+        password.trim() == confirm.trim() -> "Remove the extra space at the start or end"
+        else -> "Passwords do not match"
+    }
 
     fun normalizePhone(value: String): String = value.replace(Regex("[\\s\\-()]"), "")
 
