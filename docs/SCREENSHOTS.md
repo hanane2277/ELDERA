@@ -22,7 +22,7 @@ or the Running Devices panel → camera icon.
 - [x] `s1-db-schema-users.png`: `database/init/01_schema.sql` lines 11–57 (`CREATE TABLE users`, with `username` and unique phone)
 - [x] `s1-db-schema-reset.png`: `01_schema.sql` lines 59–74 (`CREATE TABLE password_reset`, CR-26)
 - [x] `s1-db-schema-request.png`: `01_schema.sql` lines 94–151 (`service_request` + `caregiver_recommendation`)
-- [ ] `s1-db-erd.png`: MySQL Workbench → Database → Reverse Engineer → all **13** tables (new ERD v2 for Chapter 4 / SDD)
+- [x] `s1-db-erd.png`: ERD v2 (13 tables, 23 relationships) exported from draw.io; editable source `docs/diagrams/ELDERA_ERD.drawio` (built from the live schema; MySQL Workbench 26 has no reverse-engineer tool)
 - [x] `s1-db-users-table.png`: Workbench query `SELECT user_id, name, username, email, phone_number, user_type, LEFT(password_hash,20) FROM users;` (hashed passwords)
 
 ### Part 2: Backend
@@ -51,7 +51,7 @@ Running API (Postman; import `backend/postman/ELDERA_Sprint1.postman_collection.
 - [ ] `s1-pm-forgot.png`: "Forgot password: send code" → 200
 - [ ] `s1-pm-forbidden.png`: "Elderly tries admin endpoint" → 403
 - [ ] `s1-pm-approve.png`: "Approve caregiver" → 200, `approvalStatus: approved`
-- [ ] `s1-be-health.png`: browser at http://localhost:3000/api/health (student takes it: Win + Shift + S)
+- [x] `s1-be-health.png`: browser at http://localhost:3000/api/health (student takes it: Win + Shift + S)
 - [x] `s1-be-dev-email.png`: backend terminal showing the "[DEV E-MAIL, not sent]" box with a reset code
 
 ### Part 3: Android app
