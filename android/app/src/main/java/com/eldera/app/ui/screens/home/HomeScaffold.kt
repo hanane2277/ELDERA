@@ -41,11 +41,10 @@ fun greeting(now: LocalTime = LocalTime.now()): String = when (now.hour) {
     else -> "Good evening"
 }
 
-/** Dashboard layout: blue header with greeting + notification/profile buttons, scrollable body. */
+/** Dashboard layout: pastel header with greeting + name and notification/profile buttons, scrollable body. */
 @Composable
 fun HomeScaffold(
     name: String,
-    roleLabel: String,
     onNotifications: () -> Unit,
     onProfile: () -> Unit,
     headerExtra: @Composable ColumnScope.() -> Unit = {},
@@ -63,9 +62,6 @@ fun HomeScaffold(
                 Column(Modifier.weight(1f)) {
                     Text("${greeting()},", style = MaterialTheme.typography.titleMedium, color = LocalElderaPalette.current.onHeader.copy(alpha = 0.85f))
                     Text(name, style = MaterialTheme.typography.headlineMedium, color = LocalElderaPalette.current.onHeader)
-                    Text(roleLabel, style = MaterialTheme.typography.bodyMedium, color = LocalElderaPalette.current.onHeader.copy(alpha = 0.85f))
-                    // Today's date helps elderly users stay oriented in time.
-                    Text(todayLabel(), style = MaterialTheme.typography.bodyMedium, color = LocalElderaPalette.current.onHeader.copy(alpha = 0.85f))
                 }
                 IconButton(onClick = onNotifications, modifier = Modifier.size(56.dp)) {
                     Icon(Icons.Filled.Notifications, contentDescription = "Notifications", tint = LocalElderaPalette.current.onHeader, modifier = Modifier.size(32.dp))
@@ -100,9 +96,6 @@ data class TileSpec(
     val spoken: String? = null,
     val onClick: () -> Unit,
 )
-
-fun todayLabel(today: java.time.LocalDate = java.time.LocalDate.now()): String =
-    today.format(java.time.format.DateTimeFormatter.ofPattern("EEEE, d MMMM", java.util.Locale.ENGLISH))
 
 /** Two large picture tiles per row; each tile has its own colour so tiles are easy to tell apart. */
 @Composable

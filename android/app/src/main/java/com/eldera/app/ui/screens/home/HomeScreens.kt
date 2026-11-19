@@ -69,7 +69,7 @@ fun ElderlyHomeScreen(onNotifications: () -> Unit, onProfile: () -> Unit) {
     val speaker = LocalSpeaker.current
     val u = user ?: return LoadingBox()
 
-    HomeScaffold(u.firstName, "Elderly User", onNotifications, onProfile) {
+    HomeScaffold(u.firstName, onNotifications, onProfile) {
         // SOS is always the first and largest element on the elderly dashboard (PSM 1 UI design).
         Card(
             modifier = Modifier.fillMaxWidth().combinedClickable(
@@ -117,7 +117,7 @@ fun CaregiverHomeScreen(onNotifications: () -> Unit, onProfile: () -> Unit, onLo
     val u = user ?: return LoadingBox()
 
     when (u.approvalStatus) {
-        "approved" -> HomeScaffold(u.firstName, "Caregiver", onNotifications, onProfile) {
+        "approved" -> HomeScaffold(u.firstName, onNotifications, onProfile) {
             CaregiverSummary(u)
             Text("Quick actions", style = MaterialTheme.typography.titleMedium)
             TileGrid(
@@ -208,7 +208,7 @@ fun FamilyHomeScreen(onNotifications: () -> Unit, onProfile: () -> Unit) {
     var comingSoon by remember { mutableStateOf<String?>(null) }
     val u = user ?: return LoadingBox()
 
-    HomeScaffold(u.firstName, "Family Member", onNotifications, onProfile) {
+    HomeScaffold(u.firstName, onNotifications, onProfile) {
         Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)) {
             Column(Modifier.fillMaxWidth().padding(18.dp)) {
                 Text("No elderly relative linked yet", style = MaterialTheme.typography.titleMedium)
