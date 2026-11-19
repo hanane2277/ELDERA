@@ -1,13 +1,13 @@
 {
   "info": {
-    "name": "ELDERA API — Sprint 1 (Auth, Profile, Admin)",
+    "name": "ELDERA API - Sprint 1 (Auth, Profile, Admin)",
     "description": "Import into Postman. Run requests top to bottom: login requests save the token automatically into collection variables.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
     {
       "key": "baseUrl",
-      "value": "http://localhost:3000/api"
+      "value": "http://127.0.0.1:3000/api"
     },
     {
       "key": "adminToken",
@@ -65,7 +65,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Margaret Wilson\",\n  \"username\": \"margaret\",\n  \"email\": \"margaret@email.com\",\n  \"password\": \"Test@1234\",\n  \"confirmPassword\": \"Test@1234\",\n  \"phoneNumber\": \"0123456789\",\n  \"userType\": \"elderly\",\n  \"address\": \"123 Main Street\",\n  \"medicalNotes\": \"Diabetes\",\n  \"emergencyContactName\": \"John Wilson\",\n  \"emergencyContactPhone\": \"0123000000\"\n}"
+              "raw": "{\n  \"name\": \"Layla Aziz\",\n  \"username\": \"layla.a\",\n  \"email\": \"layla@email.com\",\n  \"password\": \"Layla1234\",\n  \"confirmPassword\": \"Layla1234\",\n  \"phoneNumber\": \"07706667777\",\n  \"userType\": \"elderly\",\n  \"address\": \"123 Main Street\",\n  \"medicalNotes\": \"Diabetes\",\n  \"emergencyContactName\": \"John Wilson\",\n  \"emergencyContactPhone\": \"0123000000\"\n}"
             }
           }
         },
@@ -94,7 +94,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Sarah Johnson\",\n  \"username\": \"sarah.care\",\n  \"email\": \"sarah@email.com\",\n  \"password\": \"Care@1234\",\n  \"confirmPassword\": \"Care@1234\",\n  \"phoneNumber\": \"0123456700\",\n  \"userType\": \"caregiver\",\n  \"address\": \"12 Rose Street, Sulaymaniyah\",\n  \"experienceYears\": 8,\n  \"specialization\": \"Elderly care\",\n  \"latitude\": 35.5617,\n  \"longitude\": 45.4329\n}"
+              "raw": "{\n  \"name\": \"Karwan Ali\",\n  \"username\": \"karwan.care\",\n  \"email\": \"karwan@email.com\",\n  \"password\": \"Care1234\",\n  \"confirmPassword\": \"Care1234\",\n  \"phoneNumber\": \"07507778888\",\n  \"userType\": \"caregiver\",\n  \"address\": \"12 Rose Street, Sulaymaniyah\",\n  \"experienceYears\": 8,\n  \"specialization\": \"Elderly care\",\n  \"latitude\": 35.5617,\n  \"longitude\": 45.4329\n}"
             }
           }
         },
@@ -111,7 +111,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"M\",\n  \"email\": \"margaret\",\n  \"password\": \"123\",\n  \"confirmPassword\": \"456\",\n  \"phoneNumber\": \"abc\",\n  \"userType\": \"admin\"\n}"
+              "raw": "{\n  \"name\": \"M\",\n  \"email\": \"layla\",\n  \"password\": \"123\",\n  \"confirmPassword\": \"456\",\n  \"phoneNumber\": \"abc\",\n  \"userType\": \"admin\"\n}"
             }
           }
         },
@@ -167,7 +167,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"identifier\": \"margaret@email.com\",\n  \"password\": \"Test@1234\"\n}"
+              "raw": "{\n  \"identifier\": \"layla@email.com\",\n  \"password\": \"Layla1234\"\n}"
             }
           }
         },
@@ -194,7 +194,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"identifier\": \"sarah@email.com\",\n  \"password\": \"Care@1234\"\n}"
+              "raw": "{\n  \"identifier\": \"karwan@email.com\",\n  \"password\": \"Care1234\"\n}"
             }
           }
         },
@@ -210,7 +210,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"identifier\": \"margaret\",\n  \"password\": \"Test@1234\"\n}"
+              "raw": "{\n  \"identifier\": \"layla.a\",\n  \"password\": \"Layla1234\"\n}"
             },
             "url": {
               "raw": "{{baseUrl}}/auth/login",
@@ -247,7 +247,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"identifier\": \"0123456789\",\n  \"password\": \"Test@1234\"\n}"
+              "raw": "{\n  \"identifier\": \"07706667777\",\n  \"password\": \"Layla1234\"\n}"
             },
             "url": {
               "raw": "{{baseUrl}}/auth/login",
@@ -284,7 +284,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"identifier\": \"margaret\"\n}"
+              "raw": "{\n  \"identifier\": \"layla.a\"\n}"
             },
             "url": {
               "raw": "{{baseUrl}}/auth/forgot-password",
@@ -322,7 +322,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"identifier\": \"margaret\",\n  \"code\": \"123456\",\n  \"newPassword\": \"NewSecret456\",\n  \"confirmNewPassword\": \"NewSecret456\"\n}"
+              "raw": "{\n  \"identifier\": \"layla.a\",\n  \"code\": \"123456\",\n  \"newPassword\": \"NewSecret456\",\n  \"confirmNewPassword\": \"NewSecret456\"\n}"
             },
             "url": {
               "raw": "{{baseUrl}}/auth/reset-password",
@@ -361,7 +361,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"identifier\": \"margaret@email.com\",\n  \"password\": \"WrongPass123\"\n}"
+              "raw": "{\n  \"identifier\": \"layla@email.com\",\n  \"password\": \"WrongPass123\"\n}"
             }
           }
         },
@@ -434,7 +434,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"currentPassword\": \"Test@1234\",\n  \"newPassword\": \"Test@5678\",\n  \"confirmNewPassword\": \"Test@5678\"\n}"
+              "raw": "{\n  \"currentPassword\": \"Layla1234\",\n  \"newPassword\": \"Layla5678\",\n  \"confirmNewPassword\": \"Layla5678\"\n}"
             }
           }
         },
