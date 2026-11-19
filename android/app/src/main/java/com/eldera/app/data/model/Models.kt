@@ -21,6 +21,8 @@ enum class UserRole(val apiValue: String, val label: String) {
 data class User(
     val userId: Int,
     val name: String,
+    /** Login name (CR-25); empty only for very old server versions. */
+    val username: String = "",
     val email: String,
     val phoneNumber: String,
     val userType: String,

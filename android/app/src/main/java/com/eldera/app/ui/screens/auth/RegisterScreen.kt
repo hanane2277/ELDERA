@@ -80,7 +80,7 @@ fun RegisterScreen(onBack: () -> Unit, onRegistered: (String) -> Unit) {
                 if (role == UserRole.CAREGIVER) {
                     MessageBanner("Caregiver accounts are reviewed by an administrator before you can receive requests.", isError = false)
                 }
-                ProfileFormFields(state.form, role, showEmail = true, onChange = vm::onFormChange)
+                ProfileFormFields(state.form, role, showLoginFields = true, onChange = vm::onFormChange)
                 ElderaTextField(state.password, vm::onPasswordChange, "Password", error = state.passwordError,
                     isPassword = true, hint = "At least ${Validators.PASSWORD_MIN} characters, with a letter and a number")
                 ElderaTextField(state.confirmPassword, vm::onConfirmChange, "Confirm password", error = state.confirmError,

@@ -1,5 +1,5 @@
 // Request validation for UC010 Manage Users and UC019 Approve Caregivers.
-const { z, trimmed, phone, email, coordinatesTogether, profileFields } = require('../common/fields');
+const { z, trimmed, phone, email, username, coordinatesTogether, profileFields } = require('../common/fields');
 
 const listUsersQuery = z.object({
   userType: z.enum(['elderly', 'caregiver', 'family', 'admin'], { error: 'Unknown user type' }).optional(),
@@ -14,10 +14,11 @@ const userIdParam = z.object({
   id: z.coerce.number({ error: 'User id must be a number' }).int().positive('User id must be a positive number'),
 });
 
-// Admin may also correct the e-mail address; role cannot be changed.
+// Admin may also correct the e-mail address and username; role cannot be changed.
 const adminUpdateUserSchema = z.object({
   name: trimmed(2, 100, 'Name').optional(),
   email: email.optional(),
+  username: username.optional(),
   phoneNumber: phone('Phone number').optional(),
   ...profileFields,
 }).superRefine(coordinatesTogether)

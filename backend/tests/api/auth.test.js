@@ -113,7 +113,7 @@ describe('UC002 Login', () => {
     const unknown = await request(app).post('/api/auth/login').send({ email: 'nobody@test.local', password: 'WrongPass123' });
     expect(wrong.status).toBe(401);
     expect(unknown.status).toBe(401);
-    expect(wrong.body.error).toEqual({ code: 'INVALID_CREDENTIALS', message: 'Invalid email or password' });
+    expect(wrong.body.error).toEqual({ code: 'INVALID_CREDENTIALS', message: 'Incorrect login details or password' });
     expect(unknown.body.error).toEqual(wrong.body.error);
   });
 

@@ -49,6 +49,30 @@ object Validators {
         else -> "Passwords do not match"
     }
 
+    /** Login name (CR-25): same rule as the backend. */
+    private val USERNAME = Regex("^[a-z][a-z0-9._]{2,29}$")
+
+    fun username(value: String): String? {
+        val v = value.trim().lowercase()
+        return when {
+            v.isEmpty() -> "Username is required"
+            !USERNAME.matches(v) -> "Use 3 to 30 letters, numbers, \".\" or \"_\", starting with a letter"
+            else -> null
+        }
+    }
+
+    /** Login / Forgot Password: email, phone number or username. */
+    fun loginIdentifier(value: String): String? =
+        if (value.isBlank()) "Please enter your email, phone number or username" else null
+
+    fun resetCode(value: String): String? = when {
+        value.isBlank() -> "Please enter the 6-digit code"
+        !Regex("^[0-9]{6}$").matches(value.trim()) -> "The code has 6 digits"
+        else -> null
+    }
+
+    fun required(value: String, label: String): String? = if (value.isBlank()) "$label is required" else null
+
     fun normalizePhone(value: String): String = value.replace(Regex("[\\s\\-()]"), "")
 
     fun phone(value: String, label: String = "Phone number", required: Boolean = true): String? {
@@ -61,7 +85,7 @@ object Validators {
     }
 
     fun experienceYears(value: String): String? {
-        if (value.isBlank()) return null
+        if (value.isBlank()) return "Years of experience is required"
         val n = value.trim().toIntOrNull() ?: return "Experience must be a whole number of years"
         return when {
             n < 0 -> "Experience cannot be negative"

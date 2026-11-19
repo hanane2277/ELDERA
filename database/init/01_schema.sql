@@ -14,6 +14,7 @@ SET time_zone = '+00:00';
 CREATE TABLE users (
     user_id                 INT UNSIGNED  NOT NULL AUTO_INCREMENT,
     name                    VARCHAR(100)  NOT NULL,
+    username                VARCHAR(30)   NOT NULL,          -- login name, lowercase (CR-25)
     email                   VARCHAR(100)  NOT NULL,
     password_hash           VARCHAR(255)  NOT NULL,          -- bcrypt
     phone_number            VARCHAR(20)   NOT NULL,
@@ -40,6 +41,8 @@ CREATE TABLE users (
     updated_at              DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     PRIMARY KEY (user_id),
     UNIQUE KEY uq_users_email (email),
+    UNIQUE KEY uq_users_username (username),
+    UNIQUE KEY uq_users_phone (phone_number),         -- phone number can be used to log in (CR-25)
     KEY ix_users_type_active (user_type, is_active),
     KEY ix_users_caregiver_match (user_type, approval_status, is_available),
     CONSTRAINT ck_users_lat  CHECK (latitude  IS NULL OR latitude  BETWEEN -90  AND 90),
@@ -51,6 +54,23 @@ CREATE TABLE users (
         (user_type =  'caregiver' AND approval_status IS NOT NULL AND is_available IS NOT NULL) OR
         (user_type <> 'caregiver' AND approval_status IS NULL)
     )
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ---------------------------------------------------------------------
+-- 1b. password_reset  (Forgot Password, CR-26)
+--     One-time 6-digit code sent by email; only a hash of the code is stored.
+-- ---------------------------------------------------------------------
+CREATE TABLE password_reset (
+    reset_id    INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    user_id     INT UNSIGNED NOT NULL,
+    code_hash   CHAR(64)     NOT NULL,                       -- HMAC-SHA256 of the code
+    expires_at  DATETIME     NOT NULL,                       -- 15 minutes after creation
+    attempts    TINYINT UNSIGNED NOT NULL DEFAULT 0,         -- wrong guesses (max 5)
+    used_at     DATETIME     NULL,
+    created_at  DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (reset_id),
+    KEY ix_reset_user (user_id, created_at),
+    CONSTRAINT fk_reset_user FOREIGN KEY (user_id) REFERENCES users (user_id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ---------------------------------------------------------------------

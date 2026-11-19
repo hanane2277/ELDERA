@@ -8,7 +8,7 @@ const pool = require('../../src/db/pool');
 const ADMIN = { email: 'admin@eldera.test', password: 'Admin@12345' }; // from database/init/02_seed_admin.sql
 const PASSWORD = 'Secret123';
 
-const TABLES = ['device_token', 'chat_message', 'notification', 'medication_log', 'medication_schedule',
+const TABLES = ['password_reset', 'device_token', 'chat_message', 'notification', 'medication_log', 'medication_schedule',
   'medication', 'sos_alert', 'caregiver_rating', 'caregiver_recommendation', 'service_request',
   'family_link', 'users'];
 
@@ -32,14 +32,16 @@ function newUserData(userType = 'elderly', overrides = {}) {
   counter += 1;
   const base = {
     name: `Test ${userType} ${counter}`,
+    username: `${userType}${counter}`,
     email: `${userType}${counter}@test.local`,
     password: PASSWORD,
     confirmPassword: PASSWORD,
-    phoneNumber: '07701234567',
+    phoneNumber: `0770${String(1000000 + counter)}`, // phone numbers are unique (CR-25)
     userType,
+    address: '123 Main Street',
   };
   if (userType === 'caregiver') Object.assign(base, { experienceYears: 5, specialization: 'Elderly care', latitude: 35.5617, longitude: 45.4329 });
-  if (userType === 'elderly') Object.assign(base, { address: '123 Main Street', medicalNotes: 'Diabetes', emergencyContactName: 'John', emergencyContactPhone: '07709998888' });
+  if (userType === 'elderly') Object.assign(base, { medicalNotes: 'Diabetes', emergencyContactName: 'John', emergencyContactPhone: '07709998888' });
   return { ...base, ...overrides };
 }
 
@@ -50,8 +52,8 @@ async function register(userType = 'elderly', overrides = {}) {
   return { ...res.body.user, password: data.password };
 }
 
-async function login(email, password = PASSWORD) {
-  const res = await request(app).post('/api/auth/login').send({ email, password });
+async function login(identifier, password = PASSWORD) {
+  const res = await request(app).post('/api/auth/login').send({ identifier, password });
   if (res.status !== 200) throw new Error(`login failed: ${res.status} ${JSON.stringify(res.body)}`);
   return res.body.token;
 }

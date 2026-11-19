@@ -31,6 +31,17 @@ const email = text('Email')
   .max(100, 'Email must be at most 100 characters')
   .pipe(z.email('Email address is not valid'));
 
+// Login name (CR-25): 3-30 characters, starts with a letter; letters, digits, "." and "_". Stored lowercase.
+// Starting with a letter means a username can never look like a phone number or an email.
+const username = text('Username')
+  .trim().toLowerCase()
+  .min(1, 'Username is required')
+  .refine((v) => /^[a-z][a-z0-9._]{2,29}$/.test(v),
+    'Username must be 3 to 30 characters: letters, numbers, "." or "_", starting with a letter');
+
+// What the user types to log in or reset a password: email, phone number or username (CR-25).
+const identifier = text('Email, phone or username').trim().min(1, 'Please enter your email, phone number or username');
+
 const number = (label) => z.number({ error: typeMessage(label, 'a number') });
 
 const latitude = number('Latitude')
@@ -67,4 +78,4 @@ const profileFields = {
   specialization: optionalText(100, 'Specialization'),
 };
 
-module.exports = { z, text, trimmed, optionalText, phone, email, latitude, longitude, coordinatesTogether, profileFields };
+module.exports = { z, text, trimmed, optionalText, phone, email, username, identifier, latitude, longitude, coordinatesTogether, profileFields };

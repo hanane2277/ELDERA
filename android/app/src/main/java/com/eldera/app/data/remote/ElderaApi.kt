@@ -18,6 +18,13 @@ interface ElderaApi {
     @POST("auth/login")
     suspend fun login(@Body body: LoginRequest): LoginResponse
 
+    // Forgot Password (CR-26)
+    @POST("auth/forgot-password")
+    suspend fun forgotPassword(@Body body: ForgotPasswordRequest): MessageResponse
+
+    @POST("auth/reset-password")
+    suspend fun resetPassword(@Body body: ResetPasswordRequest): MessageResponse
+
     @GET("auth/me")
     suspend fun me(): UserResponse
 

@@ -5,6 +5,7 @@ function toPublicUser(row) {
   const user = {
     userId: row.user_id,
     name: row.name,
+    username: row.username,
     email: row.email,
     phoneNumber: row.phone_number,
     userType: row.user_type,

@@ -11,21 +11,33 @@ class ProfileFormStateTest {
 
     @Test fun `request contains only the fields of the role (RBAC on data)`() {
         val form = ProfileFormState(name = "Sarah", phoneNumber = "0770 111 2222", medicalNotes = "x", experienceYears = "8", specialization = "Nursing")
-        val caregiver = form.toRequest(UserRole.CAREGIVER, includeEmail = false)
+        val caregiver = form.toRequest(UserRole.CAREGIVER, includeLogin = false)
         assertEquals(8, caregiver.experienceYears)
         assertNull(caregiver.medicalNotes)
         assertNull(caregiver.email)
         assertEquals("07701112222", caregiver.phoneNumber)
 
-        val elderly = form.toRequest(UserRole.ELDERLY, includeEmail = false)
+        val elderly = form.toRequest(UserRole.ELDERLY, includeLogin = false)
         assertEquals("x", elderly.medicalNotes)
         assertNull(elderly.experienceYears)
     }
 
-    @Test fun `admin edit includes email, self edit does not validate it`() {
-        val form = ProfileFormState(name = "Sarah", email = "bad", phoneNumber = "07701112222")
-        assertTrue(form.validated(UserRole.FAMILY, includeEmail = false).errors.isEmpty())
-        assertEquals("Email address is not valid", form.validated(UserRole.FAMILY, includeEmail = true).errors["email"])
+    @Test fun `admin edit includes email and username, self edit does not validate them`() {
+        val form = ProfileFormState(name = "Sarah", username = "1x", email = "bad", phoneNumber = "07701112222", address = "A street")
+        assertTrue(form.validated(UserRole.FAMILY, includeLogin = false).errors.isEmpty())
+        val admin = form.validated(UserRole.FAMILY, includeLogin = true).errors
+        assertEquals("Email address is not valid", admin["email"])
+        assertTrue(admin["username"]!!.startsWith("Use 3 to 30"))
+        val req = form.copy(username = "New.Name").toRequest(UserRole.FAMILY, includeLogin = true)
+        assertEquals("new.name", req.username)
+        assertNull(form.toRequest(UserRole.FAMILY, includeLogin = false).username)
+    }
+
+    @Test fun `CR-27 required fields cannot be emptied on edit, admin has no address`() {
+        val empty = ProfileFormState(name = "Sarah", phoneNumber = "07701112222")
+        assertEquals("Home address is required", empty.validated(UserRole.FAMILY, false).errors["address"])
+        assertTrue(empty.validated(UserRole.ADMIN, false).errors.isEmpty())
+        assertNull(empty.toRequest(UserRole.ADMIN, false).address)
     }
 
     @Test fun `form is pre-filled from the user`() {
@@ -35,10 +47,13 @@ class ProfileFormStateTest {
         assertEquals("", f.experienceYears)
     }
 
-    @Test fun `optional elderly emergency phone is validated only when filled`() {
-        val ok = ProfileFormState(name = "Ma", phoneNumber = "0123456789", emergencyContactPhone = "")
+    @Test fun `elderly emergency phone is required, the contact name is optional`() {
+        val ok = ProfileFormState(name = "Ma", phoneNumber = "0123456789", address = "A street", medicalNotes = "None",
+            emergencyContactPhone = "0770 111 3333", emergencyContactName = "")
         assertTrue(ok.validated(UserRole.ELDERLY, false).errors.isEmpty())
-        val bad = ok.copy(emergencyContactPhone = "12")
-        assertEquals("Emergency contact phone must contain 7 to 15 digits", bad.validated(UserRole.ELDERLY, false).errors["emergencyContactPhone"])
+        assertEquals("Emergency contact phone is required",
+            ok.copy(emergencyContactPhone = "").validated(UserRole.ELDERLY, false).errors["emergencyContactPhone"])
+        assertEquals("Emergency contact phone must contain 7 to 15 digits",
+            ok.copy(emergencyContactPhone = "12").validated(UserRole.ELDERLY, false).errors["emergencyContactPhone"])
     }
 }

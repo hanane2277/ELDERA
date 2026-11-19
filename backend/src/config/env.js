@@ -26,6 +26,18 @@ const env = {
   },
   bcryptCost: Number(process.env.BCRYPT_COST || 12),
   loginRateLimit: Number(process.env.LOGIN_RATE_LIMIT || 10),
+  // Forgot Password (CR-26): minutes a reset code stays valid.
+  resetCodeMinutes: Number(process.env.RESET_CODE_MINUTES || 15),
+  // E-mail. Without SMTP_HOST, e-mails are printed in the server console (development).
+  mail: {
+    from: process.env.MAIL_FROM || 'ELDERA <no-reply@eldera.local>',
+    smtp: process.env.SMTP_HOST ? {
+      host: process.env.SMTP_HOST,
+      port: Number(process.env.SMTP_PORT || 587),
+      secure: process.env.SMTP_SECURE === 'true',
+      auth: process.env.SMTP_USER ? { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS } : undefined,
+    } : null,
+  },
 };
 
 if (env.jwt.secret.length < 32) {

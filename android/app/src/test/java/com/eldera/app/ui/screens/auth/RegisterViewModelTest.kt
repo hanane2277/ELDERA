@@ -23,8 +23,9 @@ class RegisterViewModelTest {
         vm.selectRole(role)
         vm.onFormChange(
             ProfileFormState(
-                name = "Margaret Wilson", email = "margaret@email.com", phoneNumber = "012 345 6789",
-                medicalNotes = "Diabetes", experienceYears = "5", specialization = "Dementia care",
+                name = "Margaret Wilson", username = "Margaret.W", email = "margaret@email.com", phoneNumber = "012 345 6789",
+                address = "12 Rose Street", medicalNotes = "Diabetes", emergencyContactPhone = "0770 999 8888",
+                experienceYears = "5", specialization = "Dementia care",
             ),
         )
         vm.onPasswordChange("Test@1234")
@@ -38,6 +39,9 @@ class RegisterViewModelTest {
         assertEquals("elderly", req.userType)
         assertEquals("0123456789", req.phoneNumber)          // normalised
         assertEquals("Diabetes", req.medicalNotes)
+        assertEquals("margaret.w", req.username)                // lower-case login name
+        assertEquals("07709998888", req.emergencyContactPhone)
+        assertNull(req.emergencyContactName)                   // the one optional field may stay empty (not sent)
         assertNull(req.experienceYears)                       // caregiver field not sent
         assertNotNull(vm.state.value.registeredMessage)
     }
@@ -65,6 +69,38 @@ class RegisterViewModelTest {
         assertEquals("Phone number must contain 7 to 15 digits", s.form.errors["phoneNumber"])
         assertEquals("Password must be at least 8 characters", s.passwordError)
         assertEquals("Passwords do not match", s.confirmError)
+    }
+
+    @Test fun `CR-27 every field is required except the emergency contact name`() {
+        vm.selectRole(UserRole.ELDERLY)
+        vm.onFormChange(ProfileFormState(name = "Margaret Wilson", email = "m@email.com", phoneNumber = "0123456789"))
+        vm.onPasswordChange("Test@1234"); vm.onConfirmChange("Test@1234")
+        vm.register()
+        val e = vm.state.value.form.errors
+        assertEquals(0, repo.registerCalls)
+        assertEquals("Username is required", e["username"])
+        assertEquals("Home address is required", e["address"])
+        assertEquals("Medical notes is required", e["medicalNotes"])
+        assertEquals("Emergency contact phone is required", e["emergencyContactPhone"])
+        assertNull(e["emergencyContactName"])
+    }
+
+    @Test fun `CR-27 caregiver must give experience and specialization`() {
+        vm.selectRole(UserRole.CAREGIVER)
+        vm.onFormChange(ProfileFormState(name = "Sarah", username = "sarah", email = "s@email.com", phoneNumber = "0123456789", address = "A street"))
+        vm.onPasswordChange("Test@1234"); vm.onConfirmChange("Test@1234")
+        vm.register()
+        val e = vm.state.value.form.errors
+        assertEquals("Years of experience is required", e["experienceYears"])
+        assertEquals("Specialization is required", e["specialization"])
+    }
+
+    @Test fun `CR-25 taken username from the server is shown under that field`() {
+        repo.registerResult = ApiResult.Failure(AppError("USERNAME_TAKEN", "This username is already taken", 409,
+            mapOf("username" to "This username is already taken")))
+        fillValid(UserRole.FAMILY)
+        vm.register()
+        assertEquals("This username is already taken", vm.state.value.form.errors["username"])
     }
 
     @Test fun `UC001 AF duplicate email from server is shown under the email field`() {

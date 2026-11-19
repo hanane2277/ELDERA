@@ -8,6 +8,7 @@ import kotlinx.serialization.Serializable
 @Serializable object SplashRoute
 @Serializable data class LoginRoute(val message: String? = null, val isError: Boolean = false)
 @Serializable object RegisterRoute
+@Serializable object ForgotPasswordRoute
 
 @Serializable object ElderlyHomeRoute
 @Serializable object CaregiverHomeRoute

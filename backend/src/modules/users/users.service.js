@@ -3,7 +3,8 @@ const userRepository = require('../../repositories/userRepository');
 const { hashPassword, verifyPassword } = require('../../utils/password');
 const { toPublicUser } = require('../../utils/userMapper');
 const { errors } = require('../../utils/httpError');
-const { pickForRole } = require('../common/roleFields');
+const { pickForRole, missingRequired } = require('../common/roleFields');
+const { assertUnique } = require('../auth/auth.service');
 
 async function updateProfile(user, input) {
   const { allowed, rejected } = pickForRole(user.user_type, input);
@@ -11,6 +12,9 @@ async function updateProfile(user, input) {
     throw errors.badRequest(`These fields cannot be changed for your role: ${rejected.join(', ')}`,
       rejected.map((field) => ({ field, message: 'Not allowed for this role' })));
   }
+  const missing = missingRequired(user.user_type, allowed, { partial: true });
+  if (missing.length > 0) throw errors.badRequest(missing[0].message, missing);
+  await assertUnique({ phoneNumber: allowed.phoneNumber }, user.user_id);
   const updated = await userRepository.update(user.user_id, allowed);
   return toPublicUser(updated);
 }

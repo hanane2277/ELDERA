@@ -5,6 +5,7 @@ const pool = require('../db/pool');
 // Maps API (camelCase) field names to DB columns for updatable profile fields.
 const COLUMN_MAP = {
   name: 'name',
+  username: 'username',
   email: 'email',
   phoneNumber: 'phone_number',
   address: 'address',
@@ -28,16 +29,38 @@ async function findByEmail(email) {
   return rows[0] || null;
 }
 
+async function findByUsername(username) {
+  const [rows] = await pool.query('SELECT * FROM users WHERE username = ?', [username]);
+  return rows[0] || null;
+}
+
+async function findByPhone(phoneNumber) {
+  const [rows] = await pool.query('SELECT * FROM users WHERE phone_number = ?', [phoneNumber]);
+  return rows[0] || null;
+}
+
+/**
+ * Finds the account for a login identifier (CR-25): an email (contains "@"), a phone number
+ * (digits, optional "+", spaces/dashes ignored) or a username (always starts with a letter).
+ */
+async function findByIdentifier(identifier) {
+  const value = String(identifier).trim();
+  if (value.includes('@')) return findByEmail(value.toLowerCase());
+  const digits = value.replace(/[\s\-()]/g, '');
+  if (/^\+?[0-9]{7,15}$/.test(digits)) return findByPhone(digits);
+  return findByUsername(value.toLowerCase());
+}
+
 async function create(data) {
   const isCaregiver = data.userType === 'caregiver';
   const [result] = await pool.query(
     `INSERT INTO users
-       (name, email, password_hash, phone_number, user_type, address, latitude, longitude,
+       (name, username, email, password_hash, phone_number, user_type, address, latitude, longitude,
         medical_notes, emergency_contact_name, emergency_contact_phone,
         experience_years, specialization, is_available, approval_status)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [
-      data.name, data.email, data.passwordHash, data.phoneNumber, data.userType,
+      data.name, data.username, data.email, data.passwordHash, data.phoneNumber, data.userType,
       data.address ?? null, data.latitude ?? null, data.longitude ?? null,
       data.medicalNotes ?? null, data.emergencyContactName ?? null, data.emergencyContactPhone ?? null,
       isCaregiver ? (data.experienceYears ?? 0) : null,
@@ -92,8 +115,8 @@ async function list({ userType, approvalStatus, isActive, search, page, pageSize
   if (approvalStatus) { where.push('approval_status = ?'); values.push(approvalStatus); }
   if (isActive !== undefined) { where.push('is_active = ?'); values.push(isActive ? 1 : 0); }
   if (search) {
-    where.push('(name LIKE ? OR email LIKE ?)');
-    values.push(`%${search}%`, `%${search}%`);
+    where.push('(name LIKE ? OR email LIKE ? OR username LIKE ? OR phone_number LIKE ?)');
+    values.push(`%${search}%`, `%${search}%`, `%${search}%`, `%${search}%`);
   }
   const whereSql = where.length ? `WHERE ${where.join(' AND ')}` : '';
 
@@ -106,5 +129,5 @@ async function list({ userType, approvalStatus, isActive, search, page, pageSize
 }
 
 module.exports = {
-  findById, findByEmail, create, update, updatePasswordHash, setActive, setApprovalStatus, list,
+  findById, findByEmail, findByUsername, findByPhone, findByIdentifier, create, update, updatePasswordHash, setActive, setApprovalStatus, list,
 };

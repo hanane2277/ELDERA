@@ -42,7 +42,7 @@ class RegisterViewModel(private val auth: AuthRepository) : ViewModel() {
     fun register() {
         val s = _state.value
         val role = s.role ?: return
-        val form = s.form.validated(role, includeEmail = true)
+        val form = s.form.validated(role, includeLogin = true)
         val passwordError = Validators.password(s.password)
         val confirmError = Validators.confirmPassword(s.password, s.confirmPassword)
         if (form.errors.isNotEmpty() || passwordError != null || confirmError != null) {
@@ -55,17 +55,18 @@ class RegisterViewModel(private val auth: AuthRepository) : ViewModel() {
 
         val request = RegisterRequest(
             name = form.name.trim(),
+            username = form.username.trim().lowercase(),
             email = form.email.trim(),
             password = s.password,
             confirmPassword = s.confirmPassword,
             phoneNumber = Validators.normalizePhone(form.phoneNumber),
             userType = role.apiValue,
-            address = form.address.trim().ifBlank { null },
-            medicalNotes = form.medicalNotes.trim().ifBlank { null }.takeIf { role == UserRole.ELDERLY },
+            address = form.address.trim(),
+            medicalNotes = form.medicalNotes.trim().takeIf { role == UserRole.ELDERLY },
             emergencyContactName = form.emergencyContactName.trim().ifBlank { null }.takeIf { role == UserRole.ELDERLY },
-            emergencyContactPhone = form.emergencyContactPhone.trim().ifBlank { null }.takeIf { role == UserRole.ELDERLY },
+            emergencyContactPhone = Validators.normalizePhone(form.emergencyContactPhone).takeIf { role == UserRole.ELDERLY },
             experienceYears = form.experienceYears.trim().toIntOrNull().takeIf { role == UserRole.CAREGIVER },
-            specialization = form.specialization.trim().ifBlank { null }.takeIf { role == UserRole.CAREGIVER },
+            specialization = form.specialization.trim().takeIf { role == UserRole.CAREGIVER },
         )
 
         _state.update { it.copy(isLoading = true, errorMessage = null) }
@@ -82,7 +83,7 @@ class RegisterViewModel(private val auth: AuthRepository) : ViewModel() {
                     )
                 }
                 is ApiResult.Failure -> {
-                    // Show server-side field errors under the matching fields (e.g. EMAIL_TAKEN).
+                    // Show server-side field errors under the matching fields (EMAIL_TAKEN, USERNAME_TAKEN, PHONE_TAKEN).
                     val fe = r.error.fieldErrors.toMutableMap()
                     if (r.error.code == "EMAIL_TAKEN") fe["email"] = r.error.message
                     _state.update {

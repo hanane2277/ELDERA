@@ -12,11 +12,11 @@ class HttpError extends Error {
 const errors = {
   badRequest: (message, details) => new HttpError(400, 'VALIDATION_ERROR', message, details),
   unauthorized: (message = 'Please log in again') => new HttpError(401, 'UNAUTHORIZED', message),
-  invalidCredentials: () => new HttpError(401, 'INVALID_CREDENTIALS', 'Invalid email or password'),
+  invalidCredentials: () => new HttpError(401, 'INVALID_CREDENTIALS', 'Incorrect login details or password'),
   forbidden: (message = 'You do not have permission to do this') => new HttpError(403, 'FORBIDDEN', message),
   deactivated: () => new HttpError(403, 'ACCOUNT_DEACTIVATED', 'Your account has been deactivated. Please contact the administrator.'),
   notFound: (message = 'Not found') => new HttpError(404, 'NOT_FOUND', message),
-  conflict: (code, message) => new HttpError(409, code, message),
+  conflict: (code, message, details) => new HttpError(409, code, message, details),
 };
 
 module.exports = { HttpError, errors };

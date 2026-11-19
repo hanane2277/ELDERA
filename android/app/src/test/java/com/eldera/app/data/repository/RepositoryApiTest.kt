@@ -67,6 +67,7 @@ class RepositoryApiTest {
 
         val loginRequest = server.takeRequest()
         assertEquals("/api/auth/login", loginRequest.path)
+        assertTrue(loginRequest.body.readUtf8().contains(""""identifier":"margaret@email.com""""))
         assertNull(loginRequest.getHeader("Authorization"))
 
         profile.refreshProfile()
@@ -74,19 +75,32 @@ class RepositoryApiTest {
     }
 
     @Test fun `wrong credentials do not end a session and map the server message`() = runTest {
-        respond(401, """{"error":{"code":"INVALID_CREDENTIALS","message":"Invalid email or password"}}""")
+        respond(401, """{"error":{"code":"INVALID_CREDENTIALS","message":"Incorrect login details or password"}}""")
         val r = auth.login("margaret@email.com", "nope") as ApiResult.Failure
         assertEquals("INVALID_CREDENTIALS", r.error.code)
-        assertEquals("Invalid email or password", r.error.message)
+        assertEquals("Incorrect login details or password", r.error.message)
         assertEquals(401, r.error.httpStatus)
         assertNull(storage.token)
+    }
+
+    @Test fun `CR-26 forgot and reset password call the right endpoints and return the server message`() = runTest {
+        respond(200, """{"message":"Code sent"}""")
+        respond(200, """{"message":"Password changed"}""")
+        assertEquals("Code sent", (auth.forgotPassword(" zahra ") as ApiResult.Success).data)
+        val forgot = server.takeRequest()
+        assertEquals("/api/auth/forgot-password", forgot.path)
+        assertEquals("""{"identifier":"zahra"}""", forgot.body.readUtf8())
+        val r = auth.resetPassword(com.eldera.app.data.remote.ResetPasswordRequest("zahra", "123456", "NewPass123", "NewPass123"))
+        assertEquals("Password changed", (r as ApiResult.Success).data)
+        assertEquals("/api/auth/reset-password", server.takeRequest().path)
+        assertNull(storage.token)   // resetting does not log the user in
     }
 
     @Test fun `validation errors are mapped per field`() = runTest {
         respond(400, """{"error":{"code":"VALIDATION_ERROR","message":"Email address is not valid",
             "details":[{"field":"email","message":"Email address is not valid"},{"field":"password","message":"Password must be at least 8 characters"}]}}""")
         val r = auth.register(
-            com.eldera.app.data.remote.RegisterRequest("M", "x", "1", "1", "1", "elderly"),
+            com.eldera.app.data.remote.RegisterRequest("M", "m", "x", "1", "1", "1", "elderly"),
         ) as ApiResult.Failure
         assertEquals("Email address is not valid", r.error.fieldErrors["email"])
         assertEquals("Password must be at least 8 characters", r.error.fieldErrors["password"])

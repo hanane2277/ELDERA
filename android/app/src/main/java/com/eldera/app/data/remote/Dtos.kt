@@ -8,11 +8,25 @@ import kotlinx.serialization.Serializable
 // ---- Requests (null fields are not sent: Json { explicitNulls = false }) ----
 
 @Serializable
-data class LoginRequest(val email: String, val password: String)
+/** [identifier] = email, phone number or username (CR-25). */
+data class LoginRequest(val identifier: String, val password: String)
+
+// Forgot Password (CR-26)
+@Serializable
+data class ForgotPasswordRequest(val identifier: String)
+
+@Serializable
+data class ResetPasswordRequest(
+    val identifier: String,
+    val code: String,
+    val newPassword: String,
+    val confirmNewPassword: String,
+)
 
 @Serializable
 data class RegisterRequest(
     val name: String,
+    val username: String,
     val email: String,
     val password: String,
     val confirmPassword: String,
@@ -26,10 +40,11 @@ data class RegisterRequest(
     val specialization: String? = null,
 )
 
-/** Used both by the user (UC014) and by the admin (UC010; admin may also send email). */
+/** Used both by the user (UC014) and by the admin (UC010; admin may also send email and username). */
 @Serializable
 data class UpdateProfileRequest(
     val name: String? = null,
+    val username: String? = null,
     val email: String? = null,
     val phoneNumber: String? = null,
     val address: String? = null,

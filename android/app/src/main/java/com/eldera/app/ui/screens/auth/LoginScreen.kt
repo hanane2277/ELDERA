@@ -41,6 +41,7 @@ fun LoginScreen(
     messageIsError: Boolean,
     onLoggedIn: (User) -> Unit,
     onRegister: () -> Unit,
+    onForgotPassword: () -> Unit,
 ) {
     val vm = elderaViewModel { LoginViewModel(it.authRepository) }
     val state by vm.state.collectAsStateWithLifecycle()
@@ -68,14 +69,17 @@ fun LoginScreen(
             state.errorMessage?.let { MessageBanner(it, isError = true) }
 
             ElderaTextField(
-                value = state.email, onValueChange = vm::onEmailChange, label = "Email",
-                error = state.emailError, keyboardType = KeyboardType.Email,
+                value = state.identifier, onValueChange = vm::onIdentifierChange, label = "Email, phone or username",
+                error = state.identifierError, keyboardType = KeyboardType.Email,
             )
             ElderaTextField(
                 value = state.password, onValueChange = vm::onPasswordChange, label = "Password",
                 error = state.passwordError, isPassword = true, imeAction = ImeAction.Done,
             )
             PrimaryButton("Log In", vm::login, loading = state.isLoading)
+            TextButton(onClick = onForgotPassword, modifier = Modifier.align(Alignment.CenterHorizontally)) {
+                Text("Forgot your password?", style = MaterialTheme.typography.labelLarge)
+            }
 
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
                 Text("New to ELDERA?", style = MaterialTheme.typography.bodyMedium)

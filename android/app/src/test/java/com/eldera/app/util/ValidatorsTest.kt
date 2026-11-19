@@ -62,11 +62,27 @@ class ValidatorsTest {
     }
 
     @Test fun `experience years boundaries`() {
-        assertNull(Validators.experienceYears(""))
+        assertEquals("Years of experience is required", Validators.experienceYears(""))
         assertNull(Validators.experienceYears("0"))
         assertNull(Validators.experienceYears("60"))
         assertEquals("Experience must be at most 60 years", Validators.experienceYears("61"))
         assertEquals("Experience cannot be negative", Validators.experienceYears("-1"))
         assertEquals("Experience must be a whole number of years", Validators.experienceYears("2.5"))
+    }
+
+    @Test fun `CR-25 username rule matches the backend`() {
+        assertNull(Validators.username("zahra.k_90"))
+        assertNull(Validators.username("  Zahra  "))             // trimmed and lower-cased
+        assertEquals("Username is required", Validators.username(" "))
+        listOf("ab", "1zahra", "zahra k", "zahra@home", "a".repeat(31)).forEach {
+            assertEquals("Use 3 to 30 letters, numbers, \".\" or \"_\", starting with a letter", Validators.username(it))
+        }
+    }
+
+    @Test fun `CR-26 reset code has exactly 6 digits`() {
+        assertNull(Validators.resetCode("012345"))
+        assertEquals("Please enter the 6-digit code", Validators.resetCode(""))
+        assertEquals("The code has 6 digits", Validators.resetCode("12345"))
+        assertEquals("The code has 6 digits", Validators.resetCode("12345a"))
     }
 }

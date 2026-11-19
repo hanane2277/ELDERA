@@ -12,6 +12,7 @@ import com.eldera.app.data.model.User
 import com.eldera.app.ui.appContainer
 import com.eldera.app.ui.screens.admin.AdminHomeScreen
 import com.eldera.app.ui.screens.admin.AdminUserDetailScreen
+import com.eldera.app.ui.screens.auth.ForgotPasswordScreen
 import com.eldera.app.ui.screens.auth.LoginScreen
 import com.eldera.app.ui.screens.auth.RegisterScreen
 import com.eldera.app.ui.screens.auth.SplashScreen
@@ -53,6 +54,13 @@ fun ElderaNavHost(navController: NavHostController = rememberNavController()) {
                 messageIsError = route.isError,
                 onLoggedIn = ::goHome,
                 onRegister = { navController.navigate(RegisterRoute) },
+                onForgotPassword = { navController.navigate(ForgotPasswordRoute) },
+            )
+        }
+        composable<ForgotPasswordRoute> {
+            ForgotPasswordScreen(
+                onBack = { navController.popBackStack() },
+                onDone = { message -> goToLogin(message) }, // back to Login with "Your password has been changed"
             )
         }
         composable<RegisterRoute> {

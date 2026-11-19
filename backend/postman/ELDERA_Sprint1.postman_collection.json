@@ -5,101 +5,378 @@
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
-    { "key": "baseUrl", "value": "http://localhost:3000/api" },
-    { "key": "adminToken", "value": "" },
-    { "key": "elderlyToken", "value": "" },
-    { "key": "caregiverToken", "value": "" },
-    { "key": "caregiverId", "value": "" },
-    { "key": "elderlyId", "value": "" }
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000/api"
+    },
+    {
+      "key": "adminToken",
+      "value": ""
+    },
+    {
+      "key": "elderlyToken",
+      "value": ""
+    },
+    {
+      "key": "caregiverToken",
+      "value": ""
+    },
+    {
+      "key": "caregiverId",
+      "value": ""
+    },
+    {
+      "key": "elderlyId",
+      "value": ""
+    }
   ],
   "item": [
     {
       "name": "0. Health check",
-      "request": { "method": "GET", "url": "{{baseUrl}}/health" }
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/health"
+      }
     },
     {
-      "name": "1. Auth (UC001, UC002)",
+      "name": "1. Auth (UC001, UC002, Forgot Password)",
       "item": [
         {
           "name": "Register elderly user",
-          "event": [{ "listen": "test", "script": { "exec": [
-            "pm.test('201 Created', () => pm.response.to.have.status(201));",
-            "pm.collectionVariables.set('elderlyId', pm.response.json().user.userId);"
-          ] } }],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('201 Created', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('elderlyId', pm.response.json().user.userId);"
+                ]
+              }
+            }
+          ],
           "request": {
-            "method": "POST", "url": "{{baseUrl}}/auth/register",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Margaret Wilson\",\n  \"email\": \"margaret@email.com\",\n  \"password\": \"Test@1234\",\n  \"confirmPassword\": \"Test@1234\",\n  \"phoneNumber\": \"0123456789\",\n  \"userType\": \"elderly\",\n  \"address\": \"123 Main Street\",\n  \"medicalNotes\": \"Diabetes\",\n  \"emergencyContactName\": \"John Wilson\",\n  \"emergencyContactPhone\": \"0123000000\"\n}" }
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/register",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Margaret Wilson\",\n  \"username\": \"margaret\",\n  \"email\": \"margaret@email.com\",\n  \"password\": \"Test@1234\",\n  \"confirmPassword\": \"Test@1234\",\n  \"phoneNumber\": \"0123456789\",\n  \"userType\": \"elderly\",\n  \"address\": \"123 Main Street\",\n  \"medicalNotes\": \"Diabetes\",\n  \"emergencyContactName\": \"John Wilson\",\n  \"emergencyContactPhone\": \"0123000000\"\n}"
+            }
           }
         },
         {
           "name": "Register caregiver (pending approval)",
-          "event": [{ "listen": "test", "script": { "exec": [
-            "pm.test('201 Created', () => pm.response.to.have.status(201));",
-            "pm.test('approval is pending', () => pm.expect(pm.response.json().user.approvalStatus).to.eql('pending'));",
-            "pm.collectionVariables.set('caregiverId', pm.response.json().user.userId);"
-          ] } }],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('201 Created', () => pm.response.to.have.status(201));",
+                  "pm.test('approval is pending', () => pm.expect(pm.response.json().user.approvalStatus).to.eql('pending'));",
+                  "pm.collectionVariables.set('caregiverId', pm.response.json().user.userId);"
+                ]
+              }
+            }
+          ],
           "request": {
-            "method": "POST", "url": "{{baseUrl}}/auth/register",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Sarah Johnson\",\n  \"email\": \"sarah@email.com\",\n  \"password\": \"Care@1234\",\n  \"confirmPassword\": \"Care@1234\",\n  \"phoneNumber\": \"0123456700\",\n  \"userType\": \"caregiver\",\n  \"experienceYears\": 8,\n  \"specialization\": \"Elderly care\",\n  \"latitude\": 35.5617,\n  \"longitude\": 45.4329\n}" }
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/register",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Sarah Johnson\",\n  \"username\": \"sarah.care\",\n  \"email\": \"sarah@email.com\",\n  \"password\": \"Care@1234\",\n  \"confirmPassword\": \"Care@1234\",\n  \"phoneNumber\": \"0123456700\",\n  \"userType\": \"caregiver\",\n  \"address\": \"12 Rose Street, Sulaymaniyah\",\n  \"experienceYears\": 8,\n  \"specialization\": \"Elderly care\",\n  \"latitude\": 35.5617,\n  \"longitude\": 45.4329\n}"
+            }
           }
         },
         {
           "name": "Register with invalid data (expect 400)",
           "request": {
-            "method": "POST", "url": "{{baseUrl}}/auth/register",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\n  \"name\": \"M\",\n  \"email\": \"margaret\",\n  \"password\": \"123\",\n  \"confirmPassword\": \"456\",\n  \"phoneNumber\": \"abc\",\n  \"userType\": \"admin\"\n}" }
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/register",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"M\",\n  \"email\": \"margaret\",\n  \"password\": \"123\",\n  \"confirmPassword\": \"456\",\n  \"phoneNumber\": \"abc\",\n  \"userType\": \"admin\"\n}"
+            }
           }
         },
         {
           "name": "Login admin",
-          "event": [{ "listen": "test", "script": { "exec": [
-            "pm.test('200 OK', () => pm.response.to.have.status(200));",
-            "pm.collectionVariables.set('adminToken', pm.response.json().token);"
-          ] } }],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('adminToken', pm.response.json().token);"
+                ]
+              }
+            }
+          ],
           "request": {
-            "method": "POST", "url": "{{baseUrl}}/auth/login",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\n  \"email\": \"admin@eldera.test\",\n  \"password\": \"Admin@12345\"\n}" }
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/login",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identifier\": \"admin@eldera.test\",\n  \"password\": \"Admin@12345\"\n}"
+            }
           }
         },
         {
           "name": "Login elderly",
-          "event": [{ "listen": "test", "script": { "exec": [
-            "pm.test('200 OK', () => pm.response.to.have.status(200));",
-            "pm.collectionVariables.set('elderlyToken', pm.response.json().token);"
-          ] } }],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('elderlyToken', pm.response.json().token);"
+                ]
+              }
+            }
+          ],
           "request": {
-            "method": "POST", "url": "{{baseUrl}}/auth/login",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\n  \"email\": \"margaret@email.com\",\n  \"password\": \"Test@1234\"\n}" }
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/login",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identifier\": \"margaret@email.com\",\n  \"password\": \"Test@1234\"\n}"
+            }
           }
         },
         {
           "name": "Login caregiver",
-          "event": [{ "listen": "test", "script": { "exec": [
-            "pm.collectionVariables.set('caregiverToken', pm.response.json().token);"
-          ] } }],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.collectionVariables.set('caregiverToken', pm.response.json().token);"
+                ]
+              }
+            }
+          ],
           "request": {
-            "method": "POST", "url": "{{baseUrl}}/auth/login",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\n  \"email\": \"sarah@email.com\",\n  \"password\": \"Care@1234\"\n}" }
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/login",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identifier\": \"sarah@email.com\",\n  \"password\": \"Care@1234\"\n}"
+            }
           }
+        },
+        {
+          "name": "Login elderly with username (CR-25)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identifier\": \"margaret\",\n  \"password\": \"Test@1234\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 + token', () => { pm.response.to.have.status(200); pm.expect(pm.response.json().token).to.be.a('string'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login elderly with phone number (CR-25)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identifier\": \"0123456789\",\n  \"password\": \"Test@1234\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 + token', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Forgot password: send code (CR-26)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identifier\": \"margaret\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/forgot-password",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "forgot-password"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200, same answer for any account', () => pm.response.to.have.status(200));",
+                  "// The 6-digit code is printed in the backend terminal (development, no SMTP)."
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Forgot password: reset with code (CR-26)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identifier\": \"margaret\",\n  \"code\": \"123456\",\n  \"newPassword\": \"NewSecret456\",\n  \"confirmNewPassword\": \"NewSecret456\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/reset-password",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "reset-password"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Replace 123456 with the code from the backend terminal before sending.",
+                  "pm.test('200 with the right code, 400 with a wrong one', () => pm.expect([200, 400]).to.include(pm.response.code));"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Login wrong password (expect 401)",
           "request": {
-            "method": "POST", "url": "{{baseUrl}}/auth/login",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\n  \"email\": \"margaret@email.com\",\n  \"password\": \"WrongPass123\"\n}" }
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/login",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identifier\": \"margaret@email.com\",\n  \"password\": \"WrongPass123\"\n}"
+            }
           }
         },
         {
           "name": "Current user (me)",
-          "request": { "method": "GET", "url": "{{baseUrl}}/auth/me",
-            "header": [{ "key": "Authorization", "value": "Bearer {{elderlyToken}}" }] }
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/auth/me",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{elderlyToken}}"
+              }
+            ]
+          }
         }
       ]
     },
@@ -108,29 +385,71 @@
       "item": [
         {
           "name": "Get my profile",
-          "request": { "method": "GET", "url": "{{baseUrl}}/users/me",
-            "header": [{ "key": "Authorization", "value": "Bearer {{elderlyToken}}" }] }
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/users/me",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{elderlyToken}}"
+              }
+            ]
+          }
         },
         {
           "name": "Update my profile",
           "request": {
-            "method": "PUT", "url": "{{baseUrl}}/users/me",
-            "header": [{ "key": "Authorization", "value": "Bearer {{elderlyToken}}" }, { "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\n  \"phoneNumber\": \"+964 770 111 2222\",\n  \"medicalNotes\": \"Diabetes, high blood pressure\",\n  \"latitude\": 35.5600,\n  \"longitude\": 45.4300\n}" }
+            "method": "PUT",
+            "url": "{{baseUrl}}/users/me",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{elderlyToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"phoneNumber\": \"+964 770 111 2222\",\n  \"medicalNotes\": \"Diabetes, high blood pressure\",\n  \"latitude\": 35.5600,\n  \"longitude\": 45.4300\n}"
+            }
           }
         },
         {
           "name": "Change password",
           "request": {
-            "method": "PUT", "url": "{{baseUrl}}/users/me/password",
-            "header": [{ "key": "Authorization", "value": "Bearer {{elderlyToken}}" }, { "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\n  \"currentPassword\": \"Test@1234\",\n  \"newPassword\": \"Test@5678\",\n  \"confirmNewPassword\": \"Test@5678\"\n}" }
+            "method": "PUT",
+            "url": "{{baseUrl}}/users/me/password",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{elderlyToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"currentPassword\": \"Test@1234\",\n  \"newPassword\": \"Test@5678\",\n  \"confirmNewPassword\": \"Test@5678\"\n}"
+            }
           }
         },
         {
           "name": "My notifications",
-          "request": { "method": "GET", "url": "{{baseUrl}}/users/me/notifications",
-            "header": [{ "key": "Authorization", "value": "Bearer {{caregiverToken}}" }] }
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/users/me/notifications",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{caregiverToken}}"
+              }
+            ]
+          }
         }
       ]
     },
@@ -139,44 +458,110 @@
       "item": [
         {
           "name": "List users (filter + page)",
-          "request": { "method": "GET", "url": "{{baseUrl}}/admin/users?page=1&pageSize=20",
-            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }] }
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/admin/users?page=1&pageSize=20",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ]
+          }
         },
         {
           "name": "Elderly tries admin endpoint (expect 403)",
-          "request": { "method": "GET", "url": "{{baseUrl}}/admin/users",
-            "header": [{ "key": "Authorization", "value": "Bearer {{elderlyToken}}" }] }
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/admin/users",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{elderlyToken}}"
+              }
+            ]
+          }
         },
         {
           "name": "Pending caregivers",
-          "request": { "method": "GET", "url": "{{baseUrl}}/admin/caregivers/pending",
-            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }] }
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/admin/caregivers/pending",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ]
+          }
         },
         {
           "name": "Approve caregiver",
           "request": {
-            "method": "PATCH", "url": "{{baseUrl}}/admin/caregivers/{{caregiverId}}/approval",
-            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }, { "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\n  \"decision\": \"approved\"\n}" }
+            "method": "PATCH",
+            "url": "{{baseUrl}}/admin/caregivers/{{caregiverId}}/approval",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"decision\": \"approved\"\n}"
+            }
           }
         },
         {
           "name": "Edit user",
           "request": {
-            "method": "PUT", "url": "{{baseUrl}}/admin/users/{{elderlyId}}",
-            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }, { "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\n  \"address\": \"45 Salim Street\"\n}" }
+            "method": "PUT",
+            "url": "{{baseUrl}}/admin/users/{{elderlyId}}",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"address\": \"45 Salim Street\"\n}"
+            }
           }
         },
         {
           "name": "Deactivate user",
-          "request": { "method": "PATCH", "url": "{{baseUrl}}/admin/users/{{elderlyId}}/deactivate",
-            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }] }
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/admin/users/{{elderlyId}}/deactivate",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ]
+          }
         },
         {
           "name": "Activate user",
-          "request": { "method": "PATCH", "url": "{{baseUrl}}/admin/users/{{elderlyId}}/activate",
-            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }] }
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/admin/users/{{elderlyId}}/activate",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ]
+          }
         }
       ]
     }

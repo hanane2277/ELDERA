@@ -35,9 +35,9 @@ expect_fail() {   # id+name, sql, error text that must appear
 }
 
 # fixtures used inside transactions
-ELDERLY="INSERT INTO users (name,email,password_hash,phone_number,user_type) VALUES ('T Elderly','t.elderly@test.local','x','0100000000','elderly'); SET @e = LAST_INSERT_ID()"
-CAREGIVER="INSERT INTO users (name,email,password_hash,phone_number,user_type,approval_status,is_available,latitude,longitude) VALUES ('T Care','t.care@test.local','x','0100000001','caregiver','approved',1,35.5600,45.4300); SET @c = LAST_INSERT_ID()"
-FAMILY="INSERT INTO users (name,email,password_hash,phone_number,user_type) VALUES ('T Family','t.family@test.local','x','0100000002','family'); SET @f = LAST_INSERT_ID()"
+ELDERLY="INSERT INTO users (name,username,email,password_hash,phone_number,user_type) VALUES ('T Elderly','tuser1','t.elderly@test.local','x','0100000000','elderly'); SET @e = LAST_INSERT_ID()"
+CAREGIVER="INSERT INTO users (name,username,email,password_hash,phone_number,user_type,approval_status,is_available,latitude,longitude) VALUES ('T Care','tuser2','t.care@test.local','x','0100000001','caregiver','approved',1,35.5600,45.4300); SET @c = LAST_INSERT_ID()"
+FAMILY="INSERT INTO users (name,username,email,password_hash,phone_number,user_type) VALUES ('T Family','tuser3','t.family@test.local','x','0100000002','family'); SET @f = LAST_INSERT_ID()"
 REQUEST="INSERT INTO service_request (elderly_id,request_type,service_category,scheduled_at,address,latitude,longitude) VALUES (@e,'service','home_cleaning','2026-12-01 10:00:00','Main St',35.56,45.43); SET @r = LAST_INSERT_ID()"
 
 echo "Waiting for $CONTAINER to be healthy..."
@@ -50,8 +50,8 @@ done
 USERS_BEFORE=$(sql "SELECT COUNT(*) FROM users")
 
 echo; echo "== Structure"
-expect_value "DB01 all 12 tables exist" \
-  "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='$DB' AND table_name IN ('users','family_link','service_request','caregiver_recommendation','caregiver_rating','sos_alert','medication','medication_schedule','medication_log','notification','chat_message','device_token')" "12"
+expect_value "DB01 all 13 tables exist" \
+  "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='$DB' AND table_name IN ('users','family_link','service_request','caregiver_recommendation','caregiver_rating','sos_alert','medication','medication_schedule','medication_log','notification','chat_message','device_token','password_reset')" "13"
 expect_value "DB02 database uses utf8mb4" \
   "SELECT default_character_set_name FROM information_schema.schemata WHERE schema_name='$DB'" "utf8mb4"
 expect_value "DB03 request status enum matches CR-01" \
@@ -68,21 +68,21 @@ expect_value "DB06 admin is active with bcrypt(12) hash" \
 
 echo; echo "== users constraints"
 expect_fail "DB07 duplicate email is rejected" \
-  "INSERT INTO users (name,email,password_hash,phone_number,user_type) VALUES ('X','admin@eldera.test','x','1','elderly')" "Duplicate entry"
+  "INSERT INTO users (name,username,email,password_hash,phone_number,user_type) VALUES ('X','tuser4','admin@eldera.test','x','1','elderly')" "Duplicate entry"
 expect_fail "DB08 unknown user_type is rejected" \
-  "INSERT INTO users (name,email,password_hash,phone_number,user_type) VALUES ('X','x@test.local','x','1','doctor')" "Data truncated"
+  "INSERT INTO users (name,username,email,password_hash,phone_number,user_type) VALUES ('X','tuser5','x@test.local','x','1','doctor')" "Data truncated"
 expect_fail "DB09 caregiver without approval_status is rejected" \
-  "INSERT INTO users (name,email,password_hash,phone_number,user_type,is_available) VALUES ('X','x@test.local','x','1','caregiver',0)" "ck_users_approval"
+  "INSERT INTO users (name,username,email,password_hash,phone_number,user_type,is_available) VALUES ('X','tuser6','x@test.local','x','1','caregiver',0)" "ck_users_approval"
 expect_fail "DB10 elderly with approval_status is rejected" \
-  "INSERT INTO users (name,email,password_hash,phone_number,user_type,approval_status) VALUES ('X','x@test.local','x','1','elderly','approved')" "ck_users_approval"
+  "INSERT INTO users (name,username,email,password_hash,phone_number,user_type,approval_status) VALUES ('X','tuser7','x@test.local','x','1','elderly','approved')" "ck_users_approval"
 expect_ok   "DB11 valid pending caregiver is accepted" \
-  "INSERT INTO users (name,email,password_hash,phone_number,user_type,approval_status,is_available) VALUES ('X','x@test.local','x','1','caregiver','pending',0)"
+  "INSERT INTO users (name,username,email,password_hash,phone_number,user_type,approval_status,is_available) VALUES ('X','tuser8','x@test.local','x','1','caregiver','pending',0)"
 expect_fail "DB12 latitude out of range is rejected" \
-  "INSERT INTO users (name,email,password_hash,phone_number,user_type,latitude) VALUES ('X','x@test.local','x','1','elderly',91)" "ck_users_lat"
+  "INSERT INTO users (name,username,email,password_hash,phone_number,user_type,latitude) VALUES ('X','tuser9','x@test.local','x','1','elderly',91)" "ck_users_lat"
 
 echo; echo "== family_link (CR-08)"
 expect_ok   "DB13 one family member can link to two elderly users" \
-  "$ELDERLY; $FAMILY; INSERT INTO family_link (family_id,elderly_id,relationship) VALUES (@f,@e,'Son'); INSERT INTO users (name,email,password_hash,phone_number,user_type) VALUES ('E2','e2@test.local','x','1','elderly'); INSERT INTO family_link (family_id,elderly_id,relationship) VALUES (@f,LAST_INSERT_ID(),'Son')"
+  "$ELDERLY; $FAMILY; INSERT INTO family_link (family_id,elderly_id,relationship) VALUES (@f,@e,'Son'); INSERT INTO users (name,username,email,password_hash,phone_number,user_type) VALUES ('E2','tuser10','e2@test.local','x','1','elderly'); INSERT INTO family_link (family_id,elderly_id,relationship) VALUES (@f,LAST_INSERT_ID(),'Son')"
 expect_fail "DB14 duplicate family link is rejected" \
   "$ELDERLY; $FAMILY; INSERT INTO family_link (family_id,elderly_id,relationship) VALUES (@f,@e,'Son'); INSERT INTO family_link (family_id,elderly_id,relationship) VALUES (@f,@e,'Son')" "Duplicate entry"
 expect_value "DB15 new family link defaults to pending" \
@@ -119,6 +119,12 @@ expect_fail "DB28 same dose cannot be logged twice" \
   "$ELDERLY; INSERT INTO medication (elderly_id,name,dosage,created_by) VALUES (@e,'M','1',@e); SET @m=LAST_INSERT_ID(); INSERT INTO medication_schedule (medication_id,time_of_day) VALUES (@m,'08:00'); SET @s=LAST_INSERT_ID(); INSERT INTO medication_log (schedule_id,medication_id,elderly_id,scheduled_for,status) VALUES (@s,@m,@e,'2026-12-01 08:00:00','missed'); INSERT INTO medication_log (schedule_id,medication_id,elderly_id,scheduled_for,status) VALUES (@s,@m,@e,'2026-12-01 08:00:00','missed')" "Duplicate entry"
 expect_fail "DB29 chat message to yourself is rejected" \
   "$ELDERLY; INSERT INTO chat_message (sender_id,receiver_id,content) VALUES (@e,@e,'hi')" "ck_chat_not_self"
+
+echo; echo "== login names and password reset (CR-25, CR-26)"
+expect_fail "DB31 duplicate username is rejected"   "$ELDERLY; INSERT INTO users (name,username,email,password_hash,phone_number,user_type) VALUES ('X','tuser1','x2@test.local','x','0100000009','elderly')" "Duplicate entry"
+expect_fail "DB32 duplicate phone number is rejected"   "$ELDERLY; INSERT INTO users (name,username,email,password_hash,phone_number,user_type) VALUES ('X','someone','x2@test.local','x','0100000000','elderly')" "Duplicate entry"
+expect_value "DB33 seeded admin has username 'admin'" "SELECT username FROM users WHERE user_type='admin'" "admin"
+expect_value "DB34 reset codes are deleted together with their user"   "START TRANSACTION; $ELDERLY; INSERT INTO password_reset (user_id,code_hash,expires_at) VALUES (@e,REPEAT('a',64),NOW()); DELETE FROM users WHERE user_id=@e; SELECT COUNT(*) FROM password_reset WHERE user_id=@e; ROLLBACK" "0"
 
 echo; echo "== Clean-up check"
 expect_value "DB30 tests left no extra users behind (all test data rolled back)" "SELECT COUNT(*) FROM users" "$USERS_BEFORE"

@@ -119,6 +119,7 @@ fun ProfileHeader(u: User) {
 fun UserDetailsCard(u: User) {
     Card(shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
         Column(Modifier.fillMaxWidth().padding(16.dp)) {
+            InfoRow("Username", u.username.ifBlank { null })
             InfoRow("Email", u.email)
             InfoRow("Phone number", u.phoneNumber)
             InfoRow("Address", u.address)
@@ -165,7 +166,7 @@ fun EditProfileScreen(onBack: () -> Unit, onSaved: () -> Unit, adminTargetUserId
                     Text("Your email address is your login and cannot be changed here.",
                         style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-                ProfileFormFields(state.form, state.role, showEmail = adminTargetUserId != null, onChange = vm::onFormChange)
+                ProfileFormFields(state.form, state.role, showLoginFields = adminTargetUserId != null, onChange = vm::onFormChange)
                 PrimaryButton("Save Changes", vm::save, loading = state.isSaving)
                 SecondaryButton("Cancel", onBack)
             }

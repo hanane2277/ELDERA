@@ -78,12 +78,12 @@ class EditProfileViewModel(
 
     fun save() {
         val s = _state.value
-        val form = s.form.validated(s.role, includeEmail = isAdminEdit)
+        val form = s.form.validated(s.role, includeLogin = isAdminEdit)
         if (form.errors.isNotEmpty()) {
             _state.update { it.copy(form = form, errorMessage = "Please correct the highlighted fields", errorCount = it.errorCount + 1) }
             return
         }
-        val request: UpdateProfileRequest = form.toRequest(s.role, includeEmail = isAdminEdit)
+        val request: UpdateProfileRequest = form.toRequest(s.role, includeLogin = isAdminEdit)
         _state.update { it.copy(isSaving = true, errorMessage = null) }
         viewModelScope.launch {
             val r = if (adminTargetUserId != null) admin.updateUser(adminTargetUserId, request) else profile.updateProfile(request)

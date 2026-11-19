@@ -63,11 +63,18 @@ describe('UC014 Manage Profile', () => {
     expect(res.body.error.message).toBe('Nothing to update');
   });
 
-  test('clearing an optional field with an empty string stores NULL', async () => {
+  test('clearing the optional emergency contact name with an empty string stores NULL', async () => {
+    const { token } = await registerAndLogin('elderly');
+    const res = await request(app).put('/api/users/me').set(auth(token)).send({ emergencyContactName: '' });
+    expect(res.status).toBe(200);
+    expect(res.body.user.emergencyContactName).toBeNull();
+  });
+
+  test('a required field cannot be cleared (CR-27) -> 400', async () => {
     const { token } = await registerAndLogin('elderly');
     const res = await request(app).put('/api/users/me').set(auth(token)).send({ medicalNotes: '' });
-    expect(res.status).toBe(200);
-    expect(res.body.user.medicalNotes).toBeNull();
+    expect(res.status).toBe(400);
+    expect(res.body.error.details).toEqual([{ field: 'medicalNotes', message: 'Medical notes is required' }]);
   });
 
   test('profile requires login -> 401', async () => {

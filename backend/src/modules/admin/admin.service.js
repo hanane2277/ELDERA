@@ -3,7 +3,8 @@ const userRepository = require('../../repositories/userRepository');
 const notificationRepository = require('../../repositories/notificationRepository');
 const { toPublicUser } = require('../../utils/userMapper');
 const { errors } = require('../../utils/httpError');
-const { pickForRole } = require('../common/roleFields');
+const { pickForRole, missingRequired } = require('../common/roleFields');
+const { assertUnique } = require('../auth/auth.service');
 
 async function listUsers(query) {
   const { total, rows } = await userRepository.list(query);
@@ -28,17 +29,18 @@ async function getManageableUser(userId) {
 
 async function updateUser(userId, input) {
   const user = await getManageableUser(userId);
-  const { email, ...rest } = input;
+  const { email, username, ...rest } = input;
   const { allowed, rejected } = pickForRole(user.user_type, rest);
   if (rejected.length > 0) {
     throw errors.badRequest(`These fields do not apply to a ${user.user_type} account: ${rejected.join(', ')}`,
       rejected.map((field) => ({ field, message: 'Not applicable for this role' })));
   }
-  if (email && email !== user.email) {
-    const other = await userRepository.findByEmail(email);
-    if (other) throw errors.conflict('EMAIL_TAKEN', 'An account with this email already exists');
-    allowed.email = email;
-  }
+  const missing = missingRequired(user.user_type, allowed, { partial: true });
+  if (missing.length > 0) throw errors.badRequest(missing[0].message, missing);
+  // The admin may also correct the e-mail and the username (CR-25); all three must stay unique.
+  await assertUnique({ email, username, phoneNumber: allowed.phoneNumber }, user.user_id);
+  if (email) allowed.email = email;
+  if (username) allowed.username = username;
   return toPublicUser(await userRepository.update(userId, allowed));
 }
 
