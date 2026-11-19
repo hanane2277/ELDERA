@@ -163,6 +163,19 @@ All 48 manual test steps of `docs/testing/SPRINT1_TEST_GUIDE.md` passed. Two usa
   - today's date under the greeting (helps orientation)
 - **Accessibility kept:** every text/background pair checked against WCAG 2.1 AA (≥ 4.5:1); status colours (SOS red, success green, warning amber) are identical in all palettes so their meaning never changes.
 
+### CR-22 · Picture tiles for users who cannot read + calmer, low-intensity colours (19 Nov 2026)
+- **Student requirement:** some elderly users cannot read, so every action must be understood from its picture alone; the colours were too strong and tiring for the eyes — they should be much paler, "glass-like" and low in intensity.
+- **Iteration 1 (rejected by the student):** solid coloured tiles with Material Symbols icons — the icons were too abstract and the colours too strong.
+- **Iteration 2 (accepted):**
+  - Each tile shows **familiar 3D pictures** (Microsoft Fluent Emoji, MIT licence — `docs/branding/THIRD_PARTY_NOTICES.md`), with an optional small "badge" picture that completes the meaning:
+    Request Service = carer + house · Companionship = elderly woman + young woman + cup of tea · Medication = pill + alarm clock · Chat = telephone + speech bubble · My Requests = clipboard + tick · My Profile = elderly woman · SOS card = red SOS button.
+    Caregiver and family dashboards use the same approach (e.g. Monitoring = beating heart + stethoscope).
+  - **Glass tiles:** very pale pastel tints (peach, mint, lilac, butter, aqua, rose) with a white sheen and a white rim.
+  - **Pastel header and top bars** with dark green text (contrast ≥ 7:1) instead of a strong green background; light status bar.
+  - The SOS card intentionally stays strong red: it must always be the most visible element in an emergency.
+  - New `IllustratedLoading` component (picture + reassuring sentence) instead of a bare spinner; to be used for the Sprint 2 caregiver search.
+- Screenshot: `docs/branding/dashboard_picture_tiles.png`.
+
 ---
 
 ## C. Database changes (implemented in `database/init/01_schema.sql`, Sprint 1)

@@ -27,52 +27,55 @@ val WarningAmber = Color(0xFF9A5B00)
 /** One complete colour palette of the app. */
 data class ElderaPalette(
     val name: String,
-    val primary: Color,            // headers, main buttons
-    val headerEnd: Color,          // second colour of the soft header gradient
+    val primary: Color,            // main buttons and links
     val primaryContainer: Color,   // light tinted cards / chips
     val secondary: Color,          // warm accent
     val background: Color,         // screen background (warm cream, never pure white)
-    val card: Color,               // cards and dashboard tiles
+    val card: Color,               // cards
     val textMain: Color,
     val textMuted: Color,
-    val tileTints: List<Color>,    // each dashboard tile gets its own gentle colour
+    val headerStart: Color,        // soft pastel header gradient (CR-22: calm, low-intensity)
+    val headerEnd: Color,
+    val onHeader: Color,           // dark text/icons on the pastel header (contrast >= 7:1)
+    val tileTints: List<Color>,    // very pale "glass" tint of each picture tile
 ) {
-    val headerBrush: Brush get() = Brush.linearGradient(listOf(primary, headerEnd))
+    val headerBrush: Brush get() = Brush.linearGradient(listOf(headerStart, headerEnd))
 }
 
-private val warmTiles = listOf(
-    Color(0xFFA9573A), // terracotta
-    Color(0xFF4C7652), // sage
-    Color(0xFF76598A), // lavender
-    Color(0xFF8A5F0E), // honey
-    Color(0xFF3B6F7A), // soft teal
-    Color(0xFFA14A60), // rose
+// Very pale, low-saturation tile tints: easy on tired eyes; the 3D picture carries the meaning (CR-22).
+private val glassTiles = listOf(
+    Color(0xFFFBE9E1), // peach
+    Color(0xFFE3F0E6), // mint
+    Color(0xFFEEE8F6), // lilac
+    Color(0xFFFBF1D9), // butter
+    Color(0xFFE1EFF0), // aqua
+    Color(0xFFF8E6EB), // rose
 )
 
 object Palettes {
     val ClayCream = ElderaPalette(
         name = "A · Clay & Cream",
-        primary = Color(0xFF8C4E39), headerEnd = Color(0xFFA15D42),
-        primaryContainer = Color(0xFFF5DFD3), secondary = Color(0xFFD98E6B),
+        primary = Color(0xFF8C4E39), primaryContainer = Color(0xFFF5DFD3), secondary = Color(0xFFD98E6B),
         background = Color(0xFFFBF6EF), card = Color(0xFFF3E7DA),
         textMain = Color(0xFF2B2320), textMuted = Color(0xFF5E4A3F),
-        tileTints = warmTiles,
+        headerStart = Color(0xFFF3DCCF), headerEnd = Color(0xFFF8EEE2), onHeader = Color(0xFF5C2E20),
+        tileTints = glassTiles,
     )
     val PlumPeach = ElderaPalette(
         name = "B · Plum & Peach",
-        primary = Color(0xFF674A6B), headerEnd = Color(0xFF8C6A8C),
-        primaryContainer = Color(0xFFEFE0EE), secondary = Color(0xFFE8A87C),
+        primary = Color(0xFF674A6B), primaryContainer = Color(0xFFEFE0EE), secondary = Color(0xFFE8A87C),
         background = Color(0xFFFFF8F2), card = Color(0xFFF6EAE2),
         textMain = Color(0xFF2B2320), textMuted = Color(0xFF5A4A5C),
-        tileTints = warmTiles,
+        headerStart = Color(0xFFEADCEB), headerEnd = Color(0xFFF8EDE6), onHeader = Color(0xFF45304A),
+        tileTints = glassTiles,
     )
     val SageHoney = ElderaPalette(
         name = "C · Sage & Honey",
-        primary = Color(0xFF4A6A4D), headerEnd = Color(0xFF5D7C57),
-        primaryContainer = Color(0xFFDDE8D6), secondary = Color(0xFFE3B26A),
+        primary = Color(0xFF4A6A4D), primaryContainer = Color(0xFFDDE8D6), secondary = Color(0xFFE3B26A),
         background = Color(0xFFFAF7EE), card = Color(0xFFEEF0E3),
         textMain = Color(0xFF262A22), textMuted = Color(0xFF4C5948),
-        tileTints = warmTiles,
+        headerStart = Color(0xFFDCE8D5), headerEnd = Color(0xFFF1EEDC), onHeader = Color(0xFF2E4A32),
+        tileTints = glassTiles,
     )
 }
 

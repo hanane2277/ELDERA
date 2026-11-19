@@ -59,8 +59,8 @@ fun LoginScreen(
         ) {
             ElderaPortrait(size = 132.dp)
             Spacer(Modifier.size(12.dp))
-            Text("ELDERA", style = MaterialTheme.typography.headlineLarge, color = Color.White)
-            Text("Welcome back", style = MaterialTheme.typography.titleMedium, color = Color.White.copy(alpha = 0.85f))
+            Text("ELDERA", style = MaterialTheme.typography.headlineLarge, color = LocalElderaPalette.current.onHeader)
+            Text("Welcome back", style = MaterialTheme.typography.titleMedium, color = LocalElderaPalette.current.onHeader.copy(alpha = 0.85f))
         }
 
         Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {

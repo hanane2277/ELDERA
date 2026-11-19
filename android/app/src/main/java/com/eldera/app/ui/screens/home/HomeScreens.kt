@@ -45,6 +45,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.eldera.app.R
 import com.eldera.app.data.model.User
 import com.eldera.app.ui.components.LoadingBox
 import com.eldera.app.ui.components.MessageBanner
@@ -73,8 +74,8 @@ fun ElderlyHomeScreen(onNotifications: () -> Unit, onProfile: () -> Unit) {
             colors = CardDefaults.cardColors(containerColor = SosRed),
         ) {
             Row(Modifier.padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(64.dp).background(Color.White.copy(alpha = 0.2f), RoundedCornerShape(50)), contentAlignment = Alignment.Center) {
-                    Text("SOS", color = Color.White, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                Box(Modifier.size(72.dp).background(Color.White, RoundedCornerShape(20.dp)), contentAlignment = Alignment.Center) {
+                    androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(R.drawable.pic_sos), contentDescription = null, modifier = Modifier.size(58.dp))
                 }
                 Spacer(Modifier.width(16.dp))
                 Column {
@@ -86,12 +87,12 @@ fun ElderlyHomeScreen(onNotifications: () -> Unit, onProfile: () -> Unit) {
         Text("Quick actions", style = MaterialTheme.typography.titleMedium)
         TileGrid(
             listOf(
-                TileSpec("Request Service", "Find a caregiver", Icons.Filled.Home) { comingSoon = "Request Service" },
-                TileSpec("Companionship", "Request a companion", Icons.Filled.Favorite) { comingSoon = "Companionship" },
-                TileSpec("Medication", "View reminders", Icons.Filled.DateRange) { comingSoon = "Medication" },
-                TileSpec("Chat", "Message caregiver", Icons.AutoMirrored.Filled.Send) { comingSoon = "Chat" },
-                TileSpec("My Requests", "Status & history", Icons.AutoMirrored.Filled.List) { comingSoon = "My Requests" },
-                TileSpec("My Profile", "Personal details", Icons.Filled.Person, onProfile),
+                TileSpec("Request Service", listOf(R.drawable.pic_health_worker), R.drawable.pic_house) { comingSoon = "Request Service" },
+                TileSpec("Companionship", listOf(R.drawable.pic_old_woman, R.drawable.pic_woman), R.drawable.pic_tea) { comingSoon = "Companionship" },
+                TileSpec("Medication", listOf(R.drawable.pic_pill), R.drawable.pic_alarm) { comingSoon = "Medication" },
+                TileSpec("Chat", listOf(R.drawable.pic_telephone), R.drawable.pic_speech) { comingSoon = "Chat" },
+                TileSpec("My Requests", listOf(R.drawable.pic_clipboard), R.drawable.pic_check) { comingSoon = "My Requests" },
+                TileSpec("My Profile", listOf(R.drawable.pic_old_woman), onClick = onProfile),
             ),
         )
     }
@@ -114,10 +115,10 @@ fun CaregiverHomeScreen(onNotifications: () -> Unit, onProfile: () -> Unit, onLo
             Text("Quick actions", style = MaterialTheme.typography.titleMedium)
             TileGrid(
                 listOf(
-                    TileSpec("Availability", "Set when you can work", Icons.Filled.DateRange) { comingSoon = "Availability" },
-                    TileSpec("New Requests", "Accept or decline", Icons.Filled.Notifications) { comingSoon = "New Requests" },
-                    TileSpec("Assigned", "My schedule", Icons.AutoMirrored.Filled.List) { comingSoon = "Assigned Requests" },
-                    TileSpec("Chat", "Elderly & families", Icons.AutoMirrored.Filled.Send) { comingSoon = "Chat" },
+                    TileSpec("Availability", listOf(R.drawable.pic_health_worker), R.drawable.pic_check) { comingSoon = "Availability" },
+                    TileSpec("New Requests", listOf(R.drawable.pic_bell), R.drawable.pic_old_woman) { comingSoon = "New Requests" },
+                    TileSpec("My Schedule", listOf(R.drawable.pic_calendar), R.drawable.pic_clipboard) { comingSoon = "Assigned Requests" },
+                    TileSpec("Chat", listOf(R.drawable.pic_telephone), R.drawable.pic_speech) { comingSoon = "Chat" },
                 ),
             )
         }
@@ -211,10 +212,10 @@ fun FamilyHomeScreen(onNotifications: () -> Unit, onProfile: () -> Unit) {
         Text("Quick actions", style = MaterialTheme.typography.titleMedium)
         TileGrid(
             listOf(
-                TileSpec("Link Elderly", "Send a link request", Icons.Filled.Add) { comingSoon = "Link to Elderly User" },
-                TileSpec("Monitoring", "Care status & history", Icons.AutoMirrored.Filled.List) { comingSoon = "Monitoring Dashboard" },
-                TileSpec("Notifications", "Alerts & updates", Icons.Filled.Notifications, onNotifications),
-                TileSpec("Chat", "Elderly & caregivers", Icons.AutoMirrored.Filled.Send) { comingSoon = "Chat" },
+                TileSpec("Link Elderly", listOf(R.drawable.pic_old_woman), R.drawable.pic_link) { comingSoon = "Link to Elderly User" },
+                TileSpec("Monitoring", listOf(R.drawable.pic_beating_heart), R.drawable.pic_stethoscope) { comingSoon = "Monitoring Dashboard" },
+                TileSpec("Notifications", listOf(R.drawable.pic_bell), onClick = onNotifications),
+                TileSpec("Chat", listOf(R.drawable.pic_telephone), R.drawable.pic_speech) { comingSoon = "Chat" },
             ),
         )
     }

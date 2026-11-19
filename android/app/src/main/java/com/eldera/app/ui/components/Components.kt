@@ -1,6 +1,9 @@
 package com.eldera.app.ui.components
 
 import androidx.compose.foundation.Image
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.foundation.border
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -9,7 +12,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -52,6 +57,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
@@ -59,6 +65,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import com.eldera.app.R
+import com.eldera.app.ui.theme.LocalElderaPalette
 import com.eldera.app.ui.theme.SosRed
 import com.eldera.app.ui.theme.SuccessGreen
 
@@ -179,10 +186,10 @@ fun ElderaTopBar(
         },
         actions = { actions() },
         colors = TopAppBarDefaults.topAppBarColors(
-            containerColor = MaterialTheme.colorScheme.primary,
-            titleContentColor = Color.White,
-            navigationIconContentColor = Color.White,
-            actionIconContentColor = Color.White,
+            containerColor = LocalElderaPalette.current.headerStart,
+            titleContentColor = LocalElderaPalette.current.onHeader,
+            navigationIconContentColor = LocalElderaPalette.current.onHeader,
+            actionIconContentColor = LocalElderaPalette.current.onHeader,
         ),
     )
 }
@@ -277,6 +284,88 @@ fun ElderaPortrait(size: Dp, modifier: Modifier = Modifier) {
             contentDescription = "ELDERA",
             contentScale = ContentScale.Fit,
             modifier = Modifier.fillMaxSize().clip(CircleShape),
+        )
+    }
+}
+
+/**
+ * Large picture tile (CR-22). Designed for users who cannot read: a big, familiar 3D picture shows
+ * what the action does (e.g. pill + alarm clock = medication reminders), on a very pale "glass" card
+ * that is easy on tired eyes. [pictures] holds one picture, or two shown side by side (e.g. two faces
+ * = companionship); [badge] is an optional small picture in the corner.
+ */
+@Composable
+fun PictureTile(
+    title: String,
+    @DrawableRes pictures: List<Int>,
+    @DrawableRes badge: Int?,
+    tint: Color,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val shape = RoundedCornerShape(30.dp)
+    Column(
+        modifier = modifier
+            .clip(shape)
+            .clickable(onClickLabel = title, onClick = onClick)
+            .padding(bottom = 6.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .aspectRatio(1f)
+                .shadow(elevation = 3.dp, shape = shape, ambientColor = tint, spotColor = tint)
+                // "glass": a soft white sheen on top fading into the pale tint, with a bright white rim
+                .background(Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.92f), tint)), shape)
+                .border(1.5.dp, Color.White.copy(alpha = 0.9f), shape),
+            contentAlignment = Alignment.Center,
+        ) {
+            if (pictures.size == 1) {
+                Image(painterResource(pictures[0]), contentDescription = null, modifier = Modifier.fillMaxSize(0.62f))
+            } else {
+                Row(horizontalArrangement = Arrangement.spacedBy((-14).dp), verticalAlignment = Alignment.CenterVertically) {
+                    pictures.forEach { Image(painterResource(it), contentDescription = null, modifier = Modifier.size(70.dp)) }
+                }
+            }
+            if (badge != null) {
+                Box(
+                    Modifier
+                        .align(Alignment.BottomEnd)
+                        .padding(10.dp)
+                        .size(50.dp)
+                        .shadow(2.dp, CircleShape)
+                        .background(Color.White.copy(alpha = 0.95f), CircleShape),
+                    contentAlignment = Alignment.Center,
+                ) { Image(painterResource(badge), contentDescription = null, modifier = Modifier.size(36.dp)) }
+            }
+        }
+        Spacer(Modifier.size(10.dp))
+        Text(title, style = MaterialTheme.typography.titleSmall, textAlign = TextAlign.Center)
+    }
+}
+
+/**
+ * Friendly "please wait" state (CR-22): a large picture and a reassuring sentence instead of a bare
+ * spinner, e.g. while the app is searching for caregivers.
+ */
+@Composable
+fun IllustratedLoading(message: String, modifier: Modifier = Modifier, picture: Int = R.drawable.eldera_art) {
+    Column(
+        modifier.fillMaxSize().padding(32.dp),
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Image(
+            painter = painterResource(picture),
+            contentDescription = null,
+            modifier = Modifier.size(220.dp).clip(CircleShape),
+        )
+        Spacer(Modifier.size(24.dp))
+        Text(message, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
+        Spacer(Modifier.size(20.dp))
+        androidx.compose.material3.LinearProgressIndicator(
+            modifier = Modifier.fillMaxWidth(0.6f).height(8.dp).clip(RoundedCornerShape(50)),
         )
     }
 }

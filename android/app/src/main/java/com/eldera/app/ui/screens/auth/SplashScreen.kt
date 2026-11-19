@@ -85,8 +85,8 @@ fun SplashScreen(onNoSession: () -> Unit, onLoggedIn: (User) -> Unit) {
     ) {
         ElderaPortrait(size = 200.dp)
         Spacer(Modifier.size(20.dp))
-        Text("ELDERA", style = MaterialTheme.typography.headlineLarge, color = Color.White)
-        Text("Smart Elderly Care", style = MaterialTheme.typography.titleMedium, color = Color.White.copy(alpha = 0.85f))
+        Text("ELDERA", style = MaterialTheme.typography.headlineLarge, color = LocalElderaPalette.current.onHeader)
+        Text("Smart Elderly Care", style = MaterialTheme.typography.titleMedium, color = LocalElderaPalette.current.onHeader.copy(alpha = 0.85f))
         Spacer(Modifier.size(40.dp))
         when (val s = state) {
             is SplashState.Error -> {
@@ -94,9 +94,9 @@ fun SplashScreen(onNoSession: () -> Unit, onLoggedIn: (User) -> Unit) {
                 Spacer(Modifier.size(16.dp))
                 PrimaryButton("Try again", vm::restore, containerColor = MaterialTheme.colorScheme.secondary)
                 Spacer(Modifier.size(8.dp))
-                SecondaryButton("Go to login", vm::goToLogin, color = Color.White)
+                SecondaryButton("Go to login", vm::goToLogin, color = LocalElderaPalette.current.onHeader)
             }
-            else -> CircularProgressIndicator(color = Color.White)
+            else -> CircularProgressIndicator(color = LocalElderaPalette.current.onHeader)
         }
     }
 }

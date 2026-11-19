@@ -48,6 +48,7 @@ import com.eldera.app.ui.components.ConfirmDialog
 import com.eldera.app.ui.components.ElderaTextField
 import com.eldera.app.ui.components.ElderaTopBar
 import com.eldera.app.ui.components.ErrorWithRetry
+import com.eldera.app.ui.components.IllustratedLoading
 import com.eldera.app.ui.components.InfoRow
 import com.eldera.app.ui.components.LoadingBox
 import com.eldera.app.ui.components.MessageBanner
@@ -210,7 +211,7 @@ fun NotificationsScreen(onBack: () -> Unit) {
         }
     }) { padding ->
         when {
-            s.isLoading -> LoadingBox(Modifier.padding(padding))
+            s.isLoading -> IllustratedLoading("Checking your messages…", Modifier.padding(padding))
             s.errorMessage != null -> ErrorWithRetry(s.errorMessage!!, vm::load, Modifier.padding(padding))
             s.items.isEmpty() -> Column(
                 Modifier.fillMaxSize().padding(padding).padding(32.dp),
