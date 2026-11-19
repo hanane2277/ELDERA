@@ -50,6 +50,12 @@ def main() -> None:
         fg.save(folder / "ic_launcher_foreground.png", optimize=True)
         print(f"{name:8s} {layer}x{layer}px  art {diameter}px  -> {folder / 'ic_launcher_foreground.png'}")
 
+    # Large circular picture for the Splash and Login screens (shown at up to ~200 dp).
+    big = RES / "drawable-nodpi"
+    big.mkdir(parents=True, exist_ok=True)
+    circular_art(640).save(big / "eldera_art.png", optimize=True)
+    print(f"artwork  640x640px -> {big / 'eldera_art.png'}")
+
 
 if __name__ == "__main__":
     main()

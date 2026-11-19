@@ -28,6 +28,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.eldera.app.ui.components.DashboardTile
 import com.eldera.app.ui.components.InfoDialog
+import com.eldera.app.ui.theme.LocalElderaPalette
 import java.time.LocalTime
 
 fun greeting(now: LocalTime = LocalTime.now()): String = when (now.hour) {
@@ -49,7 +50,7 @@ fun HomeScaffold(
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         Column(
             Modifier.fillMaxWidth()
-                .background(MaterialTheme.colorScheme.primary, RoundedCornerShape(bottomStart = 28.dp, bottomEnd = 28.dp))
+                .background(LocalElderaPalette.current.headerBrush, RoundedCornerShape(bottomStart = 28.dp, bottomEnd = 28.dp))
                 .statusBarsPadding()
                 .padding(horizontal = 20.dp, vertical = 18.dp),
         ) {
@@ -58,6 +59,8 @@ fun HomeScaffold(
                     Text("${greeting()},", style = MaterialTheme.typography.titleMedium, color = Color.White.copy(alpha = 0.85f))
                     Text(name, style = MaterialTheme.typography.headlineMedium, color = Color.White)
                     Text(roleLabel, style = MaterialTheme.typography.bodyMedium, color = Color.White.copy(alpha = 0.85f))
+                    // Today's date helps elderly users stay oriented in time.
+                    Text(todayLabel(), style = MaterialTheme.typography.bodyMedium, color = Color.White.copy(alpha = 0.85f))
                 }
                 IconButton(onClick = onNotifications, modifier = Modifier.size(56.dp)) {
                     Icon(Icons.Filled.Notifications, contentDescription = "Notifications", tint = Color.White, modifier = Modifier.size(32.dp))
@@ -74,12 +77,19 @@ fun HomeScaffold(
 
 data class TileSpec(val title: String, val subtitle: String, val icon: androidx.compose.ui.graphics.vector.ImageVector, val onClick: () -> Unit)
 
+fun todayLabel(today: java.time.LocalDate = java.time.LocalDate.now()): String =
+    today.format(java.time.format.DateTimeFormatter.ofPattern("EEEE, d MMMM", java.util.Locale.ENGLISH))
+
 /** Two tiles per row — large touch targets for elderly users. */
 @Composable
 fun TileGrid(tiles: List<TileSpec>) {
-    tiles.chunked(2).forEach { row ->
+    val tints = LocalElderaPalette.current.tileTints
+    tiles.chunked(2).forEachIndexed { rowIndex, row ->
         Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-            row.forEach { t -> DashboardTile(t.title, t.subtitle, t.icon, t.onClick, Modifier.weight(1f)) }
+            // Each tile has its own gentle colour so the dashboard feels friendly and tiles are easy to tell apart.
+            row.forEachIndexed { i, t ->
+                DashboardTile(t.title, t.subtitle, t.icon, t.onClick, Modifier.weight(1f), tint = tints[(rowIndex * 2 + i) % tints.size])
+            }
             if (row.size == 1) Spacer(Modifier.weight(1f))
         }
     }

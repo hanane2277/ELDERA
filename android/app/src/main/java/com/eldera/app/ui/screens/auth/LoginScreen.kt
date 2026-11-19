@@ -14,9 +14,6 @@ import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -31,10 +28,12 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.eldera.app.data.model.User
+import com.eldera.app.ui.components.ElderaPortrait
 import com.eldera.app.ui.components.ElderaTextField
 import com.eldera.app.ui.components.MessageBanner
 import com.eldera.app.ui.components.PrimaryButton
 import com.eldera.app.ui.elderaViewModel
+import com.eldera.app.ui.theme.LocalElderaPalette
 
 @Composable
 fun LoginScreen(
@@ -54,11 +53,12 @@ fun LoginScreen(
         // Header
         Column(
             Modifier.fillMaxWidth()
-                .background(MaterialTheme.colorScheme.primary, RoundedCornerShape(bottomStart = 32.dp, bottomEnd = 32.dp))
-                .padding(vertical = 40.dp),
+                .background(LocalElderaPalette.current.headerBrush, RoundedCornerShape(bottomStart = 32.dp, bottomEnd = 32.dp))
+                .padding(vertical = 28.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Icon(Icons.Filled.Favorite, contentDescription = null, tint = Color.White, modifier = Modifier.size(64.dp))
+            ElderaPortrait(size = 132.dp)
+            Spacer(Modifier.size(12.dp))
             Text("ELDERA", style = MaterialTheme.typography.headlineLarge, color = Color.White)
             Text("Welcome back", style = MaterialTheme.typography.titleMedium, color = Color.White.copy(alpha = 0.85f))
         }

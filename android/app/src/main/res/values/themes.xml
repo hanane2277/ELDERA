@@ -2,7 +2,7 @@
 <resources>
     <!-- Window theme only; all screen styling is done in Compose (ui/theme). -->
     <style name="Theme.Eldera" parent="android:Theme.Material.Light.NoActionBar">
-        <item name="android:statusBarColor">#0D3B66</item>
-        <item name="android:windowBackground">#FFFFFF</item>
+        <item name="android:statusBarColor">#4A6A4D</item>
+        <item name="android:windowBackground">#FBF6EF</item>
     </style>
 </resources>

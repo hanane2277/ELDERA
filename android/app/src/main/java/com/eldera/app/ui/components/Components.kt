@@ -1,5 +1,6 @@
 package com.eldera.app.ui.components
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -13,6 +14,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
@@ -42,6 +44,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
@@ -51,6 +58,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
+import com.eldera.app.R
 import com.eldera.app.ui.theme.SosRed
 import com.eldera.app.ui.theme.SuccessGreen
 
@@ -247,6 +255,29 @@ fun InfoRow(label: String, value: String?) {
     Column(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
         Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text(if (value.isNullOrBlank()) "—" else value, style = MaterialTheme.typography.bodyLarge)
+    }
+}
+
+/**
+ * The ELDERA picture (the student's grandmother, who inspired the app) in a white circle.
+ * Used on the Splash and Login screens; the same artwork is the launcher icon (CHANGES.md CR-20).
+ */
+@Composable
+fun ElderaPortrait(size: Dp, modifier: Modifier = Modifier) {
+    Box(
+        modifier = modifier
+            .size(size)
+            .shadow(8.dp, CircleShape)
+            .background(Color.White, CircleShape)
+            .padding(size * 0.035f),
+        contentAlignment = Alignment.Center,
+    ) {
+        Image(
+            painter = painterResource(R.drawable.eldera_art),
+            contentDescription = "ELDERA",
+            contentScale = ContentScale.Fit,
+            modifier = Modifier.fillMaxSize().clip(CircleShape),
+        )
     }
 }
 

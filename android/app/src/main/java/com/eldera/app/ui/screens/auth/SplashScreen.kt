@@ -7,10 +7,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -26,10 +23,12 @@ import androidx.lifecycle.viewModelScope
 import com.eldera.app.data.model.User
 import com.eldera.app.data.remote.ApiResult
 import com.eldera.app.data.repository.AuthRepository
+import com.eldera.app.ui.components.ElderaPortrait
 import com.eldera.app.ui.components.MessageBanner
 import com.eldera.app.ui.components.PrimaryButton
 import com.eldera.app.ui.components.SecondaryButton
 import com.eldera.app.ui.elderaViewModel
+import com.eldera.app.ui.theme.LocalElderaPalette
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
@@ -80,12 +79,12 @@ fun SplashScreen(onNoSession: () -> Unit, onLoggedIn: (User) -> Unit) {
     }
 
     Column(
-        Modifier.fillMaxSize().background(MaterialTheme.colorScheme.primary).padding(32.dp),
+        Modifier.fillMaxSize().background(LocalElderaPalette.current.headerBrush).padding(32.dp),
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Icon(Icons.Filled.Favorite, contentDescription = null, tint = Color.White, modifier = Modifier.size(88.dp))
-        Spacer(Modifier.size(16.dp))
+        ElderaPortrait(size = 200.dp)
+        Spacer(Modifier.size(20.dp))
         Text("ELDERA", style = MaterialTheme.typography.headlineLarge, color = Color.White)
         Text("Smart Elderly Care", style = MaterialTheme.typography.titleMedium, color = Color.White.copy(alpha = 0.85f))
         Spacer(Modifier.size(40.dp))
