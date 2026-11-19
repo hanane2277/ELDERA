@@ -2,6 +2,7 @@ package com.eldera.app.ui.screens.home
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -53,6 +54,7 @@ import com.eldera.app.ui.components.PrimaryButton
 import com.eldera.app.ui.components.SecondaryButton
 import com.eldera.app.ui.elderaViewModel
 import com.eldera.app.ui.theme.SosRed
+import com.eldera.app.util.LocalSpeaker
 import com.eldera.app.ui.theme.WarningAmber
 
 @Composable
@@ -64,12 +66,17 @@ fun ElderlyHomeScreen(onNotifications: () -> Unit, onProfile: () -> Unit) {
     val vm = homeViewModel()
     val user by vm.user.collectAsStateWithLifecycle()
     var comingSoon by remember { mutableStateOf<String?>(null) }
+    val speaker = LocalSpeaker.current
     val u = user ?: return LoadingBox()
 
     HomeScaffold(u.firstName, "Elderly User", onNotifications, onProfile) {
         // SOS is always the first and largest element on the elderly dashboard (PSM 1 UI design).
         Card(
-            modifier = Modifier.fillMaxWidth().clickable { comingSoon = "Emergency SOS" },
+            modifier = Modifier.fillMaxWidth().combinedClickable(
+                onClick = { comingSoon = "Emergency SOS" },
+                onLongClickLabel = "Read aloud",
+                onLongClick = { speaker?.speak("Emergency alert. Press here to call for help.") },
+            ),
             shape = RoundedCornerShape(22.dp),
             colors = CardDefaults.cardColors(containerColor = SosRed),
         ) {
@@ -87,12 +94,12 @@ fun ElderlyHomeScreen(onNotifications: () -> Unit, onProfile: () -> Unit) {
         Text("Quick actions", style = MaterialTheme.typography.titleMedium)
         TileGrid(
             listOf(
-                TileSpec("Request Service", listOf(R.drawable.pic_health_worker), R.drawable.pic_house) { comingSoon = "Request Service" },
-                TileSpec("Companionship", listOf(R.drawable.pic_old_woman, R.drawable.pic_woman), R.drawable.pic_tea) { comingSoon = "Companionship" },
-                TileSpec("Medication", listOf(R.drawable.pic_pill), R.drawable.pic_alarm) { comingSoon = "Medication" },
-                TileSpec("Chat", listOf(R.drawable.pic_telephone), R.drawable.pic_speech) { comingSoon = "Chat" },
-                TileSpec("My Requests", listOf(R.drawable.pic_clipboard), R.drawable.pic_check) { comingSoon = "My Requests" },
-                TileSpec("My Profile", listOf(R.drawable.pic_old_woman), onClick = onProfile),
+                TileSpec("Request Service", listOf(R.drawable.pic_health_worker), R.drawable.pic_house, "Request a service. A caregiver comes to help you at home.") { comingSoon = "Request Service" },
+                TileSpec("Companionship", listOf(R.drawable.pic_old_woman, R.drawable.pic_woman), R.drawable.pic_tea, "Companionship. Someone comes to keep you company.") { comingSoon = "Companionship" },
+                TileSpec("Medication", listOf(R.drawable.pic_pill), R.drawable.pic_alarm, "Medication. Your medicine reminders.") { comingSoon = "Medication" },
+                TileSpec("Chat", listOf(R.drawable.pic_telephone), R.drawable.pic_speech, "Chat. Talk to your caregiver and your family.") { comingSoon = "Chat" },
+                TileSpec("My Requests", listOf(R.drawable.pic_clipboard), R.drawable.pic_check, "My requests. See your requests and what is happening with them.") { comingSoon = "My Requests" },
+                TileSpec("My Profile", listOf(R.drawable.pic_old_woman), spoken = "My profile. Your personal details.", onClick = onProfile),
             ),
         )
     }
@@ -115,10 +122,10 @@ fun CaregiverHomeScreen(onNotifications: () -> Unit, onProfile: () -> Unit, onLo
             Text("Quick actions", style = MaterialTheme.typography.titleMedium)
             TileGrid(
                 listOf(
-                    TileSpec("Availability", listOf(R.drawable.pic_health_worker), R.drawable.pic_check) { comingSoon = "Availability" },
-                    TileSpec("New Requests", listOf(R.drawable.pic_bell), R.drawable.pic_old_woman) { comingSoon = "New Requests" },
-                    TileSpec("My Schedule", listOf(R.drawable.pic_calendar), R.drawable.pic_clipboard) { comingSoon = "Assigned Requests" },
-                    TileSpec("Chat", listOf(R.drawable.pic_telephone), R.drawable.pic_speech) { comingSoon = "Chat" },
+                    TileSpec("Availability", listOf(R.drawable.pic_health_worker), R.drawable.pic_check, "Availability. Tell us when you can work.") { comingSoon = "Availability" },
+                    TileSpec("New Requests", listOf(R.drawable.pic_bell), R.drawable.pic_old_woman, "New requests from elderly people.") { comingSoon = "New Requests" },
+                    TileSpec("My Schedule", listOf(R.drawable.pic_calendar), R.drawable.pic_clipboard, "My schedule. The requests you accepted.") { comingSoon = "Assigned Requests" },
+                    TileSpec("Chat", listOf(R.drawable.pic_telephone), R.drawable.pic_speech, "Chat with elderly people and their families.") { comingSoon = "Chat" },
                 ),
             )
         }
@@ -212,10 +219,10 @@ fun FamilyHomeScreen(onNotifications: () -> Unit, onProfile: () -> Unit) {
         Text("Quick actions", style = MaterialTheme.typography.titleMedium)
         TileGrid(
             listOf(
-                TileSpec("Link Elderly", listOf(R.drawable.pic_old_woman), R.drawable.pic_link) { comingSoon = "Link to Elderly User" },
-                TileSpec("Monitoring", listOf(R.drawable.pic_beating_heart), R.drawable.pic_stethoscope) { comingSoon = "Monitoring Dashboard" },
-                TileSpec("Notifications", listOf(R.drawable.pic_bell), onClick = onNotifications),
-                TileSpec("Chat", listOf(R.drawable.pic_telephone), R.drawable.pic_speech) { comingSoon = "Chat" },
+                TileSpec("Link Elderly", listOf(R.drawable.pic_old_woman), R.drawable.pic_link, "Link to your elderly relative.") { comingSoon = "Link to Elderly User" },
+                TileSpec("Monitoring", listOf(R.drawable.pic_beating_heart), R.drawable.pic_stethoscope, "Monitoring. See how your relative is doing.") { comingSoon = "Monitoring Dashboard" },
+                TileSpec("Notifications", listOf(R.drawable.pic_bell), spoken = "Notifications. Alerts and updates.", onClick = onNotifications),
+                TileSpec("Chat", listOf(R.drawable.pic_telephone), R.drawable.pic_speech, "Chat with your relative and their caregivers.") { comingSoon = "Chat" },
             ),
         )
     }

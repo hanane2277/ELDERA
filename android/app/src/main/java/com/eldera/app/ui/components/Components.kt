@@ -6,6 +6,7 @@ import androidx.compose.foundation.border
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -15,6 +16,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -56,6 +58,8 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.input.ImeAction
@@ -68,6 +72,7 @@ import com.eldera.app.R
 import com.eldera.app.ui.theme.LocalElderaPalette
 import com.eldera.app.ui.theme.SosRed
 import com.eldera.app.ui.theme.SuccessGreen
+import com.eldera.app.util.LocalSpeaker
 
 /** Large text field with its error message shown directly underneath (accessibility). */
 @Composable
@@ -302,12 +307,20 @@ fun PictureTile(
     tint: Color,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    spokenText: String = title,
 ) {
     val shape = RoundedCornerShape(30.dp)
+    val speaker = LocalSpeaker.current
+    val haptics = LocalHapticFeedback.current
+    // CR-23: press and hold anywhere on the tile (or tap the speaker) to hear what it does.
+    val speak = {
+        haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+        speaker?.speak(spokenText)
+    }
     Column(
         modifier = modifier
             .clip(shape)
-            .clickable(onClickLabel = title, onClick = onClick)
+            .combinedClickable(onClickLabel = title, onClick = onClick, onLongClickLabel = "Read aloud", onLongClick = { speak() })
             .padding(bottom = 6.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
@@ -322,12 +335,23 @@ fun PictureTile(
             contentAlignment = Alignment.Center,
         ) {
             if (pictures.size == 1) {
-                Image(painterResource(pictures[0]), contentDescription = null, modifier = Modifier.fillMaxSize(0.62f))
+                Image(painterResource(pictures[0]), contentDescription = null, modifier = Modifier.fillMaxSize(0.54f).offset(x = 6.dp, y = 6.dp))
             } else {
                 Row(horizontalArrangement = Arrangement.spacedBy((-14).dp), verticalAlignment = Alignment.CenterVertically) {
-                    pictures.forEach { Image(painterResource(it), contentDescription = null, modifier = Modifier.size(70.dp)) }
+                    pictures.forEach { Image(painterResource(it), contentDescription = null, modifier = Modifier.size(64.dp).offset(y = 6.dp)) }
                 }
             }
+            // Speaker button: a universally understood picture for "listen".
+            Box(
+                Modifier
+                    .align(Alignment.TopStart)
+                    .padding(8.dp)
+                    .size(48.dp)
+                    .clip(CircleShape)
+                    .background(Color.White.copy(alpha = 0.85f), CircleShape)
+                    .clickable(onClickLabel = "Read aloud: $title") { speak() },
+                contentAlignment = Alignment.Center,
+            ) { Image(painterResource(R.drawable.pic_speaker), contentDescription = "Read aloud", modifier = Modifier.size(30.dp)) }
             if (badge != null) {
                 Box(
                     Modifier

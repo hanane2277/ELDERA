@@ -1,9 +1,10 @@
 """
-Generates the ELDERA Android launcher icon (adaptive icon, option "J").
+Generates the ELDERA Android launcher icon (adaptive icon).
 
-Source artwork: docs/branding/eldera_icon_art.webp — an illustration of the
-student's grandmother (the inspiration for ELDERA), created with Google Gemini
-from a family photo.
+Source artwork: docs/branding/eldera_icon_art_window.png — line illustration of an
+elderly woman in a wheelchair by a window, a thread with a heart reaching her
+(created with Google Gemini, chosen by the student on 19 Nov 2026; it replaces the
+first portrait docs/branding/eldera_icon_art.webp, CR-24).
 
 Adaptive icon rules (Android 8+): each layer is 108x108 dp; the phone shows only
 the centre 72 dp (in a circle / squircle / rounded square depending on the phone)
@@ -18,7 +19,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageEnhance
 
 ROOT = Path(__file__).resolve().parents[2]
-ART = ROOT / "docs" / "branding" / "eldera_icon_art.webp"
+ART = ROOT / "docs" / "branding" / "eldera_icon_art_window.png"
 RES = ROOT / "android" / "app" / "src" / "main" / "res"
 
 LAYER_DP = 108          # adaptive icon layer size

@@ -1,7 +1,7 @@
 # Third-party assets
 
 ## Fluent Emoji (3D) — Microsoft
-- Used for: the picture tiles on the dashboards and the SOS card (`android/app/src/main/res/drawable-nodpi/pic_*.png`).
+- Used for: the picture tiles on the dashboards, the SOS card and the read-aloud speaker button (`android/app/src/main/res/drawable-nodpi/pic_*.png`, e.g. `pic_speaker.png` = "Speaker high volume").
 - Source: https://github.com/microsoft/fluentui-emoji (folder `assets/<name>/3D/`)
 - Licence: MIT
 
@@ -31,4 +31,7 @@ SOFTWARE.
 
 ## ELDERA illustration
 - `docs/branding/eldera_icon_art.webp`: illustration of the student's grandmother, created with Google Gemini
-  from a family photo (used for the launcher icon, Splash and Login screens). Not for reuse outside this project.
+  from a family photo (app picture until CR-24). Not for reuse outside this project.
+- `docs/branding/eldera_icon_art_window.png` (current app picture since CR-24): line illustration of an elderly woman
+  by a window, created with Google Gemini for this project. Used for the launcher icon, Splash and Login screens.
+  The first portrait above is no longer used in the app.

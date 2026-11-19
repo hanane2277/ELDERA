@@ -96,6 +96,8 @@ data class TileSpec(
     val title: String,
     @param:androidx.annotation.DrawableRes val pictures: List<Int>,
     @param:androidx.annotation.DrawableRes val badge: Int? = null,
+    /** Sentence read aloud on long press / speaker button (CR-23); defaults to the title. */
+    val spoken: String? = null,
     val onClick: () -> Unit,
 )
 
@@ -109,7 +111,7 @@ fun TileGrid(tiles: List<TileSpec>) {
     tiles.chunked(2).forEachIndexed { rowIndex, row ->
         Row(horizontalArrangement = Arrangement.spacedBy(18.dp)) {
             row.forEachIndexed { i, t ->
-                PictureTile(t.title, t.pictures, t.badge, colors[(rowIndex * 2 + i) % colors.size], t.onClick, Modifier.weight(1f))
+                PictureTile(t.title, t.pictures, t.badge, colors[(rowIndex * 2 + i) % colors.size], t.onClick, Modifier.weight(1f), spokenText = t.spoken ?: t.title)
             }
             if (row.size == 1) Spacer(Modifier.weight(1f))
         }
