@@ -1,8 +1,9 @@
 # Screenshot checklist (for Chapter 5, SDD, STD, User Manual)
 
 Save every file in `docs/screenshots/` with the file name given (PNG).
-Code and terminal screenshots are generated from the real files / real command output by
-`docs/tools/code_shot.py` and `docs/tools/terminal_shot.py`; app screens were captured on the emulator.
+Code screenshots are real captures of VS Code on the student's PC (longer pieces of code are split into
+`-1`, `-2`, `-3` parts of about 38 lines); terminal screenshots are real Windows PowerShell windows;
+app screens were captured on the Android emulator.
 Line numbers were checked against the code on 19 Nov 2026 (after CR-27); if the code changes, they are updated here.
 
 Tips for code screenshots: Android Studio / VS Code, **light theme**, font size ≥ 14, minimap hidden,
@@ -50,7 +51,7 @@ Running API (Postman; import `backend/postman/ELDERA_Sprint1.postman_collection.
 - [ ] `s1-pm-forgot.png`: "Forgot password: send code" → 200
 - [ ] `s1-pm-forbidden.png`: "Elderly tries admin endpoint" → 403
 - [ ] `s1-pm-approve.png`: "Approve caregiver" → 200, `approvalStatus: approved`
-- [x] `s1-be-health.png`: `curl http://localhost:3000/api/health` → `{"status":"ok","database":"connected"}`
+- [ ] `s1-be-health.png`: browser at http://localhost:3000/api/health (student takes it: Win + Shift + S)
 - [x] `s1-be-dev-email.png`: backend terminal showing the "[DEV E-MAIL, not sent]" box with a reset code
 
 ### Part 3: Android app
