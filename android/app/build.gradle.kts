@@ -1,4 +1,5 @@
 import java.util.Properties
+import java.util.concurrent.TimeUnit
 
 plugins {
     alias(libs.plugins.android.application)
@@ -51,12 +52,24 @@ android {
 
 // Development helper: forwards the connected device's port 3000 to the backend on this PC
 // ("adb reverse tcp:3000 tcp:3000") before every debug build, including Android Studio's Run.
-// If no device is connected the command fails silently and the build continues.
-val adbReverse = tasks.register<Exec>("adbReverse") {
+// It never blocks or fails the build: no device / several devices / an unresponsive emulator
+// only print a warning, and the command is abandoned after 10 seconds.
+val adbReverse = tasks.register("adbReverse") {
     val adb = androidComponents.sdkComponents.adb
-    doFirst { executable = adb.get().asFile.absolutePath }
-    args("reverse", "tcp:3000", "tcp:3000")
-    isIgnoreExitValue = true
+    doLast {
+        val process = ProcessBuilder(adb.get().asFile.absolutePath, "reverse", "tcp:3000", "tcp:3000")
+            .redirectErrorStream(true)
+            .start()
+        val finished = process.waitFor(10, TimeUnit.SECONDS)
+        if (!finished) {
+            process.destroyForcibly()
+            logger.warn("adbReverse: the device did not answer within 10 s. Restart the emulator, then run again.")
+        } else if (process.exitValue() != 0) {
+            logger.warn("adbReverse: ${process.inputStream.bufferedReader().readText().trim()}")
+        } else {
+            logger.lifecycle("adbReverse: device port 3000 -> PC port 3000")
+        }
+    }
 }
 tasks.matching { it.name == "preDebugBuild" }.configureEach { dependsOn(adbReverse) }
 
