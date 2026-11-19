@@ -118,6 +118,23 @@ STD (ستون Actual Result و Pass/Fail) و فصل ۵ استفاده می‌ش�
 | 8.2 | `cd backend && npm test` | `Tests: 78 passed` || ✅ Pass (اجرا شده توسط دانشجو و Claude) |
 | 8.3 | `cd android && ./gradlew testDebugUnitTest` | `BUILD SUCCESSFUL` (۲۹ تست) || ✅ Pass (اجرا شده توسط دانشجو و Claude) |
 
+
+## ۹. ورود با شماره / username، Forgot Password و فیلدهای اجباری (CR-25، CR-26، CR-27) — ۱۹ نوامبر ۲۰۲۶
+
+| # | قدم | نتیجه‌ی مورد انتظار | نتیجه |
+|---|---|---|---|
+| 9.1 | صفحه‌ی Login رو باز کن | فیلد «Email, phone or username» و لینک «Forgot your password?» دیده می‌شه || ✅ Pass |
+| 9.2 | Profile حساب Margaret | ردیف Username = `margaret28` (از migration) || ✅ Pass |
+| 9.3 | Create an account → Elderly → فرم خالی → Create Account | خطای «… is required» زیر همه‌ی فیلدها به‌جز Emergency contact name || ✅ Pass |
+| 9.4 | ثبت‌نام Zahra (`zahra.a`، `07701112222`، Medical notes = None، بدون نام تماس اضطراری) | به Login برمی‌گرده؛ در دیتابیس ذخیره شده و emergency contact name خالیه || ✅ Pass |
+| 9.5 | ورود با username `zahra.a` | داشبورد Zahra || ✅ Pass |
+| 9.6 | ورود با شماره `07701112222` | داشبورد Zahra || ✅ Pass |
+| 9.7 | Forgot your password? → `zahra.a` → Send Code | پیغام سبز؛ کد ۶ رقمی در ترمینال بک‌اند چاپ می‌شه || ✅ Pass |
+| 9.8 | «Send a new one» → کد جدید + رمز `NewZahra123` → Change Password | برگشت به Login با «Your password has been changed» || ✅ Pass |
+| 9.9 | ورود با `zahra.a` و رمز جدید | داشبورد Zahra || ✅ Pass |
+
+تست‌های خودکار بعد از این تغییرات: دیتابیس ۳۴، بک‌اند ۱۱۶، اندروید ۴۵ — همه Pass.
+
 ---
 
 وقتی تموم شد، هر چیزی که Fail شد یا عجیب بود رو بهم بگو تا درستش کنم؛ بعد می‌ریم سراغ اسکرین‌شات‌ها یکی‌یکی.
