@@ -39,6 +39,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -89,7 +90,7 @@ fun ProfileScreen(
         }
     }
     if (confirmLogout) {
-        ConfirmDialog("Log out?", "You will need your email and password to log in again.", "Log out",
+        ConfirmDialog("Log out?", "To log in again you will need your email, phone or username and your password.", "Log out",
             onConfirm = { confirmLogout = false; vm.logout() }, onDismiss = { confirmLogout = false }, destructive = true)
     }
 }
@@ -181,6 +182,9 @@ fun ChangePasswordScreen(onBack: () -> Unit) {
     val s by vm.state.collectAsStateWithLifecycle()
     val scroll = rememberScrollState()
     LaunchedEffect(s.errorCount) { if (s.errorCount > 0) scroll.animateScrollTo(0) }
+    // After a successful change, close the keyboard so the green confirmation is clearly visible.
+    val focusManager = LocalFocusManager.current
+    LaunchedEffect(s.successMessage) { if (s.successMessage != null) focusManager.clearFocus() }
 
     Scaffold(topBar = { ElderaTopBar("Change Password", onBack) }) { padding ->
         Column(

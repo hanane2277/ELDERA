@@ -113,7 +113,7 @@ private fun UsersTab(vm: AdminUsersViewModel, onUserClick: (Int) -> Unit) {
         Column(Modifier.padding(horizontal = 16.dp, vertical = 10.dp)) {
             OutlinedTextField(
                 value = s.search, onValueChange = vm::onSearchChange, modifier = Modifier.fillMaxWidth(),
-                placeholder = { Text("Search by name or email") }, singleLine = true,
+                placeholder = { Text("Search name, email, username or phone") }, singleLine = true,
                 leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
                 textStyle = MaterialTheme.typography.bodyLarge, shape = RoundedCornerShape(14.dp),
             )
