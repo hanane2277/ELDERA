@@ -24,7 +24,7 @@ import kotlinx.serialization.Serializable
 @Serializable data class NewRequestRoute(val companionship: Boolean)
 @Serializable data class RecommendationsRoute(val requestId: Int)
 @Serializable object MyRequestsRoute
-@Serializable data class RequestDetailRoute(val requestId: Int, val caregiverView: Boolean = false)
+@Serializable data class RequestDetailRoute(val requestId: Int, val caregiverView: Boolean = false, val readOnly: Boolean = false)
 @Serializable object AvailabilityRoute
 @Serializable object OffersRoute
 @Serializable object ScheduleRoute
@@ -36,6 +36,11 @@ import kotlinx.serialization.Serializable
 @Serializable data class MedicationFormRoute(val medicationId: Int? = null, val elderlyId: Int? = null)
 @Serializable object ChatContactsRoute
 @Serializable data class ChatRoute(val userId: Int)
+
+// Sprint 4
+@Serializable object LinkElderlyRoute
+@Serializable object MyFamilyRoute
+@Serializable data class FamilyDashboardRoute(val elderlyId: Int, val name: String)
 
 @Serializable data class AdminUserDetailRoute(val userId: Int)
 @Serializable data class AdminEditUserRoute(val userId: Int)

@@ -4,6 +4,8 @@ import com.eldera.app.data.model.AppNotification
 import com.eldera.app.data.model.ChatContact
 import com.eldera.app.data.model.ChatMessage
 import com.eldera.app.data.model.DoseLog
+import com.eldera.app.data.model.FamilyLink
+import com.eldera.app.data.model.FamilyOverview
 import com.eldera.app.data.model.Medication
 import com.eldera.app.data.model.SosAlert
 import com.eldera.app.data.model.SosRecipient
@@ -167,6 +169,27 @@ data class UnreadResponse(val unread: Int)
 
 @Serializable
 data class DeviceTokenBody(val token: String)
+
+// ---- Sprint 4 ----
+
+@Serializable
+data class LinkBody(val identifier: String, val relationship: String)
+
+@Serializable
+data class LinkAnswerBody(val decision: String)
+
+@Serializable
+data class LinkResponse(val link: FamilyLink, val message: String? = null)
+
+@Serializable
+data class LinksResponse(val links: List<FamilyLink>)
+
+@Serializable
+data class AdminRequestsResponse(
+    val requests: List<ServiceRequest>,
+    val pagination: Pagination,
+    val counts: Map<String, Int> = emptyMap(),
+)
 
 // ---- Responses ----
 

@@ -4,6 +4,11 @@ import com.eldera.app.data.local.SessionManager
 import com.eldera.app.data.model.ChatContact
 import com.eldera.app.data.model.ChatMessage
 import com.eldera.app.data.model.DoseLog
+import com.eldera.app.data.model.FamilyLink
+import com.eldera.app.data.model.FamilyOverview
+import com.eldera.app.data.remote.LinkAnswerBody
+import com.eldera.app.data.remote.LinkBody
+import com.eldera.app.data.remote.LinkResponse
 import com.eldera.app.data.model.Medication
 import com.eldera.app.data.model.SosAlert
 import com.eldera.app.data.remote.ApiResult
@@ -84,4 +89,30 @@ class ChatRepositoryImpl(private val api: ElderaApi, session: SessionManager, pr
         call { api.conversation(userId, beforeId).let { Conversation(it.contact, it.messages) } }
     override suspend fun send(userId: Int, content: String) = call { api.sendMessage(userId, SendMessageBody(content)).message }
     override suspend fun markRead(userId: Int) = call { api.markChatRead(userId).message }
+}
+
+// ---------------------------------------------------------------- UC018 / UC024 family linking, UC008 dashboard
+
+interface FamilyRepository {
+    /** UC018: [identifier] = the elderly user's email, phone number or username. */
+    suspend fun requestLink(identifier: String, relationship: String): ApiResult<LinkResponse>
+    /** Family member: their relatives (any status). Elderly user: waiting requests and linked family. */
+    suspend fun links(): ApiResult<List<FamilyLink>>
+    /** UC024: the elderly user accepts or declines. */
+    suspend fun answer(linkId: Int, approve: Boolean): ApiResult<LinkResponse>
+    suspend fun remove(linkId: Int): ApiResult<String>
+    suspend fun overview(elderlyId: Int): ApiResult<FamilyOverview>
+}
+
+class FamilyRepositoryImpl(private val api: ElderaApi, session: SessionManager, private val json: Json) : FamilyRepository {
+    private val onEnded = sessionEndedHandler(session)
+    private suspend fun <T> call(block: suspend () -> T) = safeApiCall(json, onEnded, block)
+
+    override suspend fun requestLink(identifier: String, relationship: String) =
+        call { api.requestLink(LinkBody(identifier.trim(), relationship.trim())) }
+    override suspend fun links() = call { api.links().links }
+    override suspend fun answer(linkId: Int, approve: Boolean) =
+        call { api.answerLink(linkId, LinkAnswerBody(if (approve) "approved" else "rejected")) }
+    override suspend fun remove(linkId: Int) = call { api.removeLink(linkId).message }
+    override suspend fun overview(elderlyId: Int) = call { api.familyOverview(elderlyId) }
 }

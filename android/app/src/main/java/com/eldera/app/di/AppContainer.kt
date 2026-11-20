@@ -14,6 +14,8 @@ import com.eldera.app.data.repository.AuthRepository
 import com.eldera.app.data.repository.AuthRepositoryImpl
 import com.eldera.app.data.repository.ChatRepository
 import com.eldera.app.data.repository.ChatRepositoryImpl
+import com.eldera.app.data.repository.FamilyRepository
+import com.eldera.app.data.repository.FamilyRepositoryImpl
 import com.eldera.app.data.repository.MedicationRepository
 import com.eldera.app.data.repository.MedicationRepositoryImpl
 import com.eldera.app.data.repository.ProfileRepository
@@ -90,6 +92,7 @@ class AppContainer(context: Context, baseUrl: String = BuildConfig.API_BASE_URL)
     val sosRepository: SosRepository = SosRepositoryImpl(api, sessionManager, json)
     val medicationRepository: MedicationRepository = MedicationRepositoryImpl(api, sessionManager, json)
     val chatRepository: ChatRepository = ChatRepositoryImpl(api, sessionManager, json)
+    val familyRepository: FamilyRepository = FamilyRepositoryImpl(api, sessionManager, json)
     val locationProvider = LocationProvider(appContext)
 
     // ---------------------------------------------------------------- Sprint 3: real time, notifications, reminders

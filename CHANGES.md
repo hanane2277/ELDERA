@@ -321,6 +321,30 @@ All 48 manual test steps of `docs/testing/SPRINT1_TEST_GUIDE.md` passed. Two usa
 - **Family member screens** for SOS alerts, medicines and chat work as soon as a family link is approved; linking itself
   (UC018 / UC024) is Sprint 4. The backend rules for family are already built and tested.
 
+### CR-31 · Sprint 4 implementation decisions (UC008, UC018, UC020, UC024) (20 Nov 2026)
+- **Family linking (UC018, UC024, CR-08):**
+  - **How to find the relative:** the family member uses the elderly user's **email, phone number or username**
+    (CR-25; PSM 1 said ID or email) and chooses how they are related (Son, Daughter, … or "Other").
+  - **Not found (EF1):** the same 404 for an unknown account, another role or a deactivated account, so roles cannot be guessed.
+  - **Already linked or waiting (AF1):** 409.
+  - **Answer:** the elderly user gets a notification and a **My Family** screen (new dashboard tile) with large
+    **Yes, accept / No, decline** buttons; the request is read aloud. A declined request can be sent again.
+  - **Removing:** either side can remove a link. Every step notifies the other person.
+  - **What a link gives:** the phone numbers are shared only after acceptance. An approved link gives SOS alerts,
+    missed-medicine alerts, chat, the medicine list and the dashboard (Sprint 3 rules).
+- **Family dashboard (UC008):**
+  - **Opening it:** the family home shows one card per linked relative; the "Monitoring" tile opens it directly when
+    there is only one relative.
+  - **Content:** call and message buttons, a red banner while an SOS is active, "Medicines today" (taken of
+    planned, missed), "Next care visit", and the **updates of the last 14 days** (requests, SOS alerts, medicine doses)
+    newest first.
+  - **Details:** tapping an update opens its details: the request (read only), the SOS alert or the medicines.
+    With nothing to show it says "No updates available" (EF1).
+- **Admin request monitoring (UC020):** a third **Requests** tab in the Administrator Panel. Admins filter by status
+  (chips show how many requests each status has; tapping the chosen one again shows all, AF1) and by type, and search by
+  elderly user, caregiver or request number. The request details are read only.
+- The family home card "No elderly relative linked yet" (Sprint 1) now shows the real links.
+
 ---
 
 ## C. Database changes (implemented in `database/init/01_schema.sql`, Sprint 1)

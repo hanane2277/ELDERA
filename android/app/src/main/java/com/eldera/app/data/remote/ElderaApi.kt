@@ -165,6 +165,32 @@ interface ElderaApi {
     @POST("chat/{userId}/read")
     suspend fun markChatRead(@Path("userId") userId: Int): MessageResponse
 
+    // Sprint 4 — UC018 / UC024 family linking, UC008 family dashboard
+    @POST("links")
+    suspend fun requestLink(@Body body: LinkBody): LinkResponse
+
+    @GET("links")
+    suspend fun links(): LinksResponse
+
+    @POST("links/{id}/answer")
+    suspend fun answerLink(@Path("id") id: Int, @Body body: LinkAnswerBody): LinkResponse
+
+    @DELETE("links/{id}")
+    suspend fun removeLink(@Path("id") id: Int): MessageResponse
+
+    @GET("family/elderly/{id}/overview")
+    suspend fun familyOverview(@Path("id") elderlyId: Int): com.eldera.app.data.model.FamilyOverview
+
+    // UC020 admin request monitoring (details: GET requests/{id})
+    @GET("admin/requests")
+    suspend fun adminRequests(
+        @Query("status") status: String? = null,
+        @Query("requestType") requestType: String? = null,
+        @Query("search") search: String? = null,
+        @Query("page") page: Int = 1,
+        @Query("pageSize") pageSize: Int = 30,
+    ): AdminRequestsResponse
+
     // UC019
     @GET("admin/caregivers/pending")
     suspend fun pendingCaregivers(): CaregiversResponse

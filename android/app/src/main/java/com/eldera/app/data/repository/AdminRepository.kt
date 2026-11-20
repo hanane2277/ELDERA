@@ -18,7 +18,15 @@ interface AdminRepository {
     suspend fun setActive(userId: Int, active: Boolean): ApiResult<User>
     suspend fun pendingCaregivers(): ApiResult<List<User>>
     suspend fun decideCaregiver(userId: Int, approve: Boolean, reason: String?): ApiResult<User>
+    /** UC020: requests filtered by status / type / name, with the number of requests in each status. */
+    suspend fun requests(status: String?, requestType: String?, search: String?, page: Int = 1): ApiResult<RequestPage>
 }
+
+data class RequestPage(
+    val requests: List<com.eldera.app.data.model.ServiceRequest>,
+    val total: Int,
+    val counts: Map<String, Int>,
+)
 
 class AdminRepositoryImpl(
     private val api: ElderaApi,
@@ -54,5 +62,12 @@ class AdminRepositoryImpl(
                 userId,
                 ApprovalRequest(if (approve) "approved" else "rejected", reason?.takeIf { it.isNotBlank() }),
             ).caregiver
+        }
+
+    override suspend fun requests(status: String?, requestType: String?, search: String?, page: Int): ApiResult<RequestPage> =
+        safeApiCall(json, onEnded) {
+            api.adminRequests(status, requestType, search?.trim()?.ifBlank { null }, page).let {
+                RequestPage(it.requests, it.pagination.total, it.counts)
+            }
         }
 }

@@ -74,6 +74,13 @@ Protected endpoints need the header `Authorization: Bearer <token>` (token from 
 | POST | `/chat/:userId/messages` | same | UC011 | `{ content }` (1–1000 characters) |
 | POST | `/chat/:userId/read` | same | UC011 | Mark their messages as read |
 
+| POST | `/links` | family | UC018 | `{ identifier, relationship }` — identifier = the elderly user's email, phone or username → 201 `pending`; 404 not found; 409 `ALREADY_LINKED` / `LINK_PENDING` |
+| GET | `/links` | family, elderly | UC018, UC024 | Family: my relatives (any status). Elderly: waiting requests and linked family |
+| POST | `/links/:id/answer` | elderly | UC024 | `{ decision: approved | rejected }` — the family member is told |
+| DELETE | `/links/:id` | family, elderly | CR-08 | End a link or withdraw a request |
+| GET | `/family/elderly/:id/overview` | approved family | UC008 | Active SOS, today's doses, next request, updates of the last 14 days |
+| GET | `/admin/requests` | admin | UC020 | `status`, `requestType`, `search`, `page`, `pageSize` (≤ 100) → `{ requests, pagination, counts }` |
+
 ### Real time (Socket.IO, same port, CR-09 / CR-11)
 Connect with `io("http://<host>:3000", { auth: { token: "<JWT>" } })`. Server → phone events: `notification`
 (`{ notificationId?, type, title, message, relatedId }`), `chat:message`, `chat:read` (`{ readerId }`), `medications:changed`.

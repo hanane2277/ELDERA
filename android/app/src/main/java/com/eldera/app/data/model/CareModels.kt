@@ -95,3 +95,72 @@ data class ChatMessage(
     val sentAt: String? = null,
     val isRead: Boolean = false,
 )
+
+// ---------------------------------------------------------------- Sprint 4: family linking (UC018, UC024, CR-08)
+
+@Serializable
+data class LinkPerson(val userId: Int, val name: String, val phoneNumber: String? = null)
+
+@Serializable
+data class FamilyLink(
+    val linkId: Int,
+    val status: String,
+    val relationship: String,
+    val requestedAt: String? = null,
+    val respondedAt: String? = null,
+    val person: LinkPerson,
+) {
+    val isApproved: Boolean get() = status == "approved"
+    val isPending: Boolean get() = status == "pending"
+}
+
+// ---------------------------------------------------------------- Sprint 4: family dashboard (UC008)
+
+@Serializable
+data class MonitoredElderly(
+    val userId: Int,
+    val name: String,
+    val phoneNumber: String? = null,
+    val address: String? = null,
+    val medicalNotes: String? = null,
+    val relationship: String? = null,
+)
+
+@Serializable
+data class ActiveSosSummary(val alertId: Int, val alertTime: String? = null, val address: String? = null)
+
+@Serializable
+data class MedicinesToday(val doses: Int = 0, val taken: Int = 0, val missed: Int = 0)
+
+@Serializable
+data class NextRequest(
+    val requestId: Int,
+    val title: String,
+    val status: String,
+    val statusLabel: String,
+    val scheduledAt: String? = null,
+    val caregiverName: String? = null,
+)
+
+/** One line of the updates list: a request, an SOS alert or a medicine dose. */
+@Serializable
+data class ElderlyUpdate(
+    val kind: String,
+    val id: Int,
+    val title: String,
+    val status: String,
+    val statusLabel: String,
+    val detail: String? = null,
+    val `when`: String? = null,
+    val at: String? = null,
+)
+
+@Serializable
+data class FamilyOverview(
+    val elderly: MonitoredElderly,
+    val activeSos: ActiveSosSummary? = null,
+    val medicinesToday: MedicinesToday = MedicinesToday(),
+    val nextRequest: NextRequest? = null,
+    val updates: List<ElderlyUpdate> = emptyList(),
+    val days: Int = 14,
+)

@@ -85,6 +85,7 @@ fun ElderlyHomeScreen(
     onActiveSos: () -> Unit,
     onMedication: () -> Unit,
     onChat: () -> Unit,
+    onFamily: () -> Unit,
 ) {
     val vm = homeViewModel()
     val user by vm.user.collectAsStateWithLifecycle()
@@ -126,6 +127,7 @@ fun ElderlyHomeScreen(
                 TileSpec("Chat", listOf(R.drawable.pic_telephone), R.drawable.pic_speech, "Chat. Talk to your caregiver and your family.", onClick = onChat),
                 TileSpec("My Requests", listOf(R.drawable.pic_clipboard), R.drawable.pic_check, "My requests. See your requests and what is happening with them.", onClick = onMyRequests),
                 TileSpec("My Profile", listOf(R.drawable.pic_old_woman), spoken = "My profile. Your personal details.", onClick = onProfile),
+                TileSpec("My Family", listOf(R.drawable.pic_woman), R.drawable.pic_link, "My family. Who can follow your care.", onClick = onFamily),
             ),
         )
     }
@@ -238,31 +240,37 @@ private fun ApprovalStatusScreen(
 
 // ------------------------------------------------------------------ Family member
 @Composable
-fun FamilyHomeScreen(onNotifications: () -> Unit, onProfile: () -> Unit, onChat: () -> Unit, onAlert: (Int) -> Unit) {
+fun FamilyHomeScreen(
+    onNotifications: () -> Unit,
+    onProfile: () -> Unit,
+    onChat: () -> Unit,
+    onAlert: (Int) -> Unit,
+    onLink: () -> Unit,
+    onOpenRelative: (Int, String) -> Unit,
+) {
     val vm = homeViewModel()
     val user by vm.user.collectAsStateWithLifecycle()
     val live by homeLive().state.collectAsStateWithLifecycle()
-    var comingSoon by remember { mutableStateOf<String?>(null) }
+    val links = elderaViewModel { com.eldera.app.ui.screens.family.LinksViewModel(it.familyRepository) }
+    val linkState by links.state.collectAsStateWithLifecycle()
     val u = user ?: return LoadingBox()
 
     HomeScaffold(u.firstName, onNotifications, onProfile, unread = live.unread) {
         live.alerts.forEach { a -> ActiveAlertBanner(a, forElderly = false) { onAlert(a.alertId) } }
-        Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)) {
-            Column(Modifier.fillMaxWidth().padding(18.dp)) {
-                Text("No elderly relative linked yet", style = MaterialTheme.typography.titleMedium)
-                Text("Link your account to an elderly relative to see their care activity and receive alerts.",
-                    style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-        }
+        // Sprint 4 (UC018 / UC008): the linked relatives, or how to link one.
+        com.eldera.app.ui.screens.family.RelativesSummary(onLink, onOpenRelative)
         Text("Quick actions", style = MaterialTheme.typography.titleMedium)
         TileGrid(
             listOf(
-                TileSpec("Link Elderly", listOf(R.drawable.pic_old_woman), R.drawable.pic_link, "Link to your elderly relative.") { comingSoon = "Link to Elderly User" },
-                TileSpec("Monitoring", listOf(R.drawable.pic_beating_heart), R.drawable.pic_stethoscope, "Monitoring. See how your relative is doing.") { comingSoon = "Monitoring Dashboard" },
+                TileSpec("Link Elderly", listOf(R.drawable.pic_old_woman), R.drawable.pic_link, "Link to your elderly relative.", onClick = onLink),
+                TileSpec("Monitoring", listOf(R.drawable.pic_beating_heart), R.drawable.pic_stethoscope, "Monitoring. See how your relative is doing.") {
+                    // One relative: open their dashboard; otherwise choose from the list.
+                    val approved = linkState.approved
+                    if (approved.size == 1) onOpenRelative(approved[0].person.userId, approved[0].person.name) else onLink()
+                },
                 TileSpec("Notifications", listOf(R.drawable.pic_bell), spoken = "Notifications. Alerts and updates.", onClick = onNotifications),
                 TileSpec("Chat", listOf(R.drawable.pic_telephone), R.drawable.pic_speech, "Chat with your relative and their caregivers.", onClick = onChat),
             ),
         )
     }
-    ComingSoonDialog(comingSoon) { comingSoon = null }
 }

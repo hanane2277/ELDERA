@@ -28,6 +28,9 @@ import com.eldera.app.ui.screens.care.MedicationFormScreen
 import com.eldera.app.ui.screens.care.MedicationListScreen
 import com.eldera.app.ui.screens.care.SosAlertScreen
 import com.eldera.app.ui.screens.care.SosScreen
+import com.eldera.app.ui.screens.family.FamilyDashboardScreen
+import com.eldera.app.ui.screens.family.LinkElderlyScreen
+import com.eldera.app.ui.screens.family.MyFamilyScreen
 import androidx.navigation.toRoute
 import com.eldera.app.data.model.User
 import com.eldera.app.ui.appContainer
@@ -86,7 +89,10 @@ fun ElderaNavHost(navController: NavHostController = rememberNavController()) {
             "sos", "sos_update" -> if (role == UserRole.ELDERLY) SosRoute(raise = false) else relatedId?.let { SosAlertRoute(it) } ?: NotificationsRoute
             "chat" -> relatedId?.let { ChatRoute(it) } ?: ChatContactsRoute
             "medication" -> if (role == UserRole.ELDERLY) MedicationsRoute() else NotificationsRoute
-            "assignment", "request_update", "rating" -> relatedId?.let { RequestDetailRoute(it, caregiverView = role == UserRole.CAREGIVER) } ?: NotificationsRoute
+            "assignment", "request_update", "rating" ->
+                relatedId?.let { RequestDetailRoute(it, caregiverView = role == UserRole.CAREGIVER, readOnly = role == UserRole.FAMILY) } ?: NotificationsRoute
+            "link_request" -> MyFamilyRoute
+            "link_update" -> if (role == UserRole.FAMILY) LinkElderlyRoute else MyFamilyRoute
             else -> NotificationsRoute
         }
         navController.navigate(route)
@@ -157,6 +163,7 @@ fun ElderaNavHost(navController: NavHostController = rememberNavController()) {
                 onActiveSos = { navController.navigate(SosRoute(raise = false)) },
                 onMedication = { navController.navigate(MedicationsRoute()) },
                 onChat = { navController.navigate(ChatContactsRoute) },
+                onFamily = { navController.navigate(MyFamilyRoute) },
             )
         }
         composable<CaregiverHomeRoute> {
@@ -177,10 +184,13 @@ fun ElderaNavHost(navController: NavHostController = rememberNavController()) {
                 onProfile = { navController.navigate(ProfileRoute) },
                 onChat = { navController.navigate(ChatContactsRoute) },
                 onAlert = { id -> navController.navigate(SosAlertRoute(id)) },
+                onLink = { navController.navigate(LinkElderlyRoute) },
+                onOpenRelative = { id, name -> navController.navigate(FamilyDashboardRoute(id, name)) },
             )
         }
         composable<AdminHomeRoute> {
             AdminHomeScreen(
+                onRequestClick = { id -> navController.navigate(RequestDetailRoute(id, readOnly = true)) },
                 onUserClick = { id -> navController.navigate(AdminUserDetailRoute(id)) },
                 onProfile = { navController.navigate(ProfileRoute) },
             )
@@ -221,6 +231,25 @@ fun ElderaNavHost(navController: NavHostController = rememberNavController()) {
                 onChooseCaregiver = { id -> navController.navigate(RecommendationsRoute(id)) },
                 onChat = { id -> navController.navigate(ChatRoute(id)) },
                 onMedicines = { id, name -> navController.navigate(MedicationsRoute(id, name)) },
+                readOnly = route.readOnly,
+            )
+        }
+
+        // Sprint 4: family linking (UC018 / UC024) and the family dashboard (UC008)
+        composable<LinkElderlyRoute> {
+            LinkElderlyScreen(onBack = { navController.popBackStack() }, onOpenRelative = { id, name -> navController.navigate(FamilyDashboardRoute(id, name)) })
+        }
+        composable<MyFamilyRoute> { MyFamilyScreen(onBack = { navController.popBackStack() }, onChat = { id -> navController.navigate(ChatRoute(id)) }) }
+        composable<FamilyDashboardRoute> { e ->
+            val route = e.toRoute<FamilyDashboardRoute>()
+            FamilyDashboardScreen(
+                elderlyId = route.elderlyId,
+                name = route.name,
+                onBack = { navController.popBackStack() },
+                onAlert = { id -> navController.navigate(SosAlertRoute(id)) },
+                onRequest = { id -> navController.navigate(RequestDetailRoute(id, readOnly = true)) },
+                onMedicines = { navController.navigate(MedicationsRoute(route.elderlyId, route.name)) },
+                onChat = { navController.navigate(ChatRoute(route.elderlyId)) },
             )
         }
 

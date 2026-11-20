@@ -599,6 +599,8 @@ fun RequestDetailScreen(
     onChooseCaregiver: (Int) -> Unit,
     onChat: (Int) -> Unit = {},
     onMedicines: (elderlyId: Int, name: String) -> Unit = { _, _ -> },
+    /** Sprint 4: a family member (UC008) or the administrator (UC020) only looks; no buttons. */
+    readOnly: Boolean = false,
 ) {
     val vm = elderaViewModel(key = "detail-$requestId") { RequestDetailViewModel(requestId, it.requestRepository) }
     val s by vm.state.collectAsStateWithLifecycle()
@@ -659,7 +661,9 @@ fun RequestDetailScreen(
                 }
 
                 // ---- actions
-                if (!caregiverView) {
+                if (readOnly) {
+                    Unit
+                } else if (!caregiverView) {
                     if (status == RequestStatus.PENDING) PrimaryButton("Choose a caregiver", { onChooseCaregiver(r.requestId) })
                     if (status == RequestStatus.COMPLETED && r.rating == null) PrimaryButton("Rate the caregiver", { rating = true })
                     // Sprint 3: talk to the caregiver who accepted (UC011, CR-09).

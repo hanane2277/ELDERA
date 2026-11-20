@@ -73,19 +73,20 @@ import com.eldera.app.util.formatDateTime
 
 // ------------------------------------------------------------------ Admin panel (tabs)
 @Composable
-fun AdminHomeScreen(onUserClick: (Int) -> Unit, onProfile: () -> Unit) {
+fun AdminHomeScreen(onUserClick: (Int) -> Unit, onProfile: () -> Unit, onRequestClick: (Int) -> Unit = {}) {
     var tab by rememberSaveable { mutableIntStateOf(0) }
     val pendingVm = elderaViewModel { PendingCaregiversViewModel(it.adminRepository) }
     val usersVm = elderaViewModel { AdminUsersViewModel(it.adminRepository) }
     val pending by pendingVm.state.collectAsStateWithLifecycle()
+    val requestsVm = elderaViewModel { com.eldera.app.ui.screens.family.AdminRequestsViewModel(it.adminRepository) }
 
     // Always show fresh data: reload whenever this screen becomes visible again
     // (first open, back from user details, app brought to front) and when the tab changes.
-    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { pendingVm.load(); usersVm.reload() }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { pendingVm.load(); usersVm.reload(); requestsVm.load() }
 
     Scaffold(topBar = {
         ElderaTopBar("Administrator Panel") {
-            IconButton(onClick = { pendingVm.load(); usersVm.reload() }) { Icon(Icons.Filled.Refresh, contentDescription = "Refresh") }
+            IconButton(onClick = { pendingVm.load(); usersVm.reload(); requestsVm.load() }) { Icon(Icons.Filled.Refresh, contentDescription = "Refresh") }
             IconButton(onClick = onProfile) { Icon(Icons.Filled.AccountCircle, contentDescription = "My profile") }
         }
     }) { padding ->
@@ -97,10 +98,13 @@ fun AdminHomeScreen(onUserClick: (Int) -> Unit, onProfile: () -> Unit) {
                     val count = pending.caregivers.size
                     Text(if (count > 0) "Pending ($count)" else "Pending", style = MaterialTheme.typography.titleSmall)
                 })
+                Tab(selected = tab == 2, onClick = { tab = 2; requestsVm.load() },
+                    text = { Text("Requests", style = MaterialTheme.typography.titleSmall) })
             }
             when (tab) {
                 0 -> UsersTab(usersVm, onUserClick)
-                else -> PendingCaregiversTab(pendingVm, onUserClick)
+                1 -> PendingCaregiversTab(pendingVm, onUserClick)
+                else -> RequestsTab(requestsVm, onRequestClick)
             }
         }
     }
@@ -294,3 +298,70 @@ fun AdminUserDetailScreen(userId: Int, onBack: () -> Unit, onEdit: (Int) -> Unit
     }
 }
 
+
+// ================================================================== UC020 Monitor Requests
+
+private val STATUS_FILTERS = com.eldera.app.data.model.RequestStatus.entries
+
+@Composable
+private fun RequestsTab(vm: com.eldera.app.ui.screens.family.AdminRequestsViewModel, onOpen: (Int) -> Unit) {
+    val s by vm.state.collectAsStateWithLifecycle()
+    Column(Modifier.fillMaxSize()) {
+        Column(Modifier.padding(horizontal = 16.dp, vertical = 10.dp)) {
+            OutlinedTextField(
+                value = s.search, onValueChange = vm::onSearch, modifier = Modifier.fillMaxWidth(),
+                placeholder = { Text("Search elderly user, caregiver or request number") }, singleLine = true,
+                leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
+                textStyle = MaterialTheme.typography.bodyLarge, shape = RoundedCornerShape(14.dp),
+            )
+            Row(Modifier.horizontalScroll(rememberScrollState()).padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FilterChip(selected = s.status == null, onClick = { vm.onStatus(null) }, label = { Text("All (${s.counts.values.sum()})") })
+                STATUS_FILTERS.forEach { st ->
+                    FilterChip(selected = s.status == st.apiValue, onClick = { vm.onStatus(st.apiValue) },
+                        label = { Text("${st.label} (${s.counts[st.apiValue] ?: 0})") })
+                }
+            }
+            Row(Modifier.padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FilterChip(selected = s.requestType == "service", onClick = { vm.onType("service") }, label = { Text("Service") })
+                FilterChip(selected = s.requestType == "companionship", onClick = { vm.onType("companionship") }, label = { Text("Companionship") })
+            }
+            Text("${s.total} request(s)", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = 4.dp))
+        }
+        when {
+            s.isLoading && s.requests.isEmpty() -> LoadingBox()
+            s.errorMessage != null && s.requests.isEmpty() -> ErrorWithRetry(s.errorMessage!!, vm::load) // UC020 EF1
+            s.requests.isEmpty() -> Text("No requests match these filters.", Modifier.padding(24.dp), style = MaterialTheme.typography.bodyLarge)
+            else -> LazyColumn(
+                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                items(s.requests, key = { it.requestId }) { r -> AdminRequestRow(r) { onOpen(r.requestId) } }
+            }
+        }
+    }
+}
+
+@Composable
+private fun AdminRequestRow(r: com.eldera.app.data.model.ServiceRequest, onClick: () -> Unit) {
+    val status = r.statusEnum
+    Card(
+        Modifier.fillMaxWidth().clickable(onClickLabel = "Request details", onClick = onClick),
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+    ) {
+        Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+            androidx.compose.foundation.Image(
+                androidx.compose.ui.res.painterResource(com.eldera.app.ui.screens.requests.requestPicture(r)), null, Modifier.size(40.dp),
+            )
+            Spacer(Modifier.size(12.dp))
+            Column(Modifier.weight(1f)) {
+                Text("#${r.requestId} · ${r.title}", style = MaterialTheme.typography.titleSmall)
+                Text("For ${r.elderly.name}" + (r.caregiver?.let { " · ${it.name}" } ?: ""), style = MaterialTheme.typography.bodyMedium)
+                Text(com.eldera.app.ui.screens.requests.formatWhen(r.scheduledAt), style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            StatusChip(status.label, com.eldera.app.ui.screens.requests.statusColor(status))
+        }
+    }
+}
