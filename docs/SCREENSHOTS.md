@@ -101,75 +101,77 @@ Testing:
 - [x] `s1-and-test-code.png`: `android/app/src/test/java/com/eldera/app/data/repository/RepositoryApiTest.kt` lines 59–76 (login + JWT header test)
 
 ## Sprint 2: Care Services
-Line numbers checked against the code on 20 Nov 2026 (after the CR-29 fixes, commit 9ed5370).
+Line numbers checked against the code on 20 Nov 2026 (after the CR-29 fixes, commit 9ed5370). All taken on 20 Nov 2026.
+Code screenshots: real VS Code captures (Abyss theme), about 34 lines per part (`-1`, `-2`, `-3`); the file is opened at a
+line with VS Code's own `code -g file:line`, so the cursor line is highlighted in the middle of the screen.
 
 ### Part 1: Backend
 Code (Chapter 5, "Coding of System Main Functions"):
-- [ ] `s2-be-recommendation.png`: `backend/src/modules/requests/recommendation.js` lines 1–66 (**recommendation engine**: constants, Haversine, weighted score, ranking; split into `-1`/`-2`)
-- [ ] `s2-be-candidates.png`: `backend/src/repositories/requestRepository.js` lines 67–91 (hard filters in SQL: approved, active, available, has location, no overlapping booking)
-- [ ] `s2-be-create-request.png`: `backend/src/modules/requests/requests.service.js` lines 96–133 (`recommend` + `createRequest`, UC005/UC007)
-- [ ] `s2-be-select.png`: `requests.service.js` lines 148–167 (`selectCaregiver`: the request is offered to one caregiver, CR-01)
-- [ ] `s2-be-forward.png`: `requests.service.js` lines 193–210 (`forward`: next caregiver of the Top-5, CR-02)
-- [ ] `s2-be-accept-decline.png`: `requests.service.js` lines 243–274 (accept, decline, 30-minute timeout)
-- [ ] `s2-be-progress.png`: `requests.service.js` lines 276–291 (`updateProgress`: start / complete, UC021)
-- [ ] `s2-be-timer.png`: `backend/src/server.js` lines 17–23 (offer-timeout job every minute)
-- [ ] `s2-be-schemas.png`: `backend/src/modules/requests/requests.schemas.js` lines 1–68 (validation of requests, time window, rating)
-- [ ] `s2-be-routes.png`: `backend/src/modules/requests/requests.routes.js` lines 1–84 (endpoints with RBAC)
+- [x] `s2-be-recommendation.png`: `backend/src/modules/requests/recommendation.js` lines 1–66 (**recommendation engine**: constants, Haversine, weighted score, ranking; split into `-1`/`-2`)
+- [x] `s2-be-candidates.png`: `backend/src/repositories/requestRepository.js` lines 67–91 (hard filters in SQL: approved, active, available, has location, no overlapping booking)
+- [x] `s2-be-create-request.png`: `backend/src/modules/requests/requests.service.js` lines 96–133 (`recommend` + `createRequest`, UC005/UC007)
+- [x] `s2-be-select.png`: `requests.service.js` lines 148–167 (`selectCaregiver`: the request is offered to one caregiver, CR-01)
+- [x] `s2-be-forward.png`: `requests.service.js` lines 193–210 (`forward`: next caregiver of the Top-5, CR-02)
+- [x] `s2-be-accept-decline.png`: `requests.service.js` lines 243–274 (accept, decline, 30-minute timeout)
+- [x] `s2-be-progress.png`: `requests.service.js` lines 276–291 (`updateProgress`: start / complete, UC021)
+- [x] `s2-be-timer.png`: `backend/src/server.js` lines 17–23 (offer-timeout job every minute)
+- [x] `s2-be-schemas.png`: `backend/src/modules/requests/requests.schemas.js` lines 1–68 (validation of requests, time window, rating)
+- [x] `s2-be-routes.png`: `backend/src/modules/requests/requests.routes.js` lines 1–84 (endpoints with RBAC)
 
 Testing (Chapter 5 testing section + STD):
-- [ ] `s2-be-tests.png`: terminal `cd backend` → `npm test` → "Tests: 169 passed, 169 total"
-- [ ] `s2-be-coverage.png`: terminal `npm run test:coverage` → coverage table (requests module visible)
-- [ ] `s2-be-test-score.png`: `backend/tests/unit/recommendation.test.js` lines 23–52 (worked example 2 km, 4.5 stars, 8 years → 75; BVA on the 10 km radius)
-- [ ] `s2-be-test-forward.png`: `backend/tests/api/requests.test.js` lines 140–195 (accept, decline → next caregiver, 30-minute timeout)
+- [x] `s2-be-tests.png`: terminal `cd backend` → `npm test` → "Tests: 169 passed, 169 total"
+- [x] `s2-be-coverage.png`: terminal `npx jest --runInBand --coverage --collectCoverageFrom=src/modules/requests/** --collectCoverageFrom=src/repositories/*.js` → all 169 tests + coverage of the Sprint 2 code only (the full table no longer fits on one screen; the full table is `s1-be-coverage.png`)
+- [x] `s2-be-test-score.png`: `backend/tests/unit/recommendation.test.js` lines 23–52 (worked example 2 km, 4.5 stars, 8 years → 75; BVA on the 10 km radius)
+- [x] `s2-be-test-forward.png`: `backend/tests/api/requests.test.js` lines 140–195 (accept, decline → next caregiver, 30-minute timeout)
 
 Running API (VS Code + REST Client, `backend/api-tests/sprint2.http`, requests sent from top to bottom):
-- [ ] `s2-api-create.png`: 2. Request a service → 201 with the ranked Top-5 and scores
-- [ ] `s2-api-create-invalid.png`: 3. Invalid request → 400 with the `details` list
-- [ ] `s2-api-no-caregiver.png`: 4. Erbil location → 201, empty list + "No caregivers are available…"
-- [ ] `s2-api-offers.png`: 7. Caregiver's new requests → 200
-- [ ] `s2-api-decline.png`: 8. Decline → 200 (forwarded to the next caregiver)
-- [ ] `s2-api-accept.png`: 10. Accept → 200, status `assigned`
-- [ ] `s2-api-cancel-refused.png`: 12. Cancel after start → 409
-- [ ] `s2-api-rating.png`: 14. Rating → 200
-- [ ] `s2-api-forbidden.png`: 16. Caregiver creates a request → 403 (RBAC)
+- [x] `s2-api-create-1.png` / `-2.png`: 2. Request a service → 201 with the ranked Top-5 and scores (part 2: the `request` object folded so the list shows)
+- [x] `s2-api-create-invalid.png`: 3. Invalid request → 400 with the `details` list
+- [x] `s2-api-no-caregiver.png`: 4. Erbil location → 201, empty list + "No caregivers are available…" (`request` folded)
+- [x] `s2-api-offers.png`: 7. Caregiver's new requests → 200
+- [x] `s2-api-decline.png`: 8. Decline → 200 (forwarded to the next caregiver)
+- [x] `s2-api-accept.png`: 10. Accept → 200, status `assigned`
+- [x] `s2-api-cancel-refused.png`: 12. Cancel after start → 409
+- [x] `s2-api-rating.png`: 14. Rating → 200
+- [x] `s2-api-forbidden.png`: 16. Caregiver creates a request → 403 (RBAC)
 
 ### Part 2: Android app
 Code, paths under `android/app/src/main/java/com/eldera/app/`:
-- [ ] `s2-and-repository.png`: `data/repository/RequestRepository.kt` lines 1–82
-- [ ] `s2-and-location.png`: `util/LocationProvider.kt` lines 1–54 (GPS without Google Play services)
-- [ ] `s2-and-new-request-vm.png`: `ui/screens/requests/RequestViewModels.kt` lines 78–175 (time rules, validation, spoken summary, submit)
-- [ ] `s2-and-new-request-screen.png`: `ui/screens/requests/RequestScreens.kt` lines 215–260 (voice input, first question read aloud)
-- [ ] `s2-and-recommendation-card.png`: `RequestScreens.kt` lines 466–512 (caregiver card + Listen)
-- [ ] `s2-and-voice.png`: `util/VoiceInput.kt` lines 1–49 (voice typing, CR-29)
-- [ ] `s2-and-nav-speech.png`: `ui/navigation/ElderaNavHost.kt` lines 52–65 (speech stops when the page changes)
+- [x] `s2-and-repository.png`: `data/repository/RequestRepository.kt` lines 1–82
+- [x] `s2-and-location.png`: `util/LocationProvider.kt` lines 1–54 (GPS without Google Play services)
+- [x] `s2-and-new-request-vm.png`: `ui/screens/requests/RequestViewModels.kt` lines 78–175 (time rules, validation, spoken summary, submit)
+- [x] `s2-and-new-request-screen.png`: `ui/screens/requests/RequestScreens.kt` lines 215–260 (voice input, first question read aloud)
+- [x] `s2-and-recommendation-card.png`: `RequestScreens.kt` lines 466–512 (caregiver card + Listen)
+- [x] `s2-and-voice.png`: `util/VoiceInput.kt` lines 1–49 (voice typing, CR-29)
+- [x] `s2-and-nav-speech.png`: `ui/navigation/ElderaNavHost.kt` lines 52–65 (speech stops when the page changes)
 
 Testing:
-- [ ] `s2-and-tests.png`: `./gradlew testDebugUnitTest` → test report in the browser, "61 tests, 0 failures"
-- [ ] `s2-and-test-code.png`: `android/app/src/test/java/com/eldera/app/ui/screens/requests/RequestViewModelsTest.kt` lines 40–88
+- [x] `s2-and-tests.png`: `./gradlew testDebugUnitTest` → test report in the browser, "61 tests, 0 failures"
+- [x] `s2-and-test-code.png`: `android/app/src/test/java/com/eldera/app/ui/screens/requests/RequestViewModelsTest.kt` lines 40–88
 
 App screens (Chapter 5 "Interfaces" + User Manual):
-- [ ] `s2-app-elderly-home.png`: elderly dashboard (Request Service, Companionship, My Requests tiles)
-- [ ] `s2-app-request-form.png`: Request Service form, top (4 picture tiles + speaker buttons)
-- [ ] `s2-app-request-filled.png`: the form filled in (Home cleaning, Tomorrow, 9:00, 1 hour)
-- [ ] `s2-app-request-errors.png`: Find a caregiver on an empty form → red messages
-- [ ] `s2-app-request-where.png`: 4. Where? + 5. Notes with the microphone buttons
-- [ ] `s2-app-voice-google.png`: Google "Speak now" screen opened from the microphone
-- [ ] `s2-app-summary.png`: "Is this right?" dialog
-- [ ] `s2-app-companionship.png`: Companionship form (activity pictures + Something else)
-- [ ] `s2-app-recommendations.png`: Recommended caregivers (Top-5, Best match, scores, Listen)
-- [ ] `s2-app-no-caregiver.png`: no caregiver nearby (hourglass + Search again / Cancel this request)
-- [ ] `s2-app-request-waiting.png`: Request details, "Waiting for caregiver"
-- [ ] `s2-app-caregiver-offers.png`: caregiver New Requests list
-- [ ] `s2-app-caregiver-offer-detail.png`: offer details with distance, answer-by time, Accept / Decline
-- [ ] `s2-app-forwarded.png`: elderly Notifications, "Request forwarded"
-- [ ] `s2-app-accepted.png`: caregiver after Accept (green banner, elderly phone number)
-- [ ] `s2-app-my-requests.png`: elderly My Requests with statuses
-- [ ] `s2-app-in-progress.png`: caregiver My Schedule detail, "In progress" + Complete service
-- [ ] `s2-app-completed.png`: elderly request "Completed" + Rate the caregiver
-- [ ] `s2-app-rating.png`: Rating dialog (5 stars + comment)
-- [ ] `s2-app-rated.png`: request details with "Your rating ★★★★★"
-- [ ] `s2-app-cancelled.png`: cancelled request
-- [ ] `s2-app-availability.png`: caregiver Availability switch (on, green banner)
+- [x] `s2-app-elderly-home.png`: elderly dashboard (Request Service, Companionship, My Requests tiles)
+- [x] `s2-app-request-form.png`: Request Service form, top (4 picture tiles + speaker buttons)
+- [x] `s2-app-request-filled.png`: the form filled in (Home cleaning, Tomorrow, 9:00, 1 hour)
+- [x] `s2-app-request-errors.png`: Find a caregiver on an empty form → red messages
+- [x] `s2-app-request-where.png`: 4. Where? + 5. Notes with the microphone buttons
+- [x] `s2-app-voice-google.png`: Google "Speak now" screen opened from the microphone
+- [x] `s2-app-summary.png`: "Is this right?" dialog
+- [x] `s2-app-companionship.png`: Companionship form (activity pictures + Something else)
+- [x] `s2-app-recommendations.png`: Recommended caregivers (Top-5, Best match, scores, Listen)
+- [x] `s2-app-no-caregiver.png`: no caregiver nearby (hourglass + Search again / Cancel this request)
+- [x] `s2-app-request-waiting.png`: Request details, "Waiting for caregiver"
+- [x] `s2-app-caregiver-offers.png`: caregiver New Requests list
+- [x] `s2-app-caregiver-offer-detail.png`: offer details with distance, answer-by time, Accept / Decline
+- [x] `s2-app-forwarded.png`: elderly Notifications, "Request forwarded"
+- [x] `s2-app-accepted.png`: caregiver after Accept (green banner, elderly phone number)
+- [x] `s2-app-my-requests.png`: elderly My Requests with statuses
+- [x] `s2-app-in-progress.png`: caregiver request details, "In progress" + Complete service
+- [x] `s2-app-completed.png`: elderly request "Completed" + Rate the caregiver
+- [x] `s2-app-rating.png`: Rating dialog (5 stars + comment)
+- [x] `s2-app-rated.png`: request details with "Your rating ★★★★★"
+- [x] `s2-app-cancelled.png`: cancelled request
+- [x] `s2-app-availability.png`: caregiver Availability switch (on, green banner)
 
 ## Sprint 3: Communication & Safety
 - (filled in when Sprint 3 code is done)
