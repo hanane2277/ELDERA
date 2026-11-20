@@ -43,6 +43,11 @@ class Speaker(context: Context) : TextToSpeech.OnInitListener {
         tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "eldera-${text.hashCode()}")
     }
 
+    /** Stops reading (e.g. when the user answers before the sentence ends). */
+    fun stop() {
+        if (isReady) tts.stop()
+    }
+
     fun shutdown() {
         tts.stop()
         tts.shutdown()

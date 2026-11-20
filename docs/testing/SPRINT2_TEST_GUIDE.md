@@ -96,11 +96,26 @@ STD (ستون Actual Result و Pass/Fail) و فصل ۵ استفاده می‌ش�
 | 7.4 | Log Out → `zahra.a` → درخواست جدید | Ali هم تو فهرست Top-5 هست (فاصله‌ی ۰ km) | |
 | 7.5 | (تمیزکاری) اون درخواست رو لغو کن؛ با `ali.care` کلید رو خاموش کن | «You are not available» | |
 
+## ۷.۵ راهنمای صوتی و تایپ با صدا (CR-29)
+
+| # | قدم | نتیجه‌ی مورد انتظار | نتیجه |
+|---|---|---|---|
+| V.1 | `zahra.a` → **Request Service** (صدای کامپیوتر روشن) | اپ خودش سؤال اول رو می‌خونه: «What do you need? Tap a picture…» | |
+| V.2 | بلندگوی کنار **2. When?** و **3. For how long?** | هر سؤال با گزینه‌هاش خونده می‌شه | |
+| V.3 | میکروفون 🎤 داخل فیلد **Notes for the caregiver** → جمله‌ای بگو، مثلاً «please bring gloves» | صفحه‌ی گوگل «Speak now» باز می‌شه؛ بعد از حرف زدن متن تو فیلد نوشته می‌شه | |
+| V.4 | فرم رو کامل کن → **Find a caregiver** | پنجره‌ی «Is this right?» با عکس و خلاصه‌ی درخواست؛ خلاصه بلند خونده می‌شه | |
+| V.5 | **Change** | پنجره بسته می‌شه، فرم دست‌نخورده می‌مونه | |
+| V.6 | دوباره **Find a caregiver** → **Yes, send** | فهرست مراقب‌ها | |
+| V.7 | روی **Listen** زیر کارت اول | «Best match. Shilan Rauf. 0.7 kilometres away…» | |
+| V.8 | با یه حساب مراقب وارد شو | کاشی‌های داشبورد مراقب دیگه دکمه‌ی بلندگو ندارن | |
+
+> برای V.3 روی Emulator: پنجره‌ی Emulator → **⋯** → **Microphone** → گزینه‌ی **Virtual microphone uses host audio input** رو روشن کن تا میکروفون کامپیوتر به Emulator وصل بشه.
+
 ## ۸. تست‌های خودکار
 
 | # | دستور | نتیجه‌ی مورد انتظار | نتیجه |
 |---|---|---|---|
 | 8.1 | پوشه‌ی `backend` → `npm test` | `Tests: 169 passed` | ✅ Pass (اجرا شده توسط Claude) |
-| 8.2 | پوشه‌ی `android` → `.\gradlew.bat testDebugUnitTest` | `BUILD SUCCESSFUL` (۵۸ تست) | ✅ Pass (اجرا شده توسط Claude) |
+| 8.2 | پوشه‌ی `android` → `.\gradlew.bat testDebugUnitTest` | `BUILD SUCCESSFUL` (۶۱ تست) | ✅ Pass (اجرا شده توسط Claude) |
 
 > **فرستادن خودکار بعد از ۳۰ دقیقه بی‌جواب** (CR-02) با تست خودکار بررسی شده (`30-minute timeout -> offer expires and goes to the next caregiver`)، چون صبر کردن ۳۰ دقیقه‌ای تو تست دستی عملی نیست.

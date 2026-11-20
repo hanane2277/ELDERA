@@ -18,6 +18,8 @@ import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZonedDateTime
+import java.time.format.DateTimeFormatter
+import java.util.Locale
 
 // ================================================================== UC005 / UC006 new request
 
@@ -132,6 +134,28 @@ class NewRequestViewModel(
 
     private fun scheduledAt(s: NewRequestState): ZonedDateTime? =
         if (s.date != null && s.time != null) ZonedDateTime.of(s.date, s.time, now().zone) else null
+
+    /**
+     * CR-29: one sentence that describes the request, read aloud (and shown) before it is sent, so a
+     * user who cannot read can still check it, e.g. "Home cleaning, tomorrow, Saturday 21 November, at 9:00 AM, for 1 hour, at 12 Rose Street."
+     */
+    fun summary(s: NewRequestState = _state.value): String {
+        val what = if (s.companionship) "Companionship: ${activityValue(s).orEmpty()}" else s.category?.label.orEmpty()
+        val today = now().toLocalDate()
+        val day = when (s.date) {
+            today -> "today, "
+            today.plusDays(1) -> "tomorrow, "
+            else -> ""
+        } + (s.date?.format(DateTimeFormatter.ofPattern("EEEE d MMMM", Locale.ENGLISH)) ?: "")
+        val time = s.time?.format(DateTimeFormatter.ofPattern("h:mm a", Locale.ENGLISH)).orEmpty()
+        val long = when {
+            s.durationMinutes < 60 -> "${s.durationMinutes} minutes"
+            s.durationMinutes == 60 -> "1 hour"
+            s.durationMinutes % 60 == 0 -> "${s.durationMinutes / 60} hours"
+            else -> "${s.durationMinutes / 60} hours ${s.durationMinutes % 60} minutes"
+        }
+        return "$what, $day, at $time, for $long, at ${s.address.trim()}."
+    }
 
     fun submit() {
         val s = _state.value

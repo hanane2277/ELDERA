@@ -142,6 +142,22 @@ class RequestViewModelsTest {
         assertEquals(Triple(5, 4, "Very kind"), repo.lastRating)
     }
 
+    @Test fun `CR-29 the request is read back as one sentence`() {
+        val vm = formVm()
+        vm.fillValid()
+        assertEquals("Home cleaning, tomorrow, Saturday 21 November, at 9:00 AM, for 1 hour, at 12 Rose Street.", vm.summary())
+        val c = formVm(companionship = true)
+        c.chooseActivity("Walk together"); c.chooseDate(LocalDate.of(2026, 11, 25)); c.chooseTime(LocalTime.of(15, 0)); c.chooseDuration(120)
+        assertEquals("Companionship: Walk together, Wednesday 25 November, at 3:00 PM, for 2 hours, at 12 Rose Street.", c.summary())
+    }
+
+    @Test fun `CR-29 caregiver card and spoken notes`() {
+        val text = describe(com.eldera.app.testutil.sampleRecommendation(4, 1).copy(name = "Shilan Rauf", ratingAvg = 4.9, experienceYears = 12, distanceKm = 0.67))
+        assertEquals("Best match. Shilan Rauf. 0.7 kilometres away. Rating 4.9 out of 5 stars. 12 years of experience.", text)
+        assertEquals("Please bring gloves", com.eldera.app.util.appendSpoken("", "please bring gloves"))
+        assertEquals("I use a wheelchair. Please be early", com.eldera.app.util.appendSpoken("I use a wheelchair. ", "please be early"))
+    }
+
     @Test fun `request status helpers (CR-01, CR-03)`() {
         val pending = sampleRequest(status = "pending")
         assertTrue(pending.statusEnum.cancellable)

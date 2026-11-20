@@ -245,6 +245,26 @@ All 48 manual test steps of `docs/testing/SPRINT1_TEST_GUIDE.md` passed. Two usa
 - **Demo data for testing:** `npm run seed:demo` adds 6 approved caregivers 0.7-8.6 km around Sulaymaniyah city centre
   with different ratings and experience, so the ranking can be demonstrated (development only).
 
+### CR-29 · Voice guidance and voice typing on the request form (UC005, UC006) (20 Nov 2026)
+- **Student requirement:** elderly users who cannot read or type should still be able to request help. Typing and
+  tapping keep working exactly as before; voice is an extra way, not a replacement.
+- **Options considered:** (a) one free sentence ("I need someone to clean tomorrow morning") understood by the app — rejected:
+  needs natural-language understanding, mistakes cannot be checked by someone who cannot read (e.g. a wrong time), and speech
+  recognition for Kurdish is weak; (b) **voice guidance + microphone on the text fields — chosen**; (c) answering every question
+  by voice — more errors for little gain, because every choice already has a picture.
+- **What was built:**
+  - Every question of the form has a **speaker button** that reads the question and its choices; the **first question is read
+    automatically** when the form opens. Picture choices still read their name on long press (CR-23).
+  - A **microphone button** on the address, notes and "something else" fields opens the phone's own speech recogniser
+    (English, as the app); the spoken sentence becomes the text. No microphone permission is needed by ELDERA itself.
+  - Before sending, the app shows and **reads back the whole request in one sentence** with its picture
+    ("Home cleaning, tomorrow, Saturday 21 November, at 9:00 AM, for 1 hour, at 12 Rose Street. Is this right?") → **Yes, send** / **Change**.
+  - Each recommended caregiver card has a **Listen** button ("Best match. Shilan Rauf. 0.7 kilometres away. Rating 4.9 out of 5
+    stars. 12 years of experience."), and the status card of a request can be read aloud.
+- Caregiver dashboard tiles no longer have read-aloud buttons (caregivers can read; found in the student's test).
+- Request form: when *Today* is chosen, times that have already passed are disabled and an "In 1 hour" choice is offered
+  (found in the student's test: a past time gave a confusing message).
+
 ---
 
 ## C. Database changes (implemented in `database/init/01_schema.sql`, Sprint 1)

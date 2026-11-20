@@ -90,6 +90,8 @@ fun ElderaTextField(
     minLines: Int = 1,
     enabled: Boolean = true,
     capitalization: KeyboardCapitalization = KeyboardCapitalization.None,
+    /** CR-29: when set, a microphone button lets the user speak instead of typing. */
+    onVoice: (() -> Unit)? = null,
 ) {
     var visible by remember { mutableStateOf(false) }
     OutlinedTextField(
@@ -108,9 +110,15 @@ fun ElderaTextField(
             else -> null
         },
         visualTransformation = if (isPassword && !visible) PasswordVisualTransformation() else VisualTransformation.None,
-        trailingIcon = if (isPassword) {
-            { TextButton(onClick = { visible = !visible }) { Text(if (visible) "Hide" else "Show") } }
-        } else null,
+        trailingIcon = when {
+            isPassword -> { { TextButton(onClick = { visible = !visible }) { Text(if (visible) "Hide" else "Show") } } }
+            onVoice != null -> { {
+                IconButton(onClick = onVoice, modifier = Modifier.size(56.dp)) {
+                    Image(painterResource(R.drawable.pic_microphone), contentDescription = "Speak instead of typing", modifier = Modifier.size(36.dp))
+                }
+            } }
+            else -> null
+        },
         keyboardOptions = KeyboardOptions(
             keyboardType = if (isPassword) KeyboardType.Password else keyboardType,
             imeAction = imeAction,

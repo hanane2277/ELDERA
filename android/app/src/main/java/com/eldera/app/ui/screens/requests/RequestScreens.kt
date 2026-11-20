@@ -88,7 +88,10 @@ import com.eldera.app.ui.theme.LocalElderaPalette
 import com.eldera.app.ui.theme.SosRed
 import com.eldera.app.ui.theme.SuccessGreen
 import com.eldera.app.ui.theme.WarningAmber
+import com.eldera.app.util.LocalSpeaker
 import com.eldera.app.util.LocationProvider
+import com.eldera.app.util.appendSpoken
+import com.eldera.app.util.rememberVoiceInput
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
@@ -168,12 +171,33 @@ private fun RoundPicture(@DrawableRes picture: Int, size: Int = 64) {
 }
 
 @Composable
-private fun SectionTitle(text: String, error: String? = null) {
+private fun SectionTitle(text: String, error: String? = null, spoken: String? = null) {
+    val speaker = LocalSpeaker.current
     Column(Modifier.padding(top = 8.dp)) {
-        Text(text, style = MaterialTheme.typography.titleMedium)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(text, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+            if (spoken != null) SpeakButton { speaker?.speak(if (error != null) "$spoken $error" else spoken) }
+        }
         if (error != null) Text(error, color = SosRed, style = MaterialTheme.typography.bodyMedium)
     }
 }
+
+/** Round speaker button (CR-23/29): reads a question, a caregiver card or a status aloud. */
+@Composable
+private fun SpeakButton(size: Int = 48, onClick: () -> Unit) {
+    Box(
+        Modifier.size(size.dp).background(Color.White, CircleShape).clickable(onClickLabel = "Read aloud", onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) { Image(painterResource(R.drawable.pic_speaker), contentDescription = "Read aloud", modifier = Modifier.size((size * 0.62).dp)) }
+}
+
+// Questions read aloud on the request form (CR-29).
+private const val SAY_SERVICE = "What do you need? Tap a picture: home cleaning, medical help, grocery help, or transportation."
+private const val SAY_COMPANION = "What would you like to do? Tap a picture: walk together, tea and a chat, read together, or play games. Or tap something else."
+private const val SAY_WHEN = "When? Tap today, tomorrow, or another day. Then tap a time."
+private const val SAY_LONG = "For how long? Tap thirty minutes, one hour, two hours, three hours, or four hours."
+private const val SAY_WHERE = "Where? Your home address is already written. To change it, tap the microphone and say the address."
+private const val SAY_NOTES = "Anything else? You can tap the microphone and say what the caregiver should know. This is optional."
 
 /** Asks for location permission once; calls [onGranted] or [onDenied]. */
 @Composable
@@ -198,8 +222,19 @@ fun NewRequestScreen(companionship: Boolean, onBack: () -> Unit, onCreated: (Int
     var pickDate by remember { mutableStateOf(false) }
     var pickTime by remember { mutableStateOf(false) }
     val palette = LocalElderaPalette.current
+    val speaker = LocalSpeaker.current
+    var confirmSummary by remember { mutableStateOf(false) }
+    // CR-29: speak instead of typing (the typed fields keep working as before).
+    val sayAddress = rememberVoiceInput("Say your address") { vm.onAddress(it.replaceFirstChar { c -> c.uppercase() }) }
+    val sayNotes = rememberVoiceInput("Say what the caregiver should know") { vm.onDescription(appendSpoken(s.description, it)) }
+    val sayActivity = rememberVoiceInput("Say what you would like to do") { vm.onOtherActivity(it.replaceFirstChar { c -> c.uppercase() }) }
 
-    LaunchedEffect(Unit) { if (s.location == null) askLocation() }
+    LaunchedEffect(Unit) {
+        if (s.location == null) askLocation()
+        // CR-29: the first question is read aloud when the form opens.
+        kotlinx.coroutines.delay(700)
+        speaker?.speak(if (companionship) SAY_COMPANION else SAY_SERVICE)
+    }
     LaunchedEffect(s.createdRequestId) { s.createdRequestId?.let(onCreated) }
     LaunchedEffect(s.errorCount) { if (s.errorCount > 0) scroll.animateScrollTo(0) }
 
@@ -218,7 +253,7 @@ fun NewRequestScreen(companionship: Boolean, onBack: () -> Unit, onCreated: (Int
             s.errorMessage?.let { MessageBanner(it, isError = true) }
 
             if (!companionship) {
-                SectionTitle("1. What do you need?", s.errors["serviceCategory"])
+                SectionTitle("1. What do you need?", s.errors["serviceCategory"], SAY_SERVICE)
                 ServiceCategory.entries.chunked(2).forEachIndexed { row, pair ->
                     Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                         pair.forEachIndexed { i, c ->
@@ -232,7 +267,7 @@ fun NewRequestScreen(companionship: Boolean, onBack: () -> Unit, onCreated: (Int
                     }
                 }
             } else {
-                SectionTitle("1. What would you like to do?", s.errors["activity"])
+                SectionTitle("1. What would you like to do?", s.errors["activity"], SAY_COMPANION)
                 COMPANION_ACTIVITIES.chunked(2).forEachIndexed { row, pair ->
                     Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                         pair.forEachIndexed { i, a ->
@@ -251,12 +286,12 @@ fun NewRequestScreen(companionship: Boolean, onBack: () -> Unit, onCreated: (Int
                     label = { Text("Something else", style = MaterialTheme.typography.bodyLarge) },
                 )
                 if (s.activity == NewRequestViewModel.OTHER) {
-                    ElderaTextField(s.otherActivity, vm::onOtherActivity, "What would you like to do?",
+                    ElderaTextField(s.otherActivity, vm::onOtherActivity, "What would you like to do?", onVoice = sayActivity,
                         capitalization = KeyboardCapitalization.Sentences)
                 }
             }
 
-            SectionTitle("2. When?", s.errors["scheduledAt"])
+            SectionTitle("2. When?", s.errors["scheduledAt"], SAY_WHEN)
             val today = vm.today()
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 FilterChip(s.date == today, { vm.chooseDate(today) }, { Text("Today", style = MaterialTheme.typography.bodyLarge) })
@@ -281,15 +316,15 @@ fun NewRequestScreen(companionship: Boolean, onBack: () -> Unit, onCreated: (Int
                 FilterChip(custom, { pickTime = true }, { Text(if (custom) s.time!!.format(DateTimeFormatter.ofPattern("h:mm a", Locale.ENGLISH)) else "Other time", style = MaterialTheme.typography.bodyLarge) })
             }
 
-            SectionTitle("3. For how long?", s.errors["durationMinutes"])
+            SectionTitle("3. For how long?", s.errors["durationMinutes"], SAY_LONG)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 listOf(30, 60, 120, 180, 240).forEach { m ->
                     FilterChip(s.durationMinutes == m, { vm.chooseDuration(m) }, { Text(formatDuration(m), style = MaterialTheme.typography.bodyLarge) })
                 }
             }
 
-            SectionTitle("4. Where?", s.errors["latitude"])
-            ElderaTextField(s.address, vm::onAddress, "Address", error = s.errors["address"], singleLine = false,
+            SectionTitle("4. Where?", s.errors["latitude"], SAY_WHERE)
+            ElderaTextField(s.address, vm::onAddress, "Address", error = s.errors["address"], singleLine = false, onVoice = sayAddress,
                 capitalization = KeyboardCapitalization.Words)
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Filled.LocationOn, contentDescription = null, tint = if (s.location != null) SuccessGreen else WarningAmber)
@@ -306,17 +341,47 @@ fun NewRequestScreen(companionship: Boolean, onBack: () -> Unit, onCreated: (Int
                 TextButton(onClick = askLocation) { Text(if (s.location == null) "Share location" else "Update") }
             }
 
-            SectionTitle("5. Anything else? (optional)")
-            ElderaTextField(s.description, vm::onDescription, "Notes for the caregiver", singleLine = false, minLines = 2,
+            SectionTitle("5. Anything else? (optional)", spoken = SAY_NOTES)
+            ElderaTextField(s.description, vm::onDescription, "Notes for the caregiver", singleLine = false, minLines = 2, onVoice = sayNotes,
                 capitalization = KeyboardCapitalization.Sentences, hint = "e.g. please bring gloves, I use a wheelchair")
 
-            PrimaryButton("Find a caregiver", vm::submit, icon = Icons.Filled.Check)
+            PrimaryButton("Find a caregiver", {
+                // All good: read the request back first (CR-29). Otherwise submit() shows what is missing.
+                if (vm.validated().isEmpty()) { confirmSummary = true; speaker?.speak("${vm.summary()} Is this right?") } else vm.submit()
+            }, icon = Icons.Filled.Check)
             Spacer(Modifier.size(12.dp))
         }
     }
 
+    if (confirmSummary) {
+        SummaryDialog(
+            picture = if (companionship) activityPicture(s.activity) else categoryPicture(s.category?.apiValue),
+            summary = vm.summary(),
+            onListen = { speaker?.speak("${vm.summary()} Is this right?") },
+            onConfirm = { confirmSummary = false; speaker?.stop(); vm.submit() },
+            onDismiss = { confirmSummary = false; speaker?.stop() },
+        )
+    }
     if (pickDate) DatePick(onPicked = { vm.chooseDate(it); pickDate = false }, onDismiss = { pickDate = false })
     if (pickTime) TimePick(onPicked = { vm.chooseTime(it); pickTime = false }, onDismiss = { pickTime = false })
+}
+
+/** CR-29: the request in one sentence, with its picture, read aloud; "Yes, send" or "Change". */
+@Composable
+private fun SummaryDialog(@DrawableRes picture: Int, summary: String, onListen: () -> Unit, onConfirm: () -> Unit, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Is this right?") },
+        text = {
+            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                RoundPicture(picture, 96)
+                Text(summary, style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center)
+                SpeakButton(56, onListen)
+            }
+        },
+        confirmButton = { Button(onClick = onConfirm) { Text("Yes, send") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Change") } },
+    )
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -419,6 +484,12 @@ private fun RecommendationCard(r: Recommendation, busy: Boolean, onChoose: () ->
                     Text("Score", style = MaterialTheme.typography.labelMedium)
                 }
             }
+            val speaker = LocalSpeaker.current
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                SpeakButton(44) { speaker?.speak(describe(r)) }
+                Spacer(Modifier.width(8.dp))
+                Text("Listen", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
             Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
                 Fact(R.drawable.pic_pin, "%.1f km".format(r.distanceKm))
                 Fact(R.drawable.pic_star, r.ratingAvg?.let { "%.1f (%d)".format(it, r.ratingCount ?: 0) } ?: "New")
@@ -427,6 +498,16 @@ private fun RecommendationCard(r: Recommendation, busy: Boolean, onChoose: () ->
             PrimaryButton("Choose ${r.name.substringBefore(' ')}", onChoose, loading = busy)
         }
     }
+}
+
+/** A caregiver card as one spoken sentence (CR-29). */
+fun describe(r: Recommendation): String = buildString {
+    if (r.rank == 1) append("Best match. ")
+    append("${r.name}. ")
+    r.specialization?.let { append("$it. ") }
+    append("%.1f kilometres away. ".format(r.distanceKm))
+    append(r.ratingAvg?.let { "Rating %.1f out of 5 stars. ".format(it) } ?: "New caregiver, no ratings yet. ")
+    append("${r.experienceYears ?: 0} years of experience.")
 }
 
 @Composable
@@ -543,7 +624,11 @@ fun RequestDetailScreen(requestId: Int, caregiverView: Boolean, onBack: () -> Un
                     Row(Modifier.fillMaxWidth().padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
                         Image(painterResource(statusPicture(status)), contentDescription = null, modifier = Modifier.size(40.dp))
                         Spacer(Modifier.width(12.dp))
-                        Text(statusText(r, caregiverView), style = MaterialTheme.typography.bodyLarge)
+                        Text(statusText(r, caregiverView), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+                        if (!caregiverView) {
+                            val speaker = LocalSpeaker.current
+                            SpeakButton(44) { speaker?.speak("${r.title}. ${formatWhen(r.scheduledAt)}. ${statusText(r, false)}") }
+                        }
                     }
                 }
                 Card(shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
