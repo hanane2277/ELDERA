@@ -321,7 +321,9 @@ async function getRequest(user, requestId) {
     const recs = await recommendationRepository.listForRequest(requestId);
     myOffer = recs.find((r) => r.caregiver_id === user.user_id && r.offer_status === 'offered') || null;
   }
-  if (!isOwner && !isAssigned && !myOffer && user.user_type !== 'admin') throw errors.notFound('Request not found');
+  // UC008: an approved family member may read (not change) their relative's requests.
+  const isFamily = user.user_type === 'family' && await familyRepository.isApprovedFamily(user.user_id, row.elderly_id);
+  if (!isOwner && !isAssigned && !myOffer && !isFamily && user.user_type !== 'admin') throw errors.notFound('Request not found');
   const result = toPublicRequest(row, user);
   if (myOffer) result.offer = offerInfo(myOffer);
   if (isOwner) result.recommendations = (await recommendationRepository.listForRequest(requestId)).map(toPublicRecommendation);

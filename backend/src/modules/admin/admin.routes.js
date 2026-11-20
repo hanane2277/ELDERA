@@ -5,6 +5,17 @@ const { validate } = require('../../middleware/validate');
 const { toPublicUser } = require('../../utils/userMapper');
 const { listUsersQuery, userIdParam, adminUpdateUserSchema, approvalSchema } = require('./admin.schemas');
 const adminService = require('./admin.service');
+const { z } = require('zod');
+const monitoringRepository = require('../../repositories/monitoringRepository');
+const { toPublicRequest } = require('../requests/requests.service');
+
+const listRequestsQuery = z.object({
+  status: z.enum(monitoringRepository.STATUSES, { error: 'Unknown request status' }).optional(),
+  requestType: z.enum(['service', 'companionship'], { error: 'Request type must be service or companionship' }).optional(),
+  search: z.string().trim().max(100).optional(),
+  page: z.coerce.number().int().min(1).default(1),
+  pageSize: z.coerce.number().int().min(1).max(100).default(20),
+});
 
 const router = express.Router();
 router.use(authenticate, authorize('admin'));
@@ -42,6 +53,18 @@ router.get('/caregivers/pending', async (req, res) => {
 router.patch('/caregivers/:id/approval', validate(userIdParam, 'params'), validate(approvalSchema), async (req, res) => {
   const caregiver = await adminService.decideCaregiver(req.params.id, req.body);
   res.json({ message: `Caregiver ${req.body.decision}`, caregiver });
+});
+
+// UC020 Monitor Requests: all service and companionship requests, filtered by status / type / name.
+// Details use GET /api/requests/:id (admins may read every request).
+router.get('/requests', validate(listRequestsQuery, 'query'), async (req, res) => {
+  const q = req.validatedQuery;
+  const [{ rows, total }, counts] = await Promise.all([monitoringRepository.listRequests(q), monitoringRepository.countByStatus()]);
+  res.json({
+    requests: rows.map((r) => toPublicRequest(r, req.user)),
+    pagination: { page: q.page, pageSize: q.pageSize, total, totalPages: Math.max(1, Math.ceil(total / q.pageSize)) },
+    counts,
+  });
 });
 
 module.exports = router;

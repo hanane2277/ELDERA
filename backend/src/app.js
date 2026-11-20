@@ -32,6 +32,9 @@ app.use('/api/caregivers', caregivers);
 app.use('/api/sos', require('./modules/sos/sos.routes'));
 app.use('/api/medications', require('./modules/medications/medications.routes'));
 app.use('/api/chat', require('./modules/chat/chat.routes'));
+const { links, family } = require('./modules/family/family.routes');
+app.use('/api/links', links);
+app.use('/api/family', family);
 
 app.use(notFoundHandler);
 app.use(errorHandler);
