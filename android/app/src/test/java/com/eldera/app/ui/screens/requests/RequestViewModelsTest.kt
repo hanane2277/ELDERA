@@ -74,6 +74,18 @@ class RequestViewModelsTest {
         assertNull(vm.validated()["scheduledAt"])
     }
 
+    @Test fun `Today - a time that has passed is cleared and explained, In 1 hour is rounded to a quarter`() {
+        val vm = formVm()
+        vm.chooseTime(LocalTime.of(9, 0))            // 09:00, but it is already 10:00
+        vm.chooseDate(now.toLocalDate())             // choosing Today removes the impossible time
+        assertNull(vm.state.value.time)
+        assertFalse(vm.isTimeAllowed(now.toLocalDate(), LocalTime.of(9, 0)))
+        assertTrue(vm.isTimeAllowed(now.toLocalDate(), LocalTime.of(12, 0)))
+        assertEquals(LocalTime.of(11, 0), vm.soonestTime())  // 10:00 + 1 h
+        vm.chooseTime(LocalTime.of(9, 30))
+        assertEquals("That time has already passed. Please choose a later time.", vm.validated()["scheduledAt"])
+    }
+
     @Test fun `UC006 companionship needs an activity, Something else uses the typed text`() {
         val vm = formVm(companionship = true)
         vm.chooseDate(LocalDate.of(2026, 11, 21)); vm.chooseTime(LocalTime.of(15, 0)); vm.useCurrentLocation()

@@ -140,6 +140,7 @@ fun CaregiverHomeScreen(
                     TileSpec("My Schedule", listOf(R.drawable.pic_calendar), R.drawable.pic_clipboard, "My schedule. The requests you accepted.", onClick = onSchedule),
                     TileSpec("Chat", listOf(R.drawable.pic_telephone), R.drawable.pic_speech, "Chat with elderly people and their families.") { comingSoon = "Chat" },
                 ),
+                readAloud = false, // caregivers can read; the speaker buttons are for elderly users (CR-23)
             )
         }
         // UC019: a caregiver cannot work until an administrator approves the account (CR-10).

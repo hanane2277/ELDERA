@@ -310,6 +310,8 @@ fun PictureTile(
     spokenText: String = title,
     /** Used when tiles are choices (e.g. type of service): a thick green rim and a tick show the choice. */
     selected: Boolean = false,
+    /** Read-aloud button and long press (CR-23); off for caregivers, who do not need it. */
+    readAloud: Boolean = true,
 ) {
     val shape = RoundedCornerShape(30.dp)
     val speaker = LocalSpeaker.current
@@ -322,7 +324,12 @@ fun PictureTile(
     Column(
         modifier = modifier
             .clip(shape)
-            .combinedClickable(onClickLabel = title, onClick = onClick, onLongClickLabel = "Read aloud", onLongClick = { speak() })
+            .combinedClickable(
+                onClickLabel = title,
+                onClick = onClick,
+                onLongClickLabel = if (readAloud) "Read aloud" else null,
+                onLongClick = if (readAloud) ({ speak() }) else null,
+            )
             .padding(bottom = 6.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
@@ -348,7 +355,7 @@ fun PictureTile(
                 }
             }
             // Speaker button: a universally understood picture for "listen".
-            Box(
+            if (readAloud) Box(
                 Modifier
                     .align(Alignment.TopStart)
                     .padding(8.dp)

@@ -99,12 +99,12 @@ data class TileSpec(
 
 /** Two large picture tiles per row; each tile has its own colour so tiles are easy to tell apart. */
 @Composable
-fun TileGrid(tiles: List<TileSpec>) {
+fun TileGrid(tiles: List<TileSpec>, readAloud: Boolean = true) {
     val colors = LocalElderaPalette.current.tileTints
     tiles.chunked(2).forEachIndexed { rowIndex, row ->
         Row(horizontalArrangement = Arrangement.spacedBy(18.dp)) {
             row.forEachIndexed { i, t ->
-                PictureTile(t.title, t.pictures, t.badge, colors[(rowIndex * 2 + i) % colors.size], t.onClick, Modifier.weight(1f), spokenText = t.spoken ?: t.title)
+                PictureTile(t.title, t.pictures, t.badge, colors[(rowIndex * 2 + i) % colors.size], t.onClick, Modifier.weight(1f), spokenText = t.spoken ?: t.title, readAloud = readAloud)
             }
             if (row.size == 1) Spacer(Modifier.weight(1f))
         }

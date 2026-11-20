@@ -72,7 +72,23 @@ class NewRequestViewModel(
     fun chooseCategory(c: ServiceCategory) = edit("serviceCategory") { it.copy(category = c) }
     fun chooseActivity(a: String?) = edit("activity") { it.copy(activity = a) }
     fun onOtherActivity(v: String) = edit("activity") { it.copy(otherActivity = v) }
-    fun chooseDate(d: LocalDate) = edit("scheduledAt") { it.copy(date = d) }
+    /** Choosing a day also clears a time that is no longer possible on that day (e.g. 9:00 today at 10:00). */
+    fun chooseDate(d: LocalDate) = edit("scheduledAt") {
+        it.copy(date = d, time = it.time?.takeIf { t -> isTimeAllowed(d, t) })
+    }
+
+    /** A time is possible if it is at least 15 minutes from now (same rule as the server). */
+    fun isTimeAllowed(date: LocalDate, time: LocalTime): Boolean =
+        !ZonedDateTime.of(date, time, now().zone).isBefore(now().plusMinutes(15))
+
+    /** "In 1 hour" choice for today: one hour from now, rounded up to the next quarter hour. */
+    fun soonestTime(): LocalTime {
+        val t = now().plusHours(1).toLocalTime().withSecond(0).withNano(0)
+        val extra = (15 - t.minute % 15) % 15
+        return t.plusMinutes(extra.toLong())
+    }
+
+    fun today(): LocalDate = now().toLocalDate()
     fun chooseTime(t: LocalTime) = edit("scheduledAt") { it.copy(time = t) }
     fun chooseDuration(m: Int) = edit("durationMinutes") { it.copy(durationMinutes = m) }
     fun onAddress(v: String) = edit("address") { it.copy(address = v) }
@@ -106,7 +122,8 @@ class NewRequestViewModel(
         val at = scheduledAt(s)
         when {
             s.date == null || s.time == null -> put("scheduledAt", "Please choose a day and a time")
-            at!!.isBefore(now().plusMinutes(15)) -> put("scheduledAt", "Please choose a time at least 15 minutes from now")
+            at!!.isBefore(now()) -> put("scheduledAt", "That time has already passed. Please choose a later time.")
+            at.isBefore(now().plusMinutes(15)) -> put("scheduledAt", "Please choose a time at least 15 minutes from now")
             at.isAfter(now().plusDays(60)) -> put("scheduledAt", "Please choose a date within 60 days")
         }
         if (s.address.trim().length < 3) put("address", "Please enter the address where help is needed")

@@ -257,7 +257,7 @@ fun NewRequestScreen(companionship: Boolean, onBack: () -> Unit, onCreated: (Int
             }
 
             SectionTitle("2. When?", s.errors["scheduledAt"])
-            val today = LocalDate.now()
+            val today = vm.today()
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 FilterChip(s.date == today, { vm.chooseDate(today) }, { Text("Today", style = MaterialTheme.typography.bodyLarge) })
                 FilterChip(s.date == today.plusDays(1), { vm.chooseDate(today.plusDays(1)) }, { Text("Tomorrow", style = MaterialTheme.typography.bodyLarge) })
@@ -266,9 +266,18 @@ fun NewRequestScreen(companionship: Boolean, onBack: () -> Unit, onCreated: (Int
             }
             val times = listOf(LocalTime.of(9, 0) to "Morning 9:00", LocalTime.of(12, 0) to "Noon 12:00",
                 LocalTime.of(15, 0) to "Afternoon 3:00", LocalTime.of(18, 0) to "Evening 6:00")
+            val soonest = vm.soonestTime()
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                times.forEach { (t, label) -> FilterChip(s.time == t, { vm.chooseTime(t) }, { Text(label, style = MaterialTheme.typography.bodyLarge) }) }
-                val custom = s.time != null && times.none { it.first == s.time }
+                // Today: times that have already passed cannot be chosen; "In 1 hour" is offered instead.
+                if (s.date == today && soonest.isAfter(LocalTime.of(0, 59))) {
+                    FilterChip(s.time == soonest, { vm.chooseTime(soonest) },
+                        { Text("In 1 hour (${soonest.format(DateTimeFormatter.ofPattern("h:mm a", Locale.ENGLISH))})", style = MaterialTheme.typography.bodyLarge) })
+                }
+                times.forEach { (t, label) ->
+                    FilterChip(s.time == t, { vm.chooseTime(t) }, { Text(label, style = MaterialTheme.typography.bodyLarge) },
+                        enabled = s.date == null || vm.isTimeAllowed(s.date!!, t))
+                }
+                val custom = s.time != null && s.time != soonest && times.none { it.first == s.time }
                 FilterChip(custom, { pickTime = true }, { Text(if (custom) s.time!!.format(DateTimeFormatter.ofPattern("h:mm a", Locale.ENGLISH)) else "Other time", style = MaterialTheme.typography.bodyLarge) })
             }
 
