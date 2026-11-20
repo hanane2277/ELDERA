@@ -233,7 +233,7 @@ App screens (Chapter 5 "Interfaces" + User Manual):
 - [x] `s3-app-sos-alert.png`: helper's Emergency alert screen (call, map, mark as handled)
 - [x] `s3-app-sos-handled.png`: "Handled by …"
 - [x] `s3-app-sos-cancelled.png`: elderly "Your alert was cancelled"
-- [ ] `s3-app-sos-push.png`: SOS notification on the phone while the app is closed (FCM). **Not taken yet:** on 20 Nov evening the emulator could not reach Google's FCM servers ("Failed connection"); FCM itself was checked the same afternoon. Retake when the emulator's push connection works.
+- [x] `s3-app-sos-push.png`: SOS notification on the phone while the app process was not running (FCM woke the app); taken after the emulator's push connection was restored
 - [x] `s3-app-med-empty.png`: My Medicines, empty
 - [x] `s3-app-med-form.png`: Add a medicine (picture times selected)
 - [x] `s3-app-med-time.png`: Other time picker
