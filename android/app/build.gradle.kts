@@ -19,8 +19,9 @@ android {
         applicationId = "com.eldera.app"
         minSdk = 26          // Android 8.0 (PSM 1 requirement)
         targetSdk = 37
-        versionCode = 1
-        versionName = "0.3.0-sprint3"
+        // Every APK given out gets a higher versionCode, so it installs over the previous one.
+        versionCode = 10
+        versionName = "1.0.0"
 
         // Backend address. The device's own 127.0.0.1:3000 is tunnelled to the PC's port 3000
         // with "adb reverse" (done automatically by the adbReverse task below), which works for
@@ -39,8 +40,26 @@ android {
         buildConfigField("int", "REMINDER_REPEAT_MINUTES", repeatMinutes)
     }
 
+    // Release signing key (kept out of Git: android/keystore.properties + android/keystore/*.jks).
+    // Always sign with the SAME key, otherwise a new APK cannot be installed over the old one.
+    val keystoreProps = Properties().apply {
+        val f = rootProject.file("keystore.properties")
+        if (f.exists()) f.inputStream().use { load(it) }
+    }
+    signingConfigs {
+        if (keystoreProps.getProperty("storeFile") != null) {
+            create("release") {
+                storeFile = rootProject.file(keystoreProps.getProperty("storeFile"))
+                storePassword = keystoreProps.getProperty("storePassword")
+                keyAlias = keystoreProps.getProperty("keyAlias")
+                keyPassword = keystoreProps.getProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
+            signingConfigs.findByName("release")?.let { signingConfig = it }
             isMinifyEnabled = false
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }

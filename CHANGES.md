@@ -345,6 +345,13 @@ All 48 manual test steps of `docs/testing/SPRINT1_TEST_GUIDE.md` passed. Two usa
   elderly user, caregiver or request number. The request details are read only.
 - The family home card "No elderly relative linked yet" (Sprint 1) now shows the real links.
 
+### CR-32 · Release APK 1.0.0 (20 Nov 2026)
+- Signed release APK (`dist/ELDERA-1.0.0.apk`, versionCode 10) with a project release key. The key and its
+  password stay out of Git (`android/keystore/`, `android/keystore.properties`). Every later APK uses the same key and a
+  higher versionCode, so it installs over the previous one (`docs/RELEASE.md`).
+- Release builds stay HTTPS-only, with one exception: cleartext HTTP to `127.0.0.1` / `localhost`. This is the backend
+  on the student's PC, reached through `adb reverse` during the demo. A cloud deployment would use HTTPS only.
+
 ---
 
 ## C. Database changes (implemented in `database/init/01_schema.sql`, Sprint 1)

@@ -35,3 +35,6 @@ captures/
 
 # Kotlin 2.x compiler caches
 .kotlin/
+*.jks
+android/keystore.properties
+dist/
