@@ -308,6 +308,8 @@ fun PictureTile(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     spokenText: String = title,
+    /** Used when tiles are choices (e.g. type of service): a thick green rim and a tick show the choice. */
+    selected: Boolean = false,
 ) {
     val shape = RoundedCornerShape(30.dp)
     val speaker = LocalSpeaker.current
@@ -331,7 +333,11 @@ fun PictureTile(
                 .shadow(elevation = 3.dp, shape = shape, ambientColor = tint, spotColor = tint)
                 // "glass": a soft white sheen on top fading into the pale tint, with a bright white rim
                 .background(Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.92f), tint)), shape)
-                .border(1.5.dp, Color.White.copy(alpha = 0.9f), shape),
+                .border(
+                    if (selected) 4.dp else 1.5.dp,
+                    if (selected) MaterialTheme.colorScheme.primary else Color.White.copy(alpha = 0.9f),
+                    shape,
+                ),
             contentAlignment = Alignment.Center,
         ) {
             if (pictures.size == 1) {
@@ -352,6 +358,13 @@ fun PictureTile(
                     .clickable(onClickLabel = "Read aloud: $title") { speak() },
                 contentAlignment = Alignment.Center,
             ) { Image(painterResource(R.drawable.pic_speaker), contentDescription = "Read aloud", modifier = Modifier.size(30.dp)) }
+            if (selected) {
+                Box(
+                    Modifier.align(Alignment.TopEnd).padding(10.dp).size(40.dp)
+                        .background(MaterialTheme.colorScheme.primary, CircleShape),
+                    contentAlignment = Alignment.Center,
+                ) { Image(painterResource(R.drawable.pic_check), contentDescription = "Selected", modifier = Modifier.size(26.dp)) }
+            }
             if (badge != null) {
                 Box(
                     Modifier
@@ -365,7 +378,12 @@ fun PictureTile(
             }
         }
         Spacer(Modifier.size(10.dp))
-        Text(title, style = MaterialTheme.typography.titleSmall, textAlign = TextAlign.Center)
+        Text(
+            title,
+            style = MaterialTheme.typography.titleSmall,
+            textAlign = TextAlign.Center,
+            color = if (selected) MaterialTheme.colorScheme.primary else Color.Unspecified,
+        )
     }
 }
 

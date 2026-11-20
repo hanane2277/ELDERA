@@ -220,6 +220,31 @@ All 48 manual test steps of `docs/testing/SPRINT1_TEST_GUIDE.md` passed. Two usa
 - Caregiver: **years of experience** and **specialization** are required.
 - The same fields cannot be emptied later in Edit Profile or by the admin (server answers 400 "… is required"). The admin's own profile has no address.
 
+### CR-28 · Sprint 2 implementation decisions (UC005-UC007, UC009, UC012, UC013, UC021, UC022) (20 Nov 2026)
+- **One flow for service and companionship** (`POST /api/requests`, `requestType = service | companionship`).
+  Service types (UC005): home cleaning, medical help, grocery help, transportation. Companionship (UC006): walk together,
+  tea and a chat, read together, play games, or a typed activity. Every choice is a picture tile with read-aloud (CR-22/23).
+- **Time rules:** at least 15 minutes from now (a caregiver must be able to get there), at most 60 days ahead;
+  duration 15 min to 12 h (the app offers 30 min, 1, 2, 3, 4 h). Times are sent in UTC (CR-13).
+- **Place:** the request uses the phone's GPS position (Android LocationManager, no Google Play services needed) plus the
+  typed address for the caregiver. Without a position the request cannot be sent, because the recommendation is distance based (CR-05).
+- **Recommendation (UC007) runs when the request is saved**; the Top-5 is returned in the same response and stored (CR-04).
+  Extra hard filter: a caregiver already **assigned / in progress at an overlapping time** is left out.
+  If nobody qualifies, the request stays `pending` and the elderly user can **Search again** later or cancel (UC007 AF1).
+- **The elderly user chooses** one of the Top-5 (UC005 step 6) → status `recommended`, offered to that caregiver only.
+  Decline or 30 minutes without an answer → **automatically offered to the next caregiver still waiting in the list**, in rank
+  order, skipping anyone who became unavailable or busy (CR-02). The 30-minute check runs every minute on the server.
+- **Phone numbers** of the elderly user and the caregiver are shown to each other only after the caregiver has accepted (privacy).
+- **Notifications** (in-app; push comes in Sprint 3): new offer → caregiver; accepted, forwarded, nobody available, started,
+  completed → elderly user; accepted, started, completed → linked family members (UC009 step 7); cancelled → the caregiver
+  involved; new rating → caregiver.
+- **Rating (UC022):** once per completed request, 1-5 stars (pictures) and an optional comment; the caregiver's average
+  (`rating_avg`, `rating_count`) is recalculated from all ratings and immediately used by the recommendation.
+- **Caregiver availability:** a switch on the caregiver dashboard; turning it on also sends the phone's position.
+  Only approved caregivers can use Sprint 2 features (`requireApprovedCaregiver`).
+- **Demo data for testing:** `npm run seed:demo` adds 6 approved caregivers 0.7-8.6 km around Sulaymaniyah city centre
+  with different ratings and experience, so the ranking can be demonstrated (development only).
+
 ---
 
 ## C. Database changes (implemented in `database/init/01_schema.sql`, Sprint 1)

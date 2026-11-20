@@ -59,6 +59,49 @@ interface ElderaApi {
     @PATCH("admin/users/{id}/activate")
     suspend fun activateUser(@Path("id") userId: Int): UserResponse
 
+    // Sprint 2: UC005, UC006, UC007, UC009, UC012, UC013, UC021, UC022
+    @POST("requests")
+    suspend fun createRequest(@Body body: CreateRequestBody): CreateRequestResponse
+
+    @GET("requests")
+    suspend fun myRequests(): RequestsResponse
+
+    @GET("requests/offers")
+    suspend fun offers(): RequestsResponse
+
+    @GET("requests/{id}")
+    suspend fun request(@Path("id") id: Int): RequestResponse
+
+    @GET("requests/{id}/recommendations")
+    suspend fun recommendations(@Path("id") id: Int): RecommendationsResponse
+
+    @POST("requests/{id}/recommendations")
+    suspend fun searchAgain(@Path("id") id: Int): RecommendationsResponse
+
+    @POST("requests/{id}/select")
+    suspend fun selectCaregiver(@Path("id") id: Int, @Body body: SelectCaregiverBody): RequestResponse
+
+    @POST("requests/{id}/cancel")
+    suspend fun cancelRequest(@Path("id") id: Int): RequestResponse
+
+    @POST("requests/{id}/rating")
+    suspend fun rate(@Path("id") id: Int, @Body body: RatingBody): RequestResponse
+
+    @POST("requests/{id}/accept")
+    suspend fun accept(@Path("id") id: Int): RequestResponse
+
+    @POST("requests/{id}/decline")
+    suspend fun decline(@Path("id") id: Int): MessageResponse
+
+    @POST("requests/{id}/start")
+    suspend fun startService(@Path("id") id: Int): RequestResponse
+
+    @POST("requests/{id}/complete")
+    suspend fun completeService(@Path("id") id: Int): RequestResponse
+
+    @PUT("caregivers/me/availability")
+    suspend fun setAvailability(@Body body: AvailabilityBody): UserResponse
+
     // UC019
     @GET("admin/caregivers/pending")
     suspend fun pendingCaregivers(): CaregiversResponse

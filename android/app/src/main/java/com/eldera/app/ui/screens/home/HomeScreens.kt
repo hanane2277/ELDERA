@@ -62,7 +62,13 @@ private fun homeViewModel(): HomeViewModel = elderaViewModel { HomeViewModel(it.
 
 // ------------------------------------------------------------------ Elderly user
 @Composable
-fun ElderlyHomeScreen(onNotifications: () -> Unit, onProfile: () -> Unit) {
+fun ElderlyHomeScreen(
+    onNotifications: () -> Unit,
+    onProfile: () -> Unit,
+    onRequestService: () -> Unit,
+    onCompanionship: () -> Unit,
+    onMyRequests: () -> Unit,
+) {
     val vm = homeViewModel()
     val user by vm.user.collectAsStateWithLifecycle()
     var comingSoon by remember { mutableStateOf<String?>(null) }
@@ -94,11 +100,11 @@ fun ElderlyHomeScreen(onNotifications: () -> Unit, onProfile: () -> Unit) {
         Text("Quick actions", style = MaterialTheme.typography.titleMedium)
         TileGrid(
             listOf(
-                TileSpec("Request Service", listOf(R.drawable.pic_health_worker), R.drawable.pic_house, "Request a service. A caregiver comes to help you at home.") { comingSoon = "Request Service" },
-                TileSpec("Companionship", listOf(R.drawable.pic_old_woman, R.drawable.pic_woman), R.drawable.pic_tea, "Companionship. Someone comes to keep you company.") { comingSoon = "Companionship" },
+                TileSpec("Request Service", listOf(R.drawable.pic_health_worker), R.drawable.pic_house, "Request a service. A caregiver comes to help you at home.", onClick = onRequestService),
+                TileSpec("Companionship", listOf(R.drawable.pic_old_woman, R.drawable.pic_woman), R.drawable.pic_tea, "Companionship. Someone comes to keep you company.", onClick = onCompanionship),
                 TileSpec("Medication", listOf(R.drawable.pic_pill), R.drawable.pic_alarm, "Medication. Your medicine reminders.") { comingSoon = "Medication" },
                 TileSpec("Chat", listOf(R.drawable.pic_telephone), R.drawable.pic_speech, "Chat. Talk to your caregiver and your family.") { comingSoon = "Chat" },
-                TileSpec("My Requests", listOf(R.drawable.pic_clipboard), R.drawable.pic_check, "My requests. See your requests and what is happening with them.") { comingSoon = "My Requests" },
+                TileSpec("My Requests", listOf(R.drawable.pic_clipboard), R.drawable.pic_check, "My requests. See your requests and what is happening with them.", onClick = onMyRequests),
                 TileSpec("My Profile", listOf(R.drawable.pic_old_woman), spoken = "My profile. Your personal details.", onClick = onProfile),
             ),
         )
@@ -108,7 +114,14 @@ fun ElderlyHomeScreen(onNotifications: () -> Unit, onProfile: () -> Unit) {
 
 // ------------------------------------------------------------------ Caregiver
 @Composable
-fun CaregiverHomeScreen(onNotifications: () -> Unit, onProfile: () -> Unit, onLogout: () -> Unit) {
+fun CaregiverHomeScreen(
+    onNotifications: () -> Unit,
+    onProfile: () -> Unit,
+    onLogout: () -> Unit,
+    onAvailability: () -> Unit,
+    onOffers: () -> Unit,
+    onSchedule: () -> Unit,
+) {
     val vm = homeViewModel()
     val user by vm.user.collectAsStateWithLifecycle()
     val refreshing by vm.refreshing.collectAsStateWithLifecycle()
@@ -122,9 +135,9 @@ fun CaregiverHomeScreen(onNotifications: () -> Unit, onProfile: () -> Unit, onLo
             Text("Quick actions", style = MaterialTheme.typography.titleMedium)
             TileGrid(
                 listOf(
-                    TileSpec("Availability", listOf(R.drawable.pic_health_worker), R.drawable.pic_check, "Availability. Tell us when you can work.") { comingSoon = "Availability" },
-                    TileSpec("New Requests", listOf(R.drawable.pic_bell), R.drawable.pic_old_woman, "New requests from elderly people.") { comingSoon = "New Requests" },
-                    TileSpec("My Schedule", listOf(R.drawable.pic_calendar), R.drawable.pic_clipboard, "My schedule. The requests you accepted.") { comingSoon = "Assigned Requests" },
+                    TileSpec("Availability", listOf(R.drawable.pic_health_worker), R.drawable.pic_check, "Availability. Tell us when you can work.", onClick = onAvailability),
+                    TileSpec("New Requests", listOf(R.drawable.pic_bell), R.drawable.pic_old_woman, "New requests from elderly people.", onClick = onOffers),
+                    TileSpec("My Schedule", listOf(R.drawable.pic_calendar), R.drawable.pic_clipboard, "My schedule. The requests you accepted.", onClick = onSchedule),
                     TileSpec("Chat", listOf(R.drawable.pic_telephone), R.drawable.pic_speech, "Chat with elderly people and their families.") { comingSoon = "Chat" },
                 ),
             )

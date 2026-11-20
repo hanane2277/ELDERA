@@ -34,6 +34,7 @@ class RepositoryApiTest {
     private lateinit var session: SessionManager
     private lateinit var auth: AuthRepository
     private lateinit var profile: ProfileRepository
+    private lateinit var requests: RequestRepository
     private val json = Json { ignoreUnknownKeys = true; explicitNulls = false }
 
     private val userJson = """{"userId":7,"name":"Margaret Wilson","email":"margaret@email.com","phoneNumber":"0123456789",
@@ -49,6 +50,7 @@ class RepositoryApiTest {
             .build().create(ElderaApi::class.java)
         auth = AuthRepositoryImpl(api, session, json)
         profile = ProfileRepositoryImpl(api, session, json)
+        requests = RequestRepositoryImpl(api, session, json)
     }
 
     @After fun tearDown() = server.shutdown()
@@ -159,5 +161,26 @@ class RepositoryApiTest {
         val r = auth.restoreSession() as ApiResult.Success
         assertNull(r.data)
         assertEquals(0, server.requestCount)
+    }
+
+    @Test fun `Sprint 2 create request parses the request and the Top-5`() = runTest {
+        respond(201, """{"request":{"requestId":9,"requestType":"service","serviceCategory":"home_cleaning","scheduledAt":"2026-12-01T06:00:00.000Z",
+            "durationMinutes":60,"address":"12 Rose Street","status":"pending","elderly":{"userId":1,"name":"Zahra"},"caregiver":null},
+            "recommendations":[{"caregiverId":4,"name":"Shilan Rauf","rank":1,"score":91,"distanceKm":0.67,"ratingAvg":4.9,"ratingCount":23,
+            "experienceYears":12,"specialization":"Dementia care","offerStatus":"waiting"}],"message":"Here are the best caregivers for you"}""")
+        val r = requests.create(com.eldera.app.data.remote.CreateRequestBody("service", "home_cleaning", null,
+            "2026-12-01T06:00:00Z", 60, "12 Rose Street", 35.56, 45.43)) as ApiResult.Success
+        assertEquals(9, r.data.request.requestId)
+        assertEquals("Shilan Rauf", r.data.recommendations.single().name)
+        val sent = server.takeRequest()
+        assertEquals("/api/requests", sent.path)
+        assertTrue(sent.body.readUtf8().contains(""""serviceCategory":"home_cleaning""""))
+    }
+
+    @Test fun `Sprint 2 accept and a 409 conflict are mapped`() = runTest {
+        respond(409, """{"error":{"code":"INVALID_STATE","message":"This request has changed; please refresh"}}""")
+        val r = requests.accept(9) as ApiResult.Failure
+        assertEquals("INVALID_STATE", r.error.code)
+        assertEquals("/api/requests/9/accept", server.takeRequest().path)
     }
 }

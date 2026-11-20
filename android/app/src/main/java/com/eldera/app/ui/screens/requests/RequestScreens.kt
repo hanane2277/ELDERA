@@ -1,0 +1,657 @@
+package com.eldera.app.ui.screens.requests
+
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.DrawableRes
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.LocationOn
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDialog
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TimePicker
+import androidx.compose.material3.rememberDatePickerState
+import androidx.compose.material3.rememberTimePickerState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.eldera.app.R
+import com.eldera.app.data.model.Recommendation
+import com.eldera.app.data.model.RequestStatus
+import com.eldera.app.data.model.ServiceCategory
+import com.eldera.app.data.model.ServiceRequest
+import com.eldera.app.ui.components.ConfirmDialog
+import com.eldera.app.ui.components.ElderaTextField
+import com.eldera.app.ui.components.ElderaTopBar
+import com.eldera.app.ui.components.ErrorWithRetry
+import com.eldera.app.ui.components.IllustratedLoading
+import com.eldera.app.ui.components.InfoRow
+import com.eldera.app.ui.components.LoadingBox
+import com.eldera.app.ui.components.MessageBanner
+import com.eldera.app.ui.components.PictureTile
+import com.eldera.app.ui.components.PrimaryButton
+import com.eldera.app.ui.components.SecondaryButton
+import com.eldera.app.ui.components.StatusChip
+import com.eldera.app.ui.elderaViewModel
+import com.eldera.app.ui.theme.LocalElderaPalette
+import com.eldera.app.ui.theme.SosRed
+import com.eldera.app.ui.theme.SuccessGreen
+import com.eldera.app.ui.theme.WarningAmber
+import com.eldera.app.util.LocationProvider
+import java.time.Instant
+import java.time.LocalDate
+import java.time.LocalTime
+import java.time.ZoneId
+import java.time.ZoneOffset
+import java.time.format.DateTimeFormatter
+import java.util.Locale
+
+// ================================================================== shared look
+
+private val whenFormat = DateTimeFormatter.ofPattern("EEE d MMM, h:mm a", Locale.ENGLISH)
+private val dayFormat = DateTimeFormatter.ofPattern("EEEE d MMMM", Locale.ENGLISH)
+
+fun formatWhen(iso: String?): String =
+    iso?.let { runCatching { whenFormat.format(Instant.parse(it).atZone(ZoneId.systemDefault())) }.getOrNull() } ?: "—"
+
+fun formatDuration(minutes: Int): String = when {
+    minutes < 60 -> "$minutes minutes"
+    minutes % 60 == 0 -> if (minutes == 60) "1 hour" else "${minutes / 60} hours"
+    else -> "${minutes / 60} h ${minutes % 60} min"
+}
+
+@DrawableRes
+fun categoryPicture(category: String?): Int = when (category) {
+    "home_cleaning" -> R.drawable.pic_broom
+    "medical_help" -> R.drawable.pic_stethoscope
+    "grocery_help" -> R.drawable.pic_shopping_cart
+    "transportation" -> R.drawable.pic_car
+    else -> R.drawable.pic_health_worker
+}
+
+@DrawableRes
+fun activityPicture(activity: String?): Int = when (activity) {
+    "Walk together" -> R.drawable.pic_walking
+    "Tea and a chat" -> R.drawable.pic_tea
+    "Read together" -> R.drawable.pic_books
+    "Play games" -> R.drawable.pic_chess
+    else -> R.drawable.pic_woman
+}
+
+@DrawableRes
+fun requestPicture(r: ServiceRequest): Int = if (r.isCompanionship) activityPicture(r.activity) else categoryPicture(r.serviceCategory)
+
+@DrawableRes
+fun statusPicture(s: RequestStatus): Int = when (s) {
+    RequestStatus.PENDING, RequestStatus.RECOMMENDED -> R.drawable.pic_hourglass
+    RequestStatus.ASSIGNED -> R.drawable.pic_check
+    RequestStatus.IN_PROGRESS -> R.drawable.pic_health_worker
+    RequestStatus.COMPLETED -> R.drawable.pic_star
+    RequestStatus.CANCELLED -> R.drawable.pic_cross
+}
+
+fun statusColor(s: RequestStatus): Color = when (s) {
+    RequestStatus.PENDING, RequestStatus.RECOMMENDED -> WarningAmber
+    RequestStatus.ASSIGNED, RequestStatus.IN_PROGRESS -> Color(0xFF2E6DA4)
+    RequestStatus.COMPLETED -> SuccessGreen
+    RequestStatus.CANCELLED -> SosRed
+}
+
+/** What the status means, in plain words, for the person looking at it. */
+fun statusText(r: ServiceRequest, caregiverView: Boolean): String = when (r.statusEnum) {
+    RequestStatus.PENDING -> "No caregiver yet. Please choose one of the recommended caregivers."
+    RequestStatus.RECOMMENDED -> if (caregiverView) "Waiting for your answer." else "Sent to the caregiver. Waiting for their answer."
+    RequestStatus.ASSIGNED -> if (caregiverView) "You accepted this request." else "${r.caregiver?.name ?: "The caregiver"} will come at the chosen time."
+    RequestStatus.IN_PROGRESS -> "The service has started."
+    RequestStatus.COMPLETED -> "The service is finished."
+    RequestStatus.CANCELLED -> "This request was cancelled."
+}
+
+/** Big picture in a round pale circle, used on cards. */
+@Composable
+private fun RoundPicture(@DrawableRes picture: Int, size: Int = 64) {
+    Box(
+        Modifier.size(size.dp).background(Color.White, CircleShape),
+        contentAlignment = Alignment.Center,
+    ) { Image(painterResource(picture), contentDescription = null, modifier = Modifier.size((size * 0.7).dp)) }
+}
+
+@Composable
+private fun SectionTitle(text: String, error: String? = null) {
+    Column(Modifier.padding(top = 8.dp)) {
+        Text(text, style = MaterialTheme.typography.titleMedium)
+        if (error != null) Text(error, color = SosRed, style = MaterialTheme.typography.bodyMedium)
+    }
+}
+
+/** Asks for location permission once; calls [onGranted] or [onDenied]. */
+@Composable
+private fun rememberLocationRequest(onGranted: () -> Unit, onDenied: () -> Unit): () -> Unit {
+    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { result ->
+        if (result.values.any { it }) onGranted() else onDenied()
+    }
+    return { launcher.launch(LocationProvider.PERMISSIONS) }
+}
+
+// ================================================================== UC005 / UC006 form
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun NewRequestScreen(companionship: Boolean, onBack: () -> Unit, onCreated: (Int) -> Unit) {
+    val vm = elderaViewModel(key = "new-$companionship") {
+        NewRequestViewModel(companionship, it.sessionManager.currentUser.value, it.requestRepository, it.locationProvider::current)
+    }
+    val s by vm.state.collectAsStateWithLifecycle()
+    val scroll = rememberScrollState()
+    val askLocation = rememberLocationRequest(onGranted = vm::useCurrentLocation, onDenied = vm::locationDenied)
+    var pickDate by remember { mutableStateOf(false) }
+    var pickTime by remember { mutableStateOf(false) }
+    val palette = LocalElderaPalette.current
+
+    LaunchedEffect(Unit) { if (s.location == null) askLocation() }
+    LaunchedEffect(s.createdRequestId) { s.createdRequestId?.let(onCreated) }
+    LaunchedEffect(s.errorCount) { if (s.errorCount > 0) scroll.animateScrollTo(0) }
+
+    if (s.isSubmitting) {
+        Scaffold(topBar = { ElderaTopBar(if (companionship) "Companionship" else "Request Service") }) { p ->
+            IllustratedLoading("Finding the best caregiver for you…", Modifier.padding(p))
+        }
+        return
+    }
+
+    Scaffold(topBar = { ElderaTopBar(if (companionship) "Companionship" else "Request Service", onBack) }) { padding ->
+        Column(
+            Modifier.fillMaxSize().padding(padding).imePadding().verticalScroll(scroll).padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            s.errorMessage?.let { MessageBanner(it, isError = true) }
+
+            if (!companionship) {
+                SectionTitle("1. What do you need?", s.errors["serviceCategory"])
+                ServiceCategory.entries.chunked(2).forEachIndexed { row, pair ->
+                    Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                        pair.forEachIndexed { i, c ->
+                            PictureTile(
+                                title = c.label, pictures = listOf(categoryPicture(c.apiValue)), badge = null,
+                                tint = palette.tileTints[(row * 2 + i) % palette.tileTints.size],
+                                onClick = { vm.chooseCategory(c) }, modifier = Modifier.weight(1f),
+                                spokenText = c.label, selected = s.category == c,
+                            )
+                        }
+                    }
+                }
+            } else {
+                SectionTitle("1. What would you like to do?", s.errors["activity"])
+                COMPANION_ACTIVITIES.chunked(2).forEachIndexed { row, pair ->
+                    Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                        pair.forEachIndexed { i, a ->
+                            PictureTile(
+                                title = a, pictures = listOf(activityPicture(a)), badge = null,
+                                tint = palette.tileTints[(row * 2 + i) % palette.tileTints.size],
+                                onClick = { vm.chooseActivity(a) }, modifier = Modifier.weight(1f),
+                                spokenText = a, selected = s.activity == a,
+                            )
+                        }
+                    }
+                }
+                FilterChip(
+                    selected = s.activity == NewRequestViewModel.OTHER,
+                    onClick = { vm.chooseActivity(NewRequestViewModel.OTHER) },
+                    label = { Text("Something else", style = MaterialTheme.typography.bodyLarge) },
+                )
+                if (s.activity == NewRequestViewModel.OTHER) {
+                    ElderaTextField(s.otherActivity, vm::onOtherActivity, "What would you like to do?",
+                        capitalization = KeyboardCapitalization.Sentences)
+                }
+            }
+
+            SectionTitle("2. When?", s.errors["scheduledAt"])
+            val today = LocalDate.now()
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                FilterChip(s.date == today, { vm.chooseDate(today) }, { Text("Today", style = MaterialTheme.typography.bodyLarge) })
+                FilterChip(s.date == today.plusDays(1), { vm.chooseDate(today.plusDays(1)) }, { Text("Tomorrow", style = MaterialTheme.typography.bodyLarge) })
+                FilterChip(s.date != null && s.date!! > today.plusDays(1), { pickDate = true },
+                    { Text(if (s.date != null && s.date!! > today.plusDays(1)) s.date!!.format(dayFormat) else "Another day", style = MaterialTheme.typography.bodyLarge) })
+            }
+            val times = listOf(LocalTime.of(9, 0) to "Morning 9:00", LocalTime.of(12, 0) to "Noon 12:00",
+                LocalTime.of(15, 0) to "Afternoon 3:00", LocalTime.of(18, 0) to "Evening 6:00")
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                times.forEach { (t, label) -> FilterChip(s.time == t, { vm.chooseTime(t) }, { Text(label, style = MaterialTheme.typography.bodyLarge) }) }
+                val custom = s.time != null && times.none { it.first == s.time }
+                FilterChip(custom, { pickTime = true }, { Text(if (custom) s.time!!.format(DateTimeFormatter.ofPattern("h:mm a", Locale.ENGLISH)) else "Other time", style = MaterialTheme.typography.bodyLarge) })
+            }
+
+            SectionTitle("3. For how long?", s.errors["durationMinutes"])
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                listOf(30, 60, 120, 180, 240).forEach { m ->
+                    FilterChip(s.durationMinutes == m, { vm.chooseDuration(m) }, { Text(formatDuration(m), style = MaterialTheme.typography.bodyLarge) })
+                }
+            }
+
+            SectionTitle("4. Where?", s.errors["latitude"])
+            ElderaTextField(s.address, vm::onAddress, "Address", error = s.errors["address"], singleLine = false,
+                capitalization = KeyboardCapitalization.Words)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Filled.LocationOn, contentDescription = null, tint = if (s.location != null) SuccessGreen else WarningAmber)
+                Spacer(Modifier.width(6.dp))
+                Text(
+                    when {
+                        s.locating -> "Finding your location…"
+                        s.locationMessage != null -> s.locationMessage!!
+                        s.location != null -> "Your location is ready"
+                        else -> "Location is needed to find caregivers near you"
+                    },
+                    style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f),
+                )
+                TextButton(onClick = askLocation) { Text(if (s.location == null) "Share location" else "Update") }
+            }
+
+            SectionTitle("5. Anything else? (optional)")
+            ElderaTextField(s.description, vm::onDescription, "Notes for the caregiver", singleLine = false, minLines = 2,
+                capitalization = KeyboardCapitalization.Sentences, hint = "e.g. please bring gloves, I use a wheelchair")
+
+            PrimaryButton("Find a caregiver", vm::submit, icon = Icons.Filled.Check)
+            Spacer(Modifier.size(12.dp))
+        }
+    }
+
+    if (pickDate) DatePick(onPicked = { vm.chooseDate(it); pickDate = false }, onDismiss = { pickDate = false })
+    if (pickTime) TimePick(onPicked = { vm.chooseTime(it); pickTime = false }, onDismiss = { pickTime = false })
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun DatePick(onPicked: (LocalDate) -> Unit, onDismiss: () -> Unit) {
+    val state = rememberDatePickerState()
+    DatePickerDialog(
+        onDismissRequest = onDismiss,
+        confirmButton = {
+            TextButton(onClick = {
+                state.selectedDateMillis?.let { onPicked(Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate()) } ?: onDismiss()
+            }) { Text("OK") }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+    ) { DatePicker(state) }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun TimePick(onPicked: (LocalTime) -> Unit, onDismiss: () -> Unit) {
+    val state = rememberTimePickerState(initialHour = 10, initialMinute = 0, is24Hour = false)
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Choose a time") },
+        text = { TimePicker(state) },
+        confirmButton = { TextButton(onClick = { onPicked(LocalTime.of(state.hour, state.minute)) }) { Text("OK") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+    )
+}
+
+// ================================================================== UC007 Top-5
+
+@Composable
+fun RecommendationsScreen(requestId: Int, onBack: () -> Unit, onDone: (Int) -> Unit) {
+    val vm = elderaViewModel(key = "rec-$requestId") { RecommendationsViewModel(requestId, it.requestRepository) }
+    val s by vm.state.collectAsStateWithLifecycle()
+    var confirm by remember { mutableStateOf<Recommendation?>(null) }
+    var confirmCancel by remember { mutableStateOf(false) }
+    LaunchedEffect(s.doneRequestId) { s.doneRequestId?.let(onDone) }
+
+    Scaffold(topBar = { ElderaTopBar("Recommended caregivers", onBack) }) { padding ->
+        when {
+            s.isLoading -> IllustratedLoading("Finding the best caregiver for you…", Modifier.padding(padding))
+            s.recommendations.isEmpty() -> Column(
+                Modifier.fillMaxSize().padding(padding).padding(24.dp),
+                verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                RoundPicture(R.drawable.pic_hourglass, 120)
+                Spacer(Modifier.size(16.dp))
+                Text(s.message ?: RecommendationsViewModel.NO_CAREGIVER, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
+                s.errorMessage?.let { Spacer(Modifier.size(12.dp)); MessageBanner(it, isError = true) }
+                Spacer(Modifier.size(24.dp))
+                PrimaryButton("Search again", vm::searchAgain, icon = Icons.Filled.Refresh)
+                Spacer(Modifier.size(10.dp))
+                SecondaryButton("Cancel this request", { confirmCancel = true }, color = SosRed)
+            }
+            else -> LazyColumn(
+                Modifier.fillMaxSize().padding(padding),
+                contentPadding = PaddingValues(16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                item {
+                    Text("These caregivers are near you and free at that time. The best match is first.",
+                        style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    s.errorMessage?.let { Spacer(Modifier.size(8.dp)); MessageBanner(it, isError = true) }
+                }
+                items(s.recommendations, key = { it.caregiverId }) { r -> RecommendationCard(r, s.busy) { confirm = r } }
+            }
+        }
+    }
+    confirm?.let { r ->
+        ConfirmDialog("Choose ${r.name}?", "We will send your request to ${r.name}. If they cannot come, we will automatically ask the next best caregiver.",
+            "Send request", onConfirm = { confirm = null; vm.choose(r.caregiverId) }, onDismiss = { confirm = null })
+    }
+    if (confirmCancel) {
+        ConfirmDialog("Cancel this request?", "The request will be closed.", "Cancel request",
+            onConfirm = { confirmCancel = false; vm.cancelRequest() }, onDismiss = { confirmCancel = false }, destructive = true)
+    }
+}
+
+@Composable
+private fun RecommendationCard(r: Recommendation, busy: Boolean, onChoose: () -> Unit) {
+    Card(
+        shape = RoundedCornerShape(22.dp),
+        colors = CardDefaults.cardColors(containerColor = if (r.rank == 1) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant),
+    ) {
+        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(64.dp).background(Color.White, CircleShape), contentAlignment = Alignment.Center) {
+                    Image(painterResource(R.drawable.pic_health_worker), contentDescription = null, modifier = Modifier.size(46.dp))
+                }
+                Spacer(Modifier.width(12.dp))
+                Column(Modifier.weight(1f)) {
+                    if (r.rank == 1) StatusChip("Best match", SuccessGreen)
+                    Text(r.name, style = MaterialTheme.typography.titleLarge)
+                    r.specialization?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                }
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text("${r.score.toInt()}", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                    Text("Score", style = MaterialTheme.typography.labelMedium)
+                }
+            }
+            Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
+                Fact(R.drawable.pic_pin, "%.1f km".format(r.distanceKm))
+                Fact(R.drawable.pic_star, r.ratingAvg?.let { "%.1f (%d)".format(it, r.ratingCount ?: 0) } ?: "New")
+                Fact(R.drawable.pic_calendar, "${r.experienceYears ?: 0} yrs")
+            }
+            PrimaryButton("Choose ${r.name.substringBefore(' ')}", onChoose, loading = busy)
+        }
+    }
+}
+
+@Composable
+private fun Fact(@DrawableRes picture: Int, text: String) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Image(painterResource(picture), contentDescription = null, modifier = Modifier.size(28.dp))
+        Spacer(Modifier.width(6.dp))
+        Text(text, style = MaterialTheme.typography.bodyLarge)
+    }
+}
+
+// ================================================================== lists
+
+@Composable
+fun RequestListScreen(mode: RequestListMode, onBack: () -> Unit, onOpen: (Int) -> Unit, onNew: (() -> Unit)? = null) {
+    val vm = elderaViewModel(key = "list-$mode") { RequestListViewModel(mode, it.requestRepository) }
+    val s by vm.state.collectAsStateWithLifecycle()
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { vm.load() }
+    val title = when (mode) {
+        RequestListMode.MY_REQUESTS -> "My Requests"
+        RequestListMode.OFFERS -> "New Requests"
+        RequestListMode.SCHEDULE -> "My Schedule"
+    }
+    Scaffold(topBar = {
+        ElderaTopBar(title, onBack) { IconButton(onClick = vm::load) { Icon(Icons.Filled.Refresh, contentDescription = "Refresh") } }
+    }) { padding ->
+        when {
+            s.isLoading -> IllustratedLoading(if (mode == RequestListMode.OFFERS) "Checking for new requests…" else "Loading your requests…", Modifier.padding(padding))
+            s.errorMessage != null && s.items.isEmpty() -> ErrorWithRetry(s.errorMessage!!, vm::load, Modifier.padding(padding))
+            s.items.isEmpty() -> Column(
+                Modifier.fillMaxSize().padding(padding).padding(28.dp),
+                verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                RoundPicture(if (mode == RequestListMode.OFFERS) R.drawable.pic_bell else R.drawable.pic_clipboard, 120)
+                Spacer(Modifier.size(16.dp))
+                Text(
+                    when (mode) {
+                        RequestListMode.MY_REQUESTS -> "You have no requests yet."
+                        RequestListMode.OFFERS -> "No new requests right now. Make sure you are available."
+                        RequestListMode.SCHEDULE -> "You have not accepted any requests yet."
+                    },
+                    style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center,
+                )
+                if (onNew != null) { Spacer(Modifier.size(20.dp)); PrimaryButton("Request a service", onNew) }
+            }
+            else -> LazyColumn(
+                Modifier.fillMaxSize().padding(padding),
+                contentPadding = PaddingValues(16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                items(s.items, key = { it.requestId }) { r -> RequestCard(r, caregiverView = mode != RequestListMode.MY_REQUESTS) { onOpen(r.requestId) } }
+            }
+        }
+    }
+}
+
+@Composable
+private fun RequestCard(r: ServiceRequest, caregiverView: Boolean, onClick: () -> Unit) {
+    val status = r.statusEnum
+    Card(
+        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
+        shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+    ) {
+        Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+            RoundPicture(requestPicture(r))
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(r.title, style = MaterialTheme.typography.titleMedium)
+                Text(formatWhen(r.scheduledAt), style = MaterialTheme.typography.bodyMedium)
+                if (caregiverView) Text("For ${r.elderly.name}", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                else r.caregiver?.let { Text("Caregiver: ${it.name}", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                r.offer?.let { Text("%.1f km away".format(it.distanceKm), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                Spacer(Modifier.size(4.dp))
+                StatusChip(if (caregiverView && status == RequestStatus.RECOMMENDED) "Waiting for your answer" else status.label, statusColor(status))
+            }
+            Image(painterResource(statusPicture(status)), contentDescription = null, modifier = Modifier.size(34.dp))
+        }
+    }
+}
+
+// ================================================================== details + actions
+
+@Composable
+fun RequestDetailScreen(requestId: Int, caregiverView: Boolean, onBack: () -> Unit, onChooseCaregiver: (Int) -> Unit) {
+    val vm = elderaViewModel(key = "detail-$requestId") { RequestDetailViewModel(requestId, it.requestRepository) }
+    val s by vm.state.collectAsStateWithLifecycle()
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { vm.load() }
+    LaunchedEffect(s.closed) { if (s.closed) onBack() }
+    var confirm by remember { mutableStateOf<String?>(null) }
+    var rating by remember { mutableStateOf(false) }
+
+    Scaffold(topBar = { ElderaTopBar("Request details", onBack) }) { padding ->
+        val r = s.request
+        when {
+            s.isLoading -> LoadingBox(Modifier.padding(padding))
+            r == null -> ErrorWithRetry(s.errorMessage ?: "Request not found", vm::load, Modifier.padding(padding))
+            else -> Column(
+                Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(20.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp),
+            ) {
+                s.successMessage?.let { MessageBanner(it, isError = false) }
+                s.errorMessage?.let { MessageBanner(it, isError = true) }
+                val status = r.statusEnum
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    RoundPicture(requestPicture(r), 80)
+                    Spacer(Modifier.width(14.dp))
+                    Column {
+                        Text(r.title, style = MaterialTheme.typography.titleLarge)
+                        StatusChip(if (caregiverView && status == RequestStatus.RECOMMENDED) "Waiting for your answer" else status.label, statusColor(status))
+                    }
+                }
+                Card(shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = statusColor(status).copy(alpha = 0.10f))) {
+                    Row(Modifier.fillMaxWidth().padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Image(painterResource(statusPicture(status)), contentDescription = null, modifier = Modifier.size(40.dp))
+                        Spacer(Modifier.width(12.dp))
+                        Text(statusText(r, caregiverView), style = MaterialTheme.typography.bodyLarge)
+                    }
+                }
+                Card(shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
+                    Column(Modifier.fillMaxWidth().padding(16.dp)) {
+                        InfoRow("When", formatWhen(r.scheduledAt))
+                        InfoRow("How long", formatDuration(r.durationMinutes))
+                        InfoRow("Address", r.address)
+                        if (!r.description.isNullOrBlank()) InfoRow("Notes", r.description)
+                        r.offer?.let { InfoRow("Distance", "%.1f km from you".format(it.distanceKm)); InfoRow("Please answer by", formatWhen(it.respondBy)) }
+                        if (caregiverView) {
+                            InfoRow("Elderly user", r.elderly.name)
+                            r.elderly.phoneNumber?.let { InfoRow("Phone", it) }
+                        } else {
+                            r.caregiver?.let { cg ->
+                                InfoRow("Caregiver", cg.name)
+                                cg.phoneNumber?.let { InfoRow("Caregiver phone", it) }
+                            }
+                        }
+                        r.rating?.let { InfoRow("Your rating", "★".repeat(it.stars) + "☆".repeat(5 - it.stars) + (it.comment?.let { c -> "  “$c”" } ?: "")) }
+                    }
+                }
+
+                // ---- actions
+                if (!caregiverView) {
+                    if (status == RequestStatus.PENDING) PrimaryButton("Choose a caregiver", { onChooseCaregiver(r.requestId) })
+                    if (status == RequestStatus.COMPLETED && r.rating == null) PrimaryButton("Rate the caregiver", { rating = true })
+                    if (status.cancellable) SecondaryButton("Cancel request", { confirm = "cancel" }, color = SosRed)
+                } else {
+                    when (status) {
+                        RequestStatus.RECOMMENDED -> {
+                            PrimaryButton("Accept", { confirm = "accept" }, loading = s.busy, containerColor = SuccessGreen)
+                            SecondaryButton("Decline", { confirm = "decline" }, color = SosRed)
+                        }
+                        RequestStatus.ASSIGNED -> PrimaryButton("Start service", { confirm = "start" }, loading = s.busy)
+                        RequestStatus.IN_PROGRESS -> PrimaryButton("Complete service", { confirm = "complete" }, loading = s.busy, containerColor = SuccessGreen)
+                        else -> Unit
+                    }
+                }
+                Spacer(Modifier.size(8.dp))
+            }
+        }
+    }
+
+    when (confirm) {
+        "cancel" -> ConfirmDialog("Cancel this request?", "If a caregiver was already chosen, they will be told.", "Cancel request",
+            onConfirm = { confirm = null; vm.cancel() }, onDismiss = { confirm = null }, destructive = true)
+        "accept" -> ConfirmDialog("Accept this request?", "The elderly user will be told that you are coming at the chosen time.", "Accept",
+            onConfirm = { confirm = null; vm.accept() }, onDismiss = { confirm = null })
+        "decline" -> ConfirmDialog("Decline this request?", "It will be sent to another caregiver.", "Decline",
+            onConfirm = { confirm = null; vm.decline() }, onDismiss = { confirm = null }, destructive = true)
+        "start" -> ConfirmDialog("Start the service?", "Tap this when you arrive and begin.", "Start",
+            onConfirm = { confirm = null; vm.start() }, onDismiss = { confirm = null })
+        "complete" -> ConfirmDialog("Complete the service?", "Tap this when you have finished.", "Complete",
+            onConfirm = { confirm = null; vm.complete() }, onDismiss = { confirm = null })
+    }
+    if (rating) RatingDialog(onRate = { stars, comment -> rating = false; vm.rate(stars, comment) }, onDismiss = { rating = false })
+}
+
+/** UC022: five big stars (pictures, no reading needed) and an optional comment. */
+@Composable
+private fun RatingDialog(onRate: (Int, String?) -> Unit, onDismiss: () -> Unit) {
+    var stars by remember { mutableIntStateOf(0) }
+    var comment by remember { mutableStateOf("") }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("How was the service?") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(horizontalArrangement = Arrangement.SpaceEvenly, modifier = Modifier.fillMaxWidth()) {
+                    (1..5).forEach { n ->
+                        Image(
+                            painterResource(R.drawable.pic_star), contentDescription = "$n stars",
+                            alpha = if (n <= stars) 1f else 0.25f,
+                            modifier = Modifier.size(46.dp).clickable { stars = n },
+                        )
+                    }
+                }
+                Text(if (stars == 0) "Tap the stars" else "$stars out of 5", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.align(Alignment.CenterHorizontally))
+                ElderaTextField(comment, { comment = it }, "Comment (optional)", singleLine = false, capitalization = KeyboardCapitalization.Sentences)
+            }
+        },
+        confirmButton = { Button(onClick = { onRate(stars, comment) }, enabled = stars > 0) { Text("Send rating") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Later") } },
+    )
+}
+
+// ================================================================== caregiver availability
+
+@Composable
+fun AvailabilityScreen(onBack: () -> Unit) {
+    val vm = elderaViewModel { AvailabilityViewModel(it.sessionManager, it.requestRepository, it.locationProvider::current) }
+    val user by vm.user.collectAsStateWithLifecycle()
+    val s by vm.state.collectAsStateWithLifecycle()
+    val turnOn = rememberLocationRequest(onGranted = { vm.set(true) }, onDenied = vm::locationDenied)
+    val available = user?.isAvailable == true
+
+    Scaffold(topBar = { ElderaTopBar("Availability", onBack) }) { padding ->
+        Column(
+            Modifier.fillMaxSize().padding(padding).padding(24.dp),
+            verticalArrangement = Arrangement.spacedBy(18.dp), horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            s.successMessage?.let { MessageBanner(it, isError = false) }
+            s.errorMessage?.let { MessageBanner(it, isError = true) }
+            RoundPicture(if (available) R.drawable.pic_check else R.drawable.pic_hourglass, 140)
+            Text(if (available) "You are available" else "You are not available", style = MaterialTheme.typography.headlineSmall)
+            Text(
+                if (available) "Elderly users within 10 km can choose you. Your location is shared only to find requests near you."
+                else "Turn this on when you are ready to receive new requests. We will use your location to find requests near you.",
+                style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(if (available) "On" else "Off", style = MaterialTheme.typography.titleLarge)
+                Spacer(Modifier.width(16.dp))
+                Switch(checked = available, enabled = !s.busy, onCheckedChange = { on -> if (on) turnOn() else vm.set(false) },
+                    modifier = Modifier.size(width = 80.dp, height = 48.dp))
+            }
+            if (s.busy) Text("Saving…", style = MaterialTheme.typography.bodyMedium)
+        }
+    }
+}

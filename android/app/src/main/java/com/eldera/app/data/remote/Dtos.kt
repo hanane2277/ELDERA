@@ -2,6 +2,8 @@ package com.eldera.app.data.remote
 
 import com.eldera.app.data.model.AppNotification
 import com.eldera.app.data.model.Pagination
+import com.eldera.app.data.model.Recommendation
+import com.eldera.app.data.model.ServiceRequest
 import com.eldera.app.data.model.User
 import kotlinx.serialization.Serializable
 
@@ -64,6 +66,43 @@ data class ChangePasswordRequest(
 
 @Serializable
 data class ApprovalRequest(val decision: String, val reason: String? = null)
+
+// ---- Sprint 2 requests ----
+
+/** UC005 / UC006: `serviceCategory` for a service, `activity` for companionship. */
+@Serializable
+data class CreateRequestBody(
+    val requestType: String,
+    val serviceCategory: String? = null,
+    val activity: String? = null,
+    val scheduledAt: String,
+    val durationMinutes: Int,
+    val address: String,
+    val latitude: Double,
+    val longitude: Double,
+    val description: String? = null,
+)
+
+@Serializable
+data class SelectCaregiverBody(val caregiverId: Int)
+
+@Serializable
+data class RatingBody(val stars: Int, val comment: String? = null)
+
+@Serializable
+data class AvailabilityBody(val isAvailable: Boolean, val latitude: Double? = null, val longitude: Double? = null)
+
+@Serializable
+data class CreateRequestResponse(val request: ServiceRequest, val recommendations: List<Recommendation>, val message: String? = null)
+
+@Serializable
+data class RecommendationsResponse(val recommendations: List<Recommendation>, val message: String? = null)
+
+@Serializable
+data class RequestsResponse(val requests: List<ServiceRequest>)
+
+@Serializable
+data class RequestResponse(val request: ServiceRequest, val message: String? = null)
 
 // ---- Responses ----
 

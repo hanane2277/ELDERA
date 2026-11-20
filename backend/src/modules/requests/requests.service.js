@@ -217,6 +217,16 @@ async function loadOffered(caregiver, requestId) {
   return { row, mine };
 }
 
+/** Why and until when a request is offered to a caregiver (CR-02). */
+function offerInfo(o) {
+  return {
+    distanceKm: Number(o.distance_km),
+    score: Number(o.score),
+    offeredAt: o.offered_at,
+    respondBy: new Date(new Date(o.offered_at).getTime() + env.offerTimeoutMinutes * 60 * 1000),
+  };
+}
+
 async function listOffers(caregiver) {
   const offers = await recommendationRepository.listOffersForCaregiver(caregiver.user_id);
   const result = [];
@@ -224,12 +234,7 @@ async function listOffers(caregiver) {
     const row = await requestRepository.findById(o.request_id);
     result.push({
       ...toPublicRequest(row, caregiver),
-      offer: {
-        distanceKm: Number(o.distance_km),
-        score: Number(o.score),
-        offeredAt: o.offered_at,
-        respondBy: new Date(new Date(o.offered_at).getTime() + env.offerTimeoutMinutes * 60 * 1000),
-      },
+      offer: offerInfo(o),
     });
   }
   return result;
@@ -311,13 +316,14 @@ async function getRequest(user, requestId) {
   if (!row) throw errors.notFound('Request not found');
   const isOwner = row.elderly_id === user.user_id;
   const isAssigned = row.caregiver_id === user.user_id;
-  let isOffered = false;
+  let myOffer = null;
   if (user.user_type === 'caregiver' && !isAssigned) {
     const recs = await recommendationRepository.listForRequest(requestId);
-    isOffered = recs.some((r) => r.caregiver_id === user.user_id && r.offer_status === 'offered');
+    myOffer = recs.find((r) => r.caregiver_id === user.user_id && r.offer_status === 'offered') || null;
   }
-  if (!isOwner && !isAssigned && !isOffered && user.user_type !== 'admin') throw errors.notFound('Request not found');
+  if (!isOwner && !isAssigned && !myOffer && user.user_type !== 'admin') throw errors.notFound('Request not found');
   const result = toPublicRequest(row, user);
+  if (myOffer) result.offer = offerInfo(myOffer);
   if (isOwner) result.recommendations = (await recommendationRepository.listForRequest(requestId)).map(toPublicRecommendation);
   return result;
 }

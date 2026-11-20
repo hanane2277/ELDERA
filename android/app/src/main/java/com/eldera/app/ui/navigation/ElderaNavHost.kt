@@ -17,6 +17,12 @@ import com.eldera.app.ui.screens.auth.LoginScreen
 import com.eldera.app.ui.screens.auth.RegisterScreen
 import com.eldera.app.ui.screens.auth.SplashScreen
 import com.eldera.app.ui.screens.home.CaregiverHomeScreen
+import com.eldera.app.ui.screens.requests.AvailabilityScreen
+import com.eldera.app.ui.screens.requests.NewRequestScreen
+import com.eldera.app.ui.screens.requests.RecommendationsScreen
+import com.eldera.app.ui.screens.requests.RequestDetailScreen
+import com.eldera.app.ui.screens.requests.RequestListMode
+import com.eldera.app.ui.screens.requests.RequestListScreen
 import com.eldera.app.ui.screens.home.ElderlyHomeScreen
 import com.eldera.app.ui.screens.home.FamilyHomeScreen
 import com.eldera.app.ui.screens.profile.ChangePasswordScreen
@@ -72,12 +78,21 @@ fun ElderaNavHost(navController: NavHostController = rememberNavController()) {
 
         // Dashboards
         composable<ElderlyHomeRoute> {
-            ElderlyHomeScreen(onNotifications = { navController.navigate(NotificationsRoute) }, onProfile = { navController.navigate(ProfileRoute) })
+            ElderlyHomeScreen(
+                onNotifications = { navController.navigate(NotificationsRoute) },
+                onProfile = { navController.navigate(ProfileRoute) },
+                onRequestService = { navController.navigate(NewRequestRoute(companionship = false)) },
+                onCompanionship = { navController.navigate(NewRequestRoute(companionship = true)) },
+                onMyRequests = { navController.navigate(MyRequestsRoute) },
+            )
         }
         composable<CaregiverHomeRoute> {
             CaregiverHomeScreen(
                 onNotifications = { navController.navigate(NotificationsRoute) },
                 onProfile = { navController.navigate(ProfileRoute) },
+                onAvailability = { navController.navigate(AvailabilityRoute) },
+                onOffers = { navController.navigate(OffersRoute) },
+                onSchedule = { navController.navigate(ScheduleRoute) },
                 onLogout = { scope.launch { container.authRepository.logout(); goToLogin() } },
             )
         }
@@ -89,6 +104,51 @@ fun ElderaNavHost(navController: NavHostController = rememberNavController()) {
                 onUserClick = { id -> navController.navigate(AdminUserDetailRoute(id)) },
                 onProfile = { navController.navigate(ProfileRoute) },
             )
+        }
+
+        // Sprint 2: care requests
+        composable<NewRequestRoute> { entry ->
+            val route = entry.toRoute<NewRequestRoute>()
+            NewRequestScreen(
+                companionship = route.companionship,
+                onBack = { navController.popBackStack() },
+                // the form is replaced by the recommendations, so Back from there returns to the dashboard
+                onCreated = { id -> navController.navigate(RecommendationsRoute(id)) { popUpTo<NewRequestRoute> { inclusive = true } } },
+            )
+        }
+        composable<RecommendationsRoute> { entry ->
+            val route = entry.toRoute<RecommendationsRoute>()
+            RecommendationsScreen(
+                requestId = route.requestId,
+                onBack = { navController.popBackStack() },
+                onDone = { id -> navController.navigate(RequestDetailRoute(id)) { popUpTo<RecommendationsRoute> { inclusive = true } } },
+            )
+        }
+        composable<MyRequestsRoute> {
+            RequestListScreen(
+                mode = RequestListMode.MY_REQUESTS,
+                onBack = { navController.popBackStack() },
+                onOpen = { id -> navController.navigate(RequestDetailRoute(id)) },
+                onNew = { navController.navigate(NewRequestRoute(companionship = false)) },
+            )
+        }
+        composable<RequestDetailRoute> { entry ->
+            val route = entry.toRoute<RequestDetailRoute>()
+            RequestDetailScreen(
+                requestId = route.requestId,
+                caregiverView = route.caregiverView,
+                onBack = { navController.popBackStack() },
+                onChooseCaregiver = { id -> navController.navigate(RecommendationsRoute(id)) },
+            )
+        }
+        composable<AvailabilityRoute> { AvailabilityScreen(onBack = { navController.popBackStack() }) }
+        composable<OffersRoute> {
+            RequestListScreen(RequestListMode.OFFERS, onBack = { navController.popBackStack() },
+                onOpen = { id -> navController.navigate(RequestDetailRoute(id, caregiverView = true)) })
+        }
+        composable<ScheduleRoute> {
+            RequestListScreen(RequestListMode.SCHEDULE, onBack = { navController.popBackStack() },
+                onOpen = { id -> navController.navigate(RequestDetailRoute(id, caregiverView = true)) })
         }
 
         // Profile (all roles)

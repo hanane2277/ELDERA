@@ -12,6 +12,9 @@ import com.eldera.app.data.repository.AuthRepository
 import com.eldera.app.data.repository.AuthRepositoryImpl
 import com.eldera.app.data.repository.ProfileRepository
 import com.eldera.app.data.repository.ProfileRepositoryImpl
+import com.eldera.app.data.repository.RequestRepository
+import com.eldera.app.data.repository.RequestRepositoryImpl
+import com.eldera.app.util.LocationProvider
 import kotlinx.serialization.json.Json
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
@@ -55,4 +58,6 @@ class AppContainer(context: Context, baseUrl: String = BuildConfig.API_BASE_URL)
     val authRepository: AuthRepository = AuthRepositoryImpl(api, sessionManager, json)
     val profileRepository: ProfileRepository = ProfileRepositoryImpl(api, sessionManager, json)
     val adminRepository: AdminRepository = AdminRepositoryImpl(api, sessionManager, json)
+    val requestRepository: RequestRepository = RequestRepositoryImpl(api, sessionManager, json)
+    val locationProvider = LocationProvider(context.applicationContext)
 }

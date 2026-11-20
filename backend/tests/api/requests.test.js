@@ -133,6 +133,8 @@ describe('UC005 select + UC009 accept / decline + CR-02 forwarding', () => {
     expect(res.body.request.status).toBe('recommended');
     expect((await get('/offers', b.token)).body.requests.map((r) => r.requestId)).toEqual([id]);
     expect((await get('/offers', a.token)).body.requests).toEqual([]);
+    const detail = (await get(`/${id}`, b.token)).body.request;
+    expect(detail.offer).toMatchObject({ distanceKm: expect.any(Number), respondBy: expect.any(String) });
   });
 
   test('TC008_01 accept -> assigned, elderly is notified and sees the phone number', async () => {

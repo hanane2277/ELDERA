@@ -20,6 +20,15 @@ import kotlinx.serialization.Serializable
 @Serializable object ChangePasswordRoute
 @Serializable object NotificationsRoute
 
+// Sprint 2
+@Serializable data class NewRequestRoute(val companionship: Boolean)
+@Serializable data class RecommendationsRoute(val requestId: Int)
+@Serializable object MyRequestsRoute
+@Serializable data class RequestDetailRoute(val requestId: Int, val caregiverView: Boolean = false)
+@Serializable object AvailabilityRoute
+@Serializable object OffersRoute
+@Serializable object ScheduleRoute
+
 @Serializable data class AdminUserDetailRoute(val userId: Int)
 @Serializable data class AdminEditUserRoute(val userId: Int)
 
