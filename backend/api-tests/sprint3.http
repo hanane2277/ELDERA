@@ -1,0 +1,110 @@
+### ELDERA API - Sprint 3 manual tests (VS Code "REST Client" extension: click "Send Request" from top to bottom)
+### Development only: test accounts from docs/testing/SPRINT3_TEST_GUIDE.md (npm run seed:demo).
+
+@baseUrl = http://127.0.0.1:3000/api
+
+### 1. Log in as the elderly user (expect 200)
+# @name loginElderly
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{ "identifier": "zahra.a", "password": "NewZahra123" }
+
+### 2. Log in as the family member (expect 200)
+# @name loginFamily
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{ "identifier": "demo.sara", "password": "Care1234" }
+
+### 3. UC003 SOS with GPS -> who was told and why (expect 201)
+# @name sos
+POST {{baseUrl}}/sos
+Authorization: Bearer {{loginElderly.response.body.token}}
+Content-Type: application/json
+
+{ "latitude": 35.5617, "longitude": 45.4329 }
+
+### 4. UC003 Pressing SOS again while active -> the same alert, nobody told twice (expect 200, alreadyActive true)
+POST {{baseUrl}}/sos
+Authorization: Bearer {{loginElderly.response.body.token}}
+Content-Type: application/json
+
+{}
+
+### 5. UC003 Family member sees the active alert with phone and medical notes (expect 200)
+GET {{baseUrl}}/sos/active
+Authorization: Bearer {{loginFamily.response.body.token}}
+
+### 6. UC003 The elderly user cannot mark their own alert as handled (expect 403)
+POST {{baseUrl}}/sos/{{sos.response.body.alert.alertId}}/resolve
+Authorization: Bearer {{loginElderly.response.body.token}}
+
+### 7. UC003 Family member marks it as handled (expect 200, status resolved)
+POST {{baseUrl}}/sos/{{sos.response.body.alert.alertId}}/resolve
+Authorization: Bearer {{loginFamily.response.body.token}}
+
+### 8. UC023 Family member adds a medicine for the elderly user (expect 201)
+# @name addMedicine
+POST {{baseUrl}}/medications
+Authorization: Bearer {{loginFamily.response.body.token}}
+Content-Type: application/json
+
+{
+  "elderlyId": {{loginElderly.response.body.user.userId}},
+  "name": "Amlodipine",
+  "dosage": "5 mg",
+  "instructions": "In the morning",
+  "times": ["20:00", "08:00"]
+}
+
+### 9. UC023 Invalid medicine (expect 400 with the list of field errors)
+POST {{baseUrl}}/medications
+Authorization: Bearer {{loginElderly.response.body.token}}
+Content-Type: application/json
+
+{ "name": "A", "dosage": "", "times": ["8:00", "25:00"] }
+
+### 10. UC023 The elderly user's medicines (expect 200)
+GET {{baseUrl}}/medications
+Authorization: Bearer {{loginElderly.response.body.token}}
+
+### 11. UC004 The phone reports a missed dose -> the family is told (expect 200)
+POST {{baseUrl}}/medications/logs
+Authorization: Bearer {{loginElderly.response.body.token}}
+Content-Type: application/json
+
+{
+  "scheduleId": {{addMedicine.response.body.medication.times[0].scheduleId}},
+  "scheduledFor": "{{$datetime iso8601 -1 h}}",
+  "status": "missed",
+  "reminderCount": 2,
+  "snoozeCount": 0
+}
+
+### 12. UC004 Dose history seen by the family (expect 200)
+GET {{baseUrl}}/medications/history?elderlyId={{loginElderly.response.body.user.userId}}&days=7
+Authorization: Bearer {{loginFamily.response.body.token}}
+
+### 13. UC011 Family member's chat contacts (CR-09) (expect 200)
+GET {{baseUrl}}/chat/contacts
+Authorization: Bearer {{loginFamily.response.body.token}}
+
+### 14. UC011 Family member writes to the elderly user (expect 201)
+POST {{baseUrl}}/chat/{{loginElderly.response.body.user.userId}}/messages
+Authorization: Bearer {{loginFamily.response.body.token}}
+Content-Type: application/json
+
+{ "content": "Hi Mum, did you take your medicine?" }
+
+### 15. UC011 Conversation as the elderly user sees it (marks it as read) (expect 200)
+GET {{baseUrl}}/chat/{{loginFamily.response.body.user.userId}}/messages
+Authorization: Bearer {{loginElderly.response.body.token}}
+
+### 16. UC017 Unread notifications of the family member (expect 200)
+GET {{baseUrl}}/users/me/notifications/unread-count
+Authorization: Bearer {{loginFamily.response.body.token}}
+
+### 17. UC017 The family member's notifications (SOS, missed medicine…) (expect 200)
+GET {{baseUrl}}/users/me/notifications
+Authorization: Bearer {{loginFamily.response.body.token}}

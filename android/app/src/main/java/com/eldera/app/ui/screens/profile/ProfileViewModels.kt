@@ -159,7 +159,11 @@ class NotificationsViewModel(private val profile: ProfileRepository) : ViewModel
         _state.update { it.copy(isLoading = true, errorMessage = null) }
         viewModelScope.launch {
             _state.value = when (val r = profile.notifications()) {
-                is ApiResult.Success -> NotificationsUiState(isLoading = false, items = r.data)
+                is ApiResult.Success -> {
+                    // Opening the list counts as reading them (UC017): the badge on the bell goes back to 0.
+                    if (r.data.any { !it.isRead }) profile.markNotificationsRead()
+                    NotificationsUiState(isLoading = false, items = r.data)
+                }
                 is ApiResult.Failure -> NotificationsUiState(isLoading = false, errorMessage = r.error.message)
             }
         }

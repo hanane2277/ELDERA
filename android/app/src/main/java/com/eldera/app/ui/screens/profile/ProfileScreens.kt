@@ -1,6 +1,7 @@
 package com.eldera.app.ui.screens.profile
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -206,9 +207,11 @@ fun ChangePasswordScreen(onBack: () -> Unit) {
 
 // ------------------------------------------------------------------ Notifications list
 @Composable
-fun NotificationsScreen(onBack: () -> Unit) {
+fun NotificationsScreen(onBack: () -> Unit, onOpen: (type: String, relatedId: Int?) -> Unit = { _, _ -> }) {
     val vm = elderaViewModel { NotificationsViewModel(it.profileRepository) }
     val s by vm.state.collectAsStateWithLifecycle()
+    val live = com.eldera.app.ui.appContainer().realtime.notifications
+    androidx.compose.runtime.LaunchedEffect(Unit) { live.collect { if (it.notificationId != null) vm.load() } }
 
     Scaffold(topBar = {
         ElderaTopBar("Notifications", onBack) {
@@ -233,9 +236,14 @@ fun NotificationsScreen(onBack: () -> Unit) {
             ) {
                 items(s.items, key = { it.notificationId }) { n ->
                     Card(
+                        modifier = Modifier.clickable(onClickLabel = "Open") { onOpen(n.type, n.relatedId) },
                         shape = RoundedCornerShape(16.dp),
                         colors = CardDefaults.cardColors(
-                            containerColor = if (n.isRead) MaterialTheme.colorScheme.surfaceVariant else MaterialTheme.colorScheme.primaryContainer,
+                            containerColor = when {
+                                n.type == "sos" -> com.eldera.app.ui.theme.SosRed.copy(alpha = 0.12f)
+                                n.isRead -> MaterialTheme.colorScheme.surfaceVariant
+                                else -> MaterialTheme.colorScheme.primaryContainer
+                            },
                         ),
                     ) {
                         Column(Modifier.fillMaxWidth().padding(16.dp)) {

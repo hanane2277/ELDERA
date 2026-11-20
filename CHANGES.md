@@ -272,6 +272,48 @@ All 48 manual test steps of `docs/testing/SPRINT1_TEST_GUIDE.md` passed. Two usa
   - On the emulator the PC microphone must be switched on (Extended controls → Microphone → *Virtual microphone uses host
     audio input*, or `adb emu avd hostmicon`); it is off by default, so the recogniser heard nothing.
 
+### CR-30 · Sprint 3 implementation decisions (UC003, UC004, UC011, UC017, UC023) (20 Nov 2026)
+- **No database change:** the PSM 2 schema already had `sos_alert`, `medication`, `medication_schedule`, `medication_log`,
+  `chat_message`, `notification` and `device_token` (CR-05 to CR-11).
+- **Notifications (UC017, CR-11):** one notifier stores every notification (in-app list), sends it at once over
+  **Socket.IO** to the user's connected phones, and over **FCM** when `FCM_SERVICE_ACCOUNT` is set. FCM is **optional**:
+  without a Firebase project everything works while the app runs; FCM adds delivery to a closed app
+  (`docs/FIREBASE_SETUP.md`). Pushes are data-only so the app builds the notification itself (same look, SOS uses a loud
+  alarm channel). The bell shows the unread count; opening the list marks all as read; tapping a notification opens the
+  right screen (SOS, chat, medicine, request). Android 13+ asks for the notification permission after login.
+- **SOS (UC003, CR-06):**
+  - **Recipients:** confirmation dialog → GPS position (the home location if GPS is off or not allowed).
+    Recipients are the current caregivers, available caregivers within 10 km (same Haversine as CR-04) and approved family.
+  - **Feedback to the elderly user:** they see **who was told and why**, and the result is read aloud. Pressing SOS
+    again while an alert is active shows the same alert (nobody is told twice).
+  - **Nobody reachable:** red "Please call now" with a big button that dials the emergency contact.
+  - **Helpers:** they get a red banner on the dashboard and see the address, phone, medical notes and emergency contact,
+    with **Call**, **Open the map** and **Mark as handled**. Handling or cancelling (AF2, "I am safe") tells everybody else.
+- **Medicines (UC023, UC004, CR-07):**
+  - **Medicine list:** the elderly user, an approved family member or a caregiver with an active request manages
+    medicines. Each medicine has 1–6 daily times, chosen with four picture buttons (sunrise 8:00, sun 13:00,
+    sunset 18:00, moon 21:00) or "Other time"; voice typing on every field.
+  - **Reminders:** local exact alarms that also ring offline, after a reboot and over the lock screen. The reminder is a
+    full screen with the picture, the medicine read aloud, and **I took it** / **Remind me in 15 minutes**. No answer →
+    second reminder after 15 minutes. No answer again → **missed**. Each dose result is saved on the phone, sent when
+    online (safe to send twice; "taken" wins over "missed"), and a new missed dose notifies the family **once**.
+  - **Display:** a "Today" list shows Taken / Missed / Now / Later / Earlier. Family and caregivers also see the
+    last 7 days. Changing a medicine keeps the history of times that stay; removing is a soft delete.
+  - **Testing:** `REMINDER_REPEAT_MINUTES=1` in `android/local.properties` shortens the 15 minutes for manual tests only.
+- **Chat (UC011, CR-09):**
+  - **Delivery:** real time over Socket.IO (`chat:send` with acknowledgement); if the live connection is down, the
+    message is sent over REST.
+  - **Contacts:** the CR-09 rules decide who appears. A caregiver stays a contact after the request is completed
+    ("has or had"); caregivers waiting for approval and admins have no chat.
+  - **Features:** unread counts, "Seen", 1–1000 characters. A message notification is not shown while that
+    conversation is open.
+  - **For elderly users:** voice typing, a speaker on every received message, and quick replies ("I am fine",
+    "Please call me", "Thank you", "Yes", "No").
+- **Request details (Sprint 2 screens):** "Message <name>" for the elderly user and the caregiver who accepted; "Medicines
+  of <name>" for the caregiver while the request is assigned or in progress.
+- **Family member screens** for SOS alerts, medicines and chat work as soon as a family link is approved; linking itself
+  (UC018 / UC024) is Sprint 4. The backend rules for family are already built and tested.
+
 ---
 
 ## C. Database changes (implemented in `database/init/01_schema.sql`, Sprint 1)

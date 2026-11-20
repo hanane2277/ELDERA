@@ -56,6 +56,29 @@ Protected endpoints need the header `Authorization: Bearer <token>` (token from 
 | POST | `/requests/:id/accept` · `/decline` | offered caregiver | UC009 | Accept → `assigned`; decline → forwarded to the next caregiver (CR-02) |
 | POST | `/requests/:id/start` · `/complete` | assigned caregiver | UC021 | `assigned` → `in_progress` → `completed` |
 | PUT | `/caregivers/me/availability` | approved caregiver | CR-04 | `{ "isAvailable", "latitude"?, "longitude"? }` (location needed to turn on) |
+| GET | `/users/me/notifications/unread-count` | any | UC017 | `{ unread }` (badge on the bell) |
+| POST | `/users/me/notifications/read` | any | UC017 | Mark all my notifications as read |
+| POST · DELETE | `/users/me/devices` | any | UC017 | `{ "token" }` — register / remove this phone's FCM token (CR-11) |
+| POST | `/sos` | elderly | UC003 | `{ latitude?, longitude?, address? }` → 201 `{ alert, recipients, message }`; while an alert is active → 200 with the same alert (`alreadyActive: true`) |
+| GET | `/sos/active` | elderly, caregiver, family | UC003 | Elderly: own active alert. Helpers: active alerts they were told about |
+| GET | `/sos/:id` | elderly (owner), helpers told | UC003 | Alert + `recipients` (helpers also see phone number and medical notes) |
+| POST | `/sos/:id/cancel` | elderly (owner) | UC003 AF2 | False alarm → `cancelled`; everybody told gets "is safe" |
+| POST | `/sos/:id/resolve` | caregiver, family told | UC003 | "Mark as handled" → `resolved` |
+| GET | `/medications` | elderly, family, caregiver | UC023 | Active medicines with `times`. Family / caregiver add `?elderlyId=` |
+| POST | `/medications` | elderly, approved family, caregiver with an active request | UC023 | `{ elderlyId?, name, dosage, instructions?, times: ["08:00", …] }` (1–6 times, 24-hour) |
+| PUT · DELETE | `/medications/:id` | same | UC023 | Change (times that stay keep their history) / remove (soft delete) |
+| POST | `/medications/logs` | elderly | UC004 | `{ scheduleId, scheduledFor, status: taken|missed, reminderCount, snoozeCount }` — safe to send twice; a new "missed" tells the family |
+| GET | `/medications/history` | as GET /medications | UC004 | Dose results of the last `days` (1–31, default 7) |
+| GET | `/chat/contacts` | elderly, approved caregiver, family | UC011 | People I may chat with (CR-09), last message, unread count |
+| GET | `/chat/:userId/messages` | same | UC011 | Conversation (`before`, `limit` ≤ 100); marks their messages as read |
+| POST | `/chat/:userId/messages` | same | UC011 | `{ content }` (1–1000 characters) |
+| POST | `/chat/:userId/read` | same | UC011 | Mark their messages as read |
+
+### Real time (Socket.IO, same port, CR-09 / CR-11)
+Connect with `io("http://<host>:3000", { auth: { token: "<JWT>" } })`. Server → phone events: `notification`
+(`{ notificationId?, type, title, message, relatedId }`), `chat:message`, `chat:read` (`{ readerId }`), `medications:changed`.
+Phone → server: `chat:send` `{ to, content }` with acknowledgement `{ ok, message | error }`.
+Every notification is also stored (in-app list) and, once `FCM_SERVICE_ACCOUNT` is set, sent as an FCM data message.
 
 ## Validation rules
 - **name** 2–100 chars · **email** valid, ≤ 100, stored lower-case, unique

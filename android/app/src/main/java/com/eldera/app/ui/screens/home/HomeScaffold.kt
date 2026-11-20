@@ -47,6 +47,8 @@ fun HomeScaffold(
     name: String,
     onNotifications: () -> Unit,
     onProfile: () -> Unit,
+    /** Unread notifications (UC017): shown as a number on the bell. */
+    unread: Int = 0,
     headerExtra: @Composable ColumnScope.() -> Unit = {},
     content: @Composable ColumnScope.() -> Unit,
 ) {
@@ -64,7 +66,12 @@ fun HomeScaffold(
                     Text(name, style = MaterialTheme.typography.headlineMedium, color = LocalElderaPalette.current.onHeader)
                 }
                 IconButton(onClick = onNotifications, modifier = Modifier.size(56.dp)) {
-                    Icon(Icons.Filled.Notifications, contentDescription = "Notifications", tint = LocalElderaPalette.current.onHeader, modifier = Modifier.size(32.dp))
+                    androidx.compose.material3.BadgedBox(badge = {
+                        if (unread > 0) androidx.compose.material3.Badge { Text(if (unread > 99) "99+" else "$unread") }
+                    }) {
+                        Icon(Icons.Filled.Notifications, contentDescription = if (unread > 0) "Notifications, $unread new" else "Notifications",
+                            tint = LocalElderaPalette.current.onHeader, modifier = Modifier.size(32.dp))
+                    }
                 }
                 IconButton(onClick = onProfile, modifier = Modifier.size(56.dp)) {
                     Icon(Icons.Filled.AccountCircle, contentDescription = "My profile", tint = LocalElderaPalette.current.onHeader, modifier = Modifier.size(36.dp))

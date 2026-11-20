@@ -1,6 +1,8 @@
 package com.eldera.app.data.remote
 
 import retrofit2.http.Body
+import retrofit2.http.DELETE
+import retrofit2.http.HTTP
 import retrofit2.http.GET
 import retrofit2.http.PATCH
 import retrofit2.http.POST
@@ -101,6 +103,67 @@ interface ElderaApi {
 
     @PUT("caregivers/me/availability")
     suspend fun setAvailability(@Body body: AvailabilityBody): UserResponse
+
+    // Sprint 3 — UC017 notifications and FCM device tokens
+    @GET("users/me/notifications/unread-count")
+    suspend fun unreadCount(): UnreadResponse
+
+    @POST("users/me/notifications/read")
+    suspend fun markNotificationsRead(): MessageResponse
+
+    @POST("users/me/devices")
+    suspend fun registerDevice(@Body body: DeviceTokenBody): MessageResponse
+
+    @HTTP(method = "DELETE", path = "users/me/devices", hasBody = true)
+    suspend fun removeDevice(@Body body: DeviceTokenBody): MessageResponse
+
+    // UC003 SOS
+    @POST("sos")
+    suspend fun raiseSos(@Body body: SosBody): SosResponse
+
+    @GET("sos/active")
+    suspend fun activeSos(): SosAlertsResponse
+
+    @GET("sos/{id}")
+    suspend fun sos(@Path("id") id: Int): SosResponse
+
+    @POST("sos/{id}/cancel")
+    suspend fun cancelSos(@Path("id") id: Int): SosResponse
+
+    @POST("sos/{id}/resolve")
+    suspend fun resolveSos(@Path("id") id: Int): SosResponse
+
+    // UC023 / UC004 medication
+    @GET("medications")
+    suspend fun medications(@Query("elderlyId") elderlyId: Int? = null): MedicationsResponse
+
+    @GET("medications/history")
+    suspend fun medicationHistory(@Query("elderlyId") elderlyId: Int? = null, @Query("days") days: Int = 7): HistoryResponse
+
+    @POST("medications")
+    suspend fun addMedication(@Body body: MedicationBody): MedicationResponse
+
+    @PUT("medications/{id}")
+    suspend fun updateMedication(@Path("id") id: Int, @Body body: MedicationBody): MedicationResponse
+
+    @DELETE("medications/{id}")
+    suspend fun deleteMedication(@Path("id") id: Int): MessageResponse
+
+    @POST("medications/logs")
+    suspend fun logDose(@Body body: DoseLogBody): DoseLogResponse
+
+    // UC011 chat
+    @GET("chat/contacts")
+    suspend fun chatContacts(): ContactsResponse
+
+    @GET("chat/{userId}/messages")
+    suspend fun conversation(@Path("userId") userId: Int, @Query("before") before: Int? = null, @Query("limit") limit: Int = 50): ConversationResponse
+
+    @POST("chat/{userId}/messages")
+    suspend fun sendMessage(@Path("userId") userId: Int, @Body body: SendMessageBody): ChatMessageResponse
+
+    @POST("chat/{userId}/read")
+    suspend fun markChatRead(@Path("userId") userId: Int): MessageResponse
 
     // UC019
     @GET("admin/caregivers/pending")

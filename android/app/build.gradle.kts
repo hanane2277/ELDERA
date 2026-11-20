@@ -7,6 +7,10 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
 }
 
+// Firebase Cloud Messaging (CR-11) switches on when the Firebase config file is added (see docs/FIREBASE_SETUP.md).
+// Without android/app/google-services.json the app still builds and works; notifications then come over Socket.IO.
+if (file("google-services.json").exists()) apply(plugin = "com.google.gms.google-services")
+
 android {
     namespace = "com.eldera.app"
     compileSdk = 37
@@ -16,7 +20,7 @@ android {
         minSdk = 26          // Android 8.0 (PSM 1 requirement)
         targetSdk = 37
         versionCode = 1
-        versionName = "0.1.0-sprint1"
+        versionName = "0.3.0-sprint3"
 
         // Backend address. The device's own 127.0.0.1:3000 is tunnelled to the PC's port 3000
         // with "adb reverse" (done automatically by the adbReverse task below), which works for
@@ -29,6 +33,10 @@ android {
         }
         val apiBaseUrl = localProps.getProperty("API_BASE_URL") ?: "http://127.0.0.1:3000/api/"
         buildConfigField("String", "API_BASE_URL", "\"$apiBaseUrl\"")
+        // Medicine reminders (CR-07): minutes between reminders. 15 in the app; for a quick manual test put
+        // REMINDER_REPEAT_MINUTES=1 in android/local.properties.
+        val repeatMinutes = localProps.getProperty("REMINDER_REPEAT_MINUTES") ?: "15"
+        buildConfigField("int", "REMINDER_REPEAT_MINUTES", repeatMinutes)
     }
 
     buildTypes {
@@ -93,6 +101,13 @@ dependencies {
     implementation(libs.okhttp.logging)
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.kotlinx.coroutines.android)
+    // Sprint 3: real-time chat and notifications (CR-09, CR-11)
+    implementation(libs.socket.io.client) {
+        exclude(group = "org.json", module = "json") // Android has org.json built in
+    }
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.messaging)
+    implementation(libs.kotlinx.coroutines.play.services)
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)

@@ -163,7 +163,7 @@ fun statusText(r: ServiceRequest, caregiverView: Boolean): String = when (r.stat
 
 /** Big picture in a round pale circle, used on cards. */
 @Composable
-private fun RoundPicture(@DrawableRes picture: Int, size: Int = 64) {
+internal fun RoundPicture(@DrawableRes picture: Int, size: Int = 64) {
     Box(
         Modifier.size(size.dp).background(Color.White, CircleShape),
         contentAlignment = Alignment.Center,
@@ -184,7 +184,7 @@ private fun SectionTitle(text: String, error: String? = null, spoken: String? = 
 
 /** Round speaker button (CR-23/29): reads a question, a caregiver card or a status aloud. */
 @Composable
-private fun SpeakButton(size: Int = 48, onClick: () -> Unit) {
+internal fun SpeakButton(size: Int = 48, onClick: () -> Unit) {
     Box(
         Modifier.size(size.dp).background(Color.White, CircleShape).clickable(onClickLabel = "Read aloud", onClick = onClick),
         contentAlignment = Alignment.Center,
@@ -201,7 +201,7 @@ private const val SAY_NOTES = "Anything else? You can tap the microphone and say
 
 /** Asks for location permission once; calls [onGranted] or [onDenied]. */
 @Composable
-private fun rememberLocationRequest(onGranted: () -> Unit, onDenied: () -> Unit): () -> Unit {
+internal fun rememberLocationRequest(onGranted: () -> Unit, onDenied: () -> Unit): () -> Unit {
     val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { result ->
         if (result.values.any { it }) onGranted() else onDenied()
     }
@@ -592,7 +592,14 @@ private fun RequestCard(r: ServiceRequest, caregiverView: Boolean, onClick: () -
 // ================================================================== details + actions
 
 @Composable
-fun RequestDetailScreen(requestId: Int, caregiverView: Boolean, onBack: () -> Unit, onChooseCaregiver: (Int) -> Unit) {
+fun RequestDetailScreen(
+    requestId: Int,
+    caregiverView: Boolean,
+    onBack: () -> Unit,
+    onChooseCaregiver: (Int) -> Unit,
+    onChat: (Int) -> Unit = {},
+    onMedicines: (elderlyId: Int, name: String) -> Unit = { _, _ -> },
+) {
     val vm = elderaViewModel(key = "detail-$requestId") { RequestDetailViewModel(requestId, it.requestRepository) }
     val s by vm.state.collectAsStateWithLifecycle()
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { vm.load() }
@@ -655,6 +662,10 @@ fun RequestDetailScreen(requestId: Int, caregiverView: Boolean, onBack: () -> Un
                 if (!caregiverView) {
                     if (status == RequestStatus.PENDING) PrimaryButton("Choose a caregiver", { onChooseCaregiver(r.requestId) })
                     if (status == RequestStatus.COMPLETED && r.rating == null) PrimaryButton("Rate the caregiver", { rating = true })
+                    // Sprint 3: talk to the caregiver who accepted (UC011, CR-09).
+                    r.caregiver?.takeIf { status == RequestStatus.ASSIGNED || status == RequestStatus.IN_PROGRESS || status == RequestStatus.COMPLETED }?.let { cg ->
+                        SecondaryButton("Message ${cg.name.substringBefore(' ')}", { onChat(cg.userId) })
+                    }
                     if (status.cancellable) SecondaryButton("Cancel request", { confirm = "cancel" }, color = SosRed)
                 } else {
                     when (status) {
@@ -665,6 +676,11 @@ fun RequestDetailScreen(requestId: Int, caregiverView: Boolean, onBack: () -> Un
                         RequestStatus.ASSIGNED -> PrimaryButton("Start service", { confirm = "start" }, loading = s.busy)
                         RequestStatus.IN_PROGRESS -> PrimaryButton("Complete service", { confirm = "complete" }, loading = s.busy, containerColor = SuccessGreen)
                         else -> Unit
+                    }
+                    // Sprint 3: while working for the elderly user: chat and their medicines (UC011, UC023).
+                    if (status == RequestStatus.ASSIGNED || status == RequestStatus.IN_PROGRESS) {
+                        SecondaryButton("Message ${r.elderly.name.substringBefore(' ')}", { onChat(r.elderly.userId) })
+                        SecondaryButton("Medicines of ${r.elderly.name.substringBefore(' ')}", { onMedicines(r.elderly.userId, r.elderly.name) })
                     }
                 }
                 Spacer(Modifier.size(8.dp))

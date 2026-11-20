@@ -5,6 +5,7 @@ import com.eldera.app.data.model.AppNotification
 import com.eldera.app.data.model.User
 import com.eldera.app.data.remote.ApiResult
 import com.eldera.app.data.remote.ChangePasswordRequest
+import com.eldera.app.data.remote.DeviceTokenBody
 import com.eldera.app.data.remote.ElderaApi
 import com.eldera.app.data.remote.UpdateProfileRequest
 import com.eldera.app.data.remote.safeApiCall
@@ -16,6 +17,11 @@ interface ProfileRepository {
     suspend fun updateProfile(request: UpdateProfileRequest): ApiResult<User>
     suspend fun changePassword(current: String, new: String, confirm: String): ApiResult<String>
     suspend fun notifications(): ApiResult<List<AppNotification>>
+    suspend fun unreadCount(): ApiResult<Int>
+    suspend fun markNotificationsRead(): ApiResult<String>
+    /** FCM device token (CR-11). */
+    suspend fun registerDevice(token: String): ApiResult<String>
+    suspend fun removeDevice(token: String): ApiResult<String>
 }
 
 class ProfileRepositoryImpl(
@@ -41,4 +47,9 @@ class ProfileRepositoryImpl(
 
     override suspend fun notifications(): ApiResult<List<AppNotification>> =
         safeApiCall(json, onEnded) { api.notifications().notifications }
+
+    override suspend fun unreadCount(): ApiResult<Int> = safeApiCall(json, onEnded) { api.unreadCount().unread }
+    override suspend fun markNotificationsRead(): ApiResult<String> = safeApiCall(json, onEnded) { api.markNotificationsRead().message }
+    override suspend fun registerDevice(token: String): ApiResult<String> = safeApiCall(json, onEnded) { api.registerDevice(DeviceTokenBody(token)).message }
+    override suspend fun removeDevice(token: String): ApiResult<String> = safeApiCall(json) { api.removeDevice(DeviceTokenBody(token)).message }
 }

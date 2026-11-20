@@ -13,6 +13,21 @@ import com.eldera.app.util.LocalSpeaker
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.compose.runtime.getValue
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.eldera.app.data.model.UserRole
+import com.eldera.app.notify.NotificationHelper
+import com.eldera.app.notify.OpenTarget
+import com.eldera.app.ui.screens.care.ChatContactsScreen
+import com.eldera.app.ui.screens.care.ChatScreen
+import com.eldera.app.ui.screens.care.MedicationFormScreen
+import com.eldera.app.ui.screens.care.MedicationListScreen
+import com.eldera.app.ui.screens.care.SosAlertScreen
+import com.eldera.app.ui.screens.care.SosScreen
 import androidx.navigation.toRoute
 import com.eldera.app.data.model.User
 import com.eldera.app.ui.appContainer
@@ -64,6 +79,40 @@ fun ElderaNavHost(navController: NavHostController = rememberNavController()) {
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
+    // Sprint 3: where a notification should take the user (SOS, chat, medicine, request…).
+    fun open(type: String, relatedId: Int?) {
+        val role = container.sessionManager.currentUser.value?.role ?: return
+        val route: Any = when (type) {
+            "sos", "sos_update" -> if (role == UserRole.ELDERLY) SosRoute(raise = false) else relatedId?.let { SosAlertRoute(it) } ?: NotificationsRoute
+            "chat" -> relatedId?.let { ChatRoute(it) } ?: ChatContactsRoute
+            "medication" -> if (role == UserRole.ELDERLY) MedicationsRoute() else NotificationsRoute
+            "assignment", "request_update", "rating" -> relatedId?.let { RequestDetailRoute(it, caregiverView = role == UserRole.CAREGIVER) } ?: NotificationsRoute
+            else -> NotificationsRoute
+        }
+        navController.navigate(route)
+    }
+
+    // Opened from a phone notification: go there once a user is logged in and a dashboard is shown.
+    val pending by container.pendingOpen.collectAsStateWithLifecycle()
+    val user by container.sessionManager.currentUser.collectAsStateWithLifecycle()
+    val entry by navController.currentBackStackEntryAsState()
+    LaunchedEffect(pending, user, entry?.destination?.route) {
+        val target: OpenTarget = pending ?: return@LaunchedEffect
+        val here = entry?.destination?.route ?: return@LaunchedEffect
+        if (user == null || here.contains("SplashRoute") || here.contains("LoginRoute")) return@LaunchedEffect
+        container.pendingOpen.value = null
+        open(target.type, target.relatedId)
+    }
+
+    // Android 13+: ask once after login whether ELDERA may show notifications (UC017).
+    val context = LocalContext.current
+    val askNotifications = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
+    LaunchedEffect(user?.userId) {
+        if (user != null && android.os.Build.VERSION.SDK_INT >= 33 && !NotificationHelper.canNotify(context)) {
+            askNotifications.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+        }
+    }
+
     // Server ended the session (token expired / account deactivated) → back to login with the reason.
     LaunchedEffect(Unit) {
         container.sessionManager.sessionEnded.collect { message -> goToLogin(message, isError = true) }
@@ -104,6 +153,10 @@ fun ElderaNavHost(navController: NavHostController = rememberNavController()) {
                 onRequestService = { navController.navigate(NewRequestRoute(companionship = false)) },
                 onCompanionship = { navController.navigate(NewRequestRoute(companionship = true)) },
                 onMyRequests = { navController.navigate(MyRequestsRoute) },
+                onSos = { navController.navigate(SosRoute(raise = true)) },
+                onActiveSos = { navController.navigate(SosRoute(raise = false)) },
+                onMedication = { navController.navigate(MedicationsRoute()) },
+                onChat = { navController.navigate(ChatContactsRoute) },
             )
         }
         composable<CaregiverHomeRoute> {
@@ -113,11 +166,18 @@ fun ElderaNavHost(navController: NavHostController = rememberNavController()) {
                 onAvailability = { navController.navigate(AvailabilityRoute) },
                 onOffers = { navController.navigate(OffersRoute) },
                 onSchedule = { navController.navigate(ScheduleRoute) },
+                onChat = { navController.navigate(ChatContactsRoute) },
+                onAlert = { id -> navController.navigate(SosAlertRoute(id)) },
                 onLogout = { scope.launch { container.authRepository.logout(); goToLogin() } },
             )
         }
         composable<FamilyHomeRoute> {
-            FamilyHomeScreen(onNotifications = { navController.navigate(NotificationsRoute) }, onProfile = { navController.navigate(ProfileRoute) })
+            FamilyHomeScreen(
+                onNotifications = { navController.navigate(NotificationsRoute) },
+                onProfile = { navController.navigate(ProfileRoute) },
+                onChat = { navController.navigate(ChatContactsRoute) },
+                onAlert = { id -> navController.navigate(SosAlertRoute(id)) },
+            )
         }
         composable<AdminHomeRoute> {
             AdminHomeScreen(
@@ -159,8 +219,30 @@ fun ElderaNavHost(navController: NavHostController = rememberNavController()) {
                 caregiverView = route.caregiverView,
                 onBack = { navController.popBackStack() },
                 onChooseCaregiver = { id -> navController.navigate(RecommendationsRoute(id)) },
+                onChat = { id -> navController.navigate(ChatRoute(id)) },
+                onMedicines = { id, name -> navController.navigate(MedicationsRoute(id, name)) },
             )
         }
+
+        // Sprint 3: SOS (UC003), medicines (UC023 / UC004), chat (UC011)
+        composable<SosRoute> { e -> SosScreen(raise = e.toRoute<SosRoute>().raise, onBack = { navController.popBackStack() }) }
+        composable<SosAlertRoute> { e -> SosAlertScreen(e.toRoute<SosAlertRoute>().alertId, onBack = { navController.popBackStack() }) }
+        composable<MedicationsRoute> { e ->
+            val route = e.toRoute<MedicationsRoute>()
+            MedicationListScreen(
+                elderlyId = route.elderlyId,
+                elderlyName = route.elderlyName,
+                onBack = { navController.popBackStack() },
+                onAdd = { navController.navigate(MedicationFormRoute(elderlyId = route.elderlyId)) },
+                onEdit = { id -> navController.navigate(MedicationFormRoute(medicationId = id, elderlyId = route.elderlyId)) },
+            )
+        }
+        composable<MedicationFormRoute> { e ->
+            val route = e.toRoute<MedicationFormRoute>()
+            MedicationFormScreen(route.medicationId, route.elderlyId, onBack = { navController.popBackStack() }, onSaved = { navController.popBackStack() })
+        }
+        composable<ChatContactsRoute> { ChatContactsScreen(onBack = { navController.popBackStack() }, onOpen = { id -> navController.navigate(ChatRoute(id)) }) }
+        composable<ChatRoute> { e -> ChatScreen(e.toRoute<ChatRoute>().userId, onBack = { navController.popBackStack() }) }
         composable<AvailabilityRoute> { AvailabilityScreen(onBack = { navController.popBackStack() }) }
         composable<OffersRoute> {
             RequestListScreen(RequestListMode.OFFERS, onBack = { navController.popBackStack() },
@@ -184,7 +266,7 @@ fun ElderaNavHost(navController: NavHostController = rememberNavController()) {
             EditProfileScreen(onBack = { navController.popBackStack() }, onSaved = { navController.popBackStack() })
         }
         composable<ChangePasswordRoute> { ChangePasswordScreen(onBack = { navController.popBackStack() }) }
-        composable<NotificationsRoute> { NotificationsScreen(onBack = { navController.popBackStack() }) }
+        composable<NotificationsRoute> { NotificationsScreen(onBack = { navController.popBackStack() }, onOpen = ::open) }
 
         // Admin
         composable<AdminUserDetailRoute> { entry ->

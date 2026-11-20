@@ -1,6 +1,12 @@
 package com.eldera.app.data.remote
 
 import com.eldera.app.data.model.AppNotification
+import com.eldera.app.data.model.ChatContact
+import com.eldera.app.data.model.ChatMessage
+import com.eldera.app.data.model.DoseLog
+import com.eldera.app.data.model.Medication
+import com.eldera.app.data.model.SosAlert
+import com.eldera.app.data.model.SosRecipient
 import com.eldera.app.data.model.Pagination
 import com.eldera.app.data.model.Recommendation
 import com.eldera.app.data.model.ServiceRequest
@@ -103,6 +109,64 @@ data class RequestsResponse(val requests: List<ServiceRequest>)
 
 @Serializable
 data class RequestResponse(val request: ServiceRequest, val message: String? = null)
+
+// ---- Sprint 3 ----
+
+@Serializable
+data class SosBody(val latitude: Double? = null, val longitude: Double? = null, val address: String? = null)
+
+@Serializable
+data class SosResponse(
+    val alert: SosAlert,
+    val recipients: List<SosRecipient> = emptyList(),
+    val alreadyActive: Boolean = false,
+    val message: String? = null,
+)
+
+@Serializable
+data class SosAlertsResponse(val alerts: List<SosAlert>)
+
+@Serializable
+data class MedicationBody(
+    val elderlyId: Int? = null,
+    val name: String,
+    val dosage: String,
+    val instructions: String? = null,
+    val times: List<String>,
+)
+
+@Serializable
+data class MedicationsResponse(val medications: List<Medication>)
+
+@Serializable
+data class MedicationResponse(val medication: Medication, val message: String? = null)
+
+@Serializable
+data class DoseLogBody(val scheduleId: Int, val scheduledFor: String, val status: String, val reminderCount: Int, val snoozeCount: Int)
+
+@Serializable
+data class DoseLogResponse(val log: DoseLog)
+
+@Serializable
+data class HistoryResponse(val history: List<DoseLog>)
+
+@Serializable
+data class ContactsResponse(val contacts: List<ChatContact>)
+
+@Serializable
+data class ConversationResponse(val contact: ChatContact, val messages: List<ChatMessage>)
+
+@Serializable
+data class SendMessageBody(val content: String)
+
+@Serializable
+data class ChatMessageResponse(val message: ChatMessage)
+
+@Serializable
+data class UnreadResponse(val unread: Int)
+
+@Serializable
+data class DeviceTokenBody(val token: String)
 
 // ---- Responses ----
 

@@ -30,6 +30,8 @@ class AuthRepositoryImpl(
     private val api: ElderaApi,
     private val session: SessionManager,
     private val json: Json,
+    /** Sprint 3: clean-up while still logged in (remove this phone's push token, stop reminders). */
+    private val beforeLogout: suspend () -> Unit = {},
 ) : AuthRepository {
 
     override suspend fun register(request: RegisterRequest): ApiResult<User> =
@@ -71,7 +73,10 @@ class AuthRepositoryImpl(
         }
     }
 
-    override suspend fun logout() = session.logout()
+    override suspend fun logout() {
+        runCatching { beforeLogout() }
+        session.logout()
+    }
 }
 
 /** Shared helper: ends the session when the server says the token is no longer valid. */

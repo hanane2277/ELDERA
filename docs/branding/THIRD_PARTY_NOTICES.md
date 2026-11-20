@@ -2,6 +2,7 @@
 
 ## Fluent Emoji (3D) — Microsoft
 - Used for: the picture tiles on the dashboards, the SOS card and the read-aloud speaker button (`android/app/src/main/res/drawable-nodpi/pic_*.png`, e.g. `pic_speaker.png` = "Speaker high volume").
+- Sprint 3 additions: `pic_sunrise`, `pic_sun`, `pic_sunset`, `pic_moon` (Crescent moon) for medicine times, `pic_ambulance` for SOS.
 - Source: https://github.com/microsoft/fluentui-emoji (folder `assets/<name>/3D/`)
 - Licence: MIT
 

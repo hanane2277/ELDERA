@@ -1,4 +1,4 @@
-// Development only: adds 6 approved, available demo caregivers around Sulaymaniyah city centre so the
+// Development only: adds 6 approved, available demo caregivers (and, since Sprint 3, a demo family member) around Sulaymaniyah city centre so the
 // recommendation (UC007) has realistic data to rank during manual testing and screenshots.
 // Safe to run more than once (existing demo accounts are updated, not duplicated).
 //   cd backend  ->  node scripts/seed-demo-caregivers.js
@@ -40,6 +40,24 @@ async function main() {
     console.log(`${name.padEnd(16)} ${username.padEnd(14)} ${Math.hypot(north, east).toFixed(1)} km, rating ${rating ?? '-'}, ${years} yrs`);
   }
   console.log(`\nDemo caregivers ready (password: ${PASSWORD}). Requests near ${CENTRE.lat}, ${CENTRE.lng} will find them.`);
+
+  // Sprint 3: a demo family member (daughter) with an APPROVED link to the elderly test user, so SOS,
+  // missed-medicine alerts and family chat can be tested before family linking (UC018 / UC024, Sprint 4) exists.
+  const [[elderly]] = await pool.query("SELECT user_id, name FROM users WHERE username = 'zahra.a'");
+  if (elderly) {
+    await pool.query(
+      `INSERT INTO users (name, username, email, password_hash, phone_number, user_type, address)
+       VALUES ('Sara Ahmed', 'demo.sara', 'sara@demo.eldera', ?, '07501000010', 'family', 'Sulaymaniyah')
+       ON DUPLICATE KEY UPDATE is_active = 1`, [hash],
+    );
+    const [[family]] = await pool.query("SELECT user_id FROM users WHERE username = 'demo.sara'");
+    await pool.query(
+      `INSERT INTO family_link (family_id, elderly_id, relationship, status, responded_at)
+       VALUES (?, ?, 'Daughter', 'approved', UTC_TIMESTAMP())
+       ON DUPLICATE KEY UPDATE status = 'approved'`, [family.user_id, elderly.user_id],
+    );
+    console.log(`Demo family member: Sara Ahmed (demo.sara, password ${PASSWORD}), daughter of ${elderly.name}, link approved.`);
+  }
   await pool.end();
 }
 
