@@ -28,6 +28,8 @@ const env = {
   loginRateLimit: Number(process.env.LOGIN_RATE_LIMIT || 10),
   // Forgot Password (CR-26): minutes a reset code stays valid.
   resetCodeMinutes: Number(process.env.RESET_CODE_MINUTES || 15),
+  // Sprint 2 (CR-02): an offer without an answer is forwarded to the next caregiver after this many minutes.
+  offerTimeoutMinutes: Number(process.env.OFFER_TIMEOUT_MINUTES || 30),
   // E-mail. Without SMTP_HOST, e-mails are printed in the server console (development).
   mail: {
     from: process.env.MAIL_FROM || 'ELDERA <no-reply@eldera.local>',

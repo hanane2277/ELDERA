@@ -14,7 +14,16 @@ const server = app.listen(env.port, '0.0.0.0', async () => {
   }
 });
 
+// CR-02: every minute, forward offers that have waited too long for an answer.
+const requestsService = require('./modules/requests/requests.service');
+const offerTimer = setInterval(() => {
+  requestsService.expireStaleOffers()
+    .then((n) => { if (n) console.log(`Forwarded ${n} unanswered offer(s) to the next caregiver`); })
+    .catch((e) => console.error('Offer timeout job failed:', e.message));
+}, 60 * 1000);
+
 function shutdown() {
+  clearInterval(offerTimer);
   server.close(() => pool.end().then(() => process.exit(0)));
 }
 process.on('SIGINT', shutdown);

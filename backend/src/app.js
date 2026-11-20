@@ -26,6 +26,9 @@ app.get('/api/health', async (req, res) => {
 app.use('/api/auth', require('./modules/auth/auth.routes'));
 app.use('/api/users', require('./modules/users/users.routes'));
 app.use('/api/admin', require('./modules/admin/admin.routes'));
+const { requests, caregivers } = require('./modules/requests/requests.routes');
+app.use('/api/requests', requests);
+app.use('/api/caregivers', caregivers);
 
 app.use(notFoundHandler);
 app.use(errorHandler);
