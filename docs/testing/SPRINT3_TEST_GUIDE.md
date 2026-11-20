@@ -10,7 +10,7 @@
 | # | کار | چطور |
 |---|---|---|
 | 0.1 | Docker Desktop روشن (**Engine running**) | — |
-| 0.2 | بک‌اند روشن | تب **ELDERA backend** تو پنل Terminal؛ باید این دو خط رو ببینی: `database: connected` و `Socket.IO on the same port; FCM push: off` (خاموش بودن FCM درسته، توضیح پایین) |
+| 0.2 | بک‌اند روشن | تب **ELDERA backend** تو پنل Terminal؛ باید این دو خط رو ببینی: `database: connected` و `Socket.IO on the same port; FCM push: on` |
 | 0.3 | داده‌های نمونه (قبلاً انجام شده) | پوشه‌ی `backend` → `npm run seed:demo` → علاوه بر ۶ مراقب، **Sara Ahmed** (دختر Zahra) هم ساخته می‌شه |
 | 0.4 | موقعیت Emulator روی سلیمانیه | Extended controls (⋯) → **Location** → `35.5617` و `45.4329` → **Set Location** |
 | 0.5 | آخرین نسخه‌ی اپ | Android Studio → ▶ **Run 'app'** |
@@ -28,8 +28,7 @@
 > تو فایل `android/local.properties` خط `REMINDER_REPEAT_MINUTES=1` گذاشتم (فقط روی کامپیوتر خودت، commit نمی‌شه).
 > یعنی الان «۱۵ دقیقه» = **۱ دقیقه**. بعد از تست پاکش می‌کنم.
 
-> **FCM:** بدون Firebase هم همه‌ی اعلان‌ها تا وقتی اپ بازه می‌رسن (از طریق Socket.IO). FCM فقط برای وقتیه که اپ
-> کاملاً بسته‌ست؛ هر وقت خواستی با `docs/FIREBASE_SETUP.md` روشنش می‌کنیم.
+> **FCM روشنه** (پروژه‌ی Firebase به اسم ELDERA، ۲۰ Nov 2026): اعلان‌ها حتی وقتی اپ کاملاً بسته‌ست هم می‌رسن.
 
 ---
 
@@ -87,6 +86,10 @@
 | 4.1 | روی هر داشبوردی | عدد قرمز روی زنگوله = تعداد اعلان‌های نخونده | |
 | 4.2 | زنگوله رو بزن، بعد برگرد | عدد صفر می‌شه (همه خونده شدن) | |
 | 4.3 | تو فهرست اعلان‌ها روی یه اعلان SOS یا چت بزن | صفحه‌ی مربوطش باز می‌شه | |
+
+| 4.4 | با `demo.nasreen` وارد شو → دکمه‌ی Home گوشی → اپ رو از لیست برنامه‌های اخیر (دکمه‌ی مربع) **بکش بیرون** تا کاملاً بسته بشه | — | |
+| 4.5 | تو VS Code فایل `backend/api-tests/sprint3.http` → درخواست **1** و بعد **3** (SOS) رو Send کن | با اینکه اپ بسته‌ست، اعلان قرمز «**Emergency: Zahra Ahmed needs help**» میاد (FCM) | |
+| 4.6 | (تمیزکاری) با `zahra.a` وارد شو → بنر قرمز → **I am safe – cancel the alert** | — | |
 
 ## ۵. تست‌های خودکار
 

@@ -20,7 +20,7 @@ FCM فقط این رو اضافه می‌کنه که **وقتی اپ کاملا�
 1. چرخ‌دنده‌ی بالا-چپ → **Project settings** → تب **Service accounts**
 2. **Generate new private key** → **Generate key** → یه فایل JSON دانلود می‌شه
 3. اسمش رو بذار `firebase-service-account.json` و بذارش تو پوشه‌ی `backend`
-4. تو فایل `.env` (پوشه‌ی اصلی پروژه) این خط رو اضافه کن:
+4. تو فایل `backend/.env` این خط رو اضافه کن:
    ```
    FCM_SERVICE_ACCOUNT=backend/firebase-service-account.json
    ```

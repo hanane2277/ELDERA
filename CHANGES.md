@@ -281,6 +281,9 @@ All 48 manual test steps of `docs/testing/SPRINT1_TEST_GUIDE.md` passed. Two usa
   (`docs/FIREBASE_SETUP.md`). Pushes are data-only so the app builds the notification itself (same look, SOS uses a loud
   alarm channel). The bell shows the unread count; opening the list marks all as read; tapping a notification opens the
   right screen (SOS, chat, medicine, request). Android 13+ asks for the notification permission after login.
+  **FCM switched on** (20 Nov 2026, Firebase project "ELDERA", Analytics and Gemini off): checked on the emulator, a
+  notification reached the app while its process was not running. Firebase keys stay out of Git
+  (`android/app/google-services.json`, `backend/firebase-service-account.json`).
 - **SOS (UC003, CR-06):**
   - **Recipients:** confirmation dialog → GPS position (the home location if GPS is off or not allowed).
     Recipients are the current caregivers, available caregivers within 10 km (same Haversine as CR-04) and approved family.

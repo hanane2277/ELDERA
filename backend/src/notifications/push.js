@@ -18,11 +18,16 @@ function getMessaging() {
     console.warn(`FCM disabled: service-account file not found at ${file}`);
     return null;
   }
-  // Loaded lazily so the server starts quickly when FCM is not configured.
-  const admin = require('firebase-admin');
-  const app = admin.initializeApp({ credential: admin.credential.cert(JSON.parse(fs.readFileSync(file, 'utf8'))) }, 'eldera');
-  messaging = admin.messaging(app);
-  console.log('FCM push notifications enabled');
+  try {
+    // Loaded lazily (modular firebase-admin API) so the server starts quickly when FCM is not configured.
+    const { initializeApp, cert } = require('firebase-admin/app');
+    const { getMessaging: messagingFor } = require('firebase-admin/messaging');
+    const app = initializeApp({ credential: cert(JSON.parse(fs.readFileSync(file, 'utf8'))) }, 'eldera');
+    messaging = messagingFor(app);
+  } catch (e) {
+    console.warn(`FCM disabled: ${e.message}`);
+    messaging = null;
+  }
   return messaging;
 }
 

@@ -10,14 +10,14 @@ const server = app.listen(env.port, '0.0.0.0', async () => {
   try {
     await pool.query('SELECT 1');
     console.log(`ELDERA API listening on http://localhost:${env.port}  (database: connected)`);
-    console.log(`Real-time chat and notifications: Socket.IO on the same port; FCM push: ${push.isEnabled() ? 'on' : 'off (no Firebase key yet)'}`);
   } catch (e) {
     console.error(`ELDERA API listening on port ${env.port}, but MySQL is NOT reachable: ${e.message}`);
     console.error('Is Docker running?  ->  docker compose up -d');
   }
 });
 
-// CR-09 / CR-11: Socket.IO shares the HTTP port.
+// CR-09 / CR-11: Socket.IO shares the HTTP port; FCM push only when a Firebase key is configured.
+console.log(`Real-time chat and notifications: Socket.IO on the same port; FCM push: ${push.isEnabled() ? 'on' : 'off (no Firebase key yet)'}`);
 const io = attachSocketServer(server);
 
 // CR-02: every minute, forward offers that have waited too long for an answer.
