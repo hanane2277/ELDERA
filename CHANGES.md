@@ -264,6 +264,13 @@ All 48 manual test steps of `docs/testing/SPRINT1_TEST_GUIDE.md` passed. Two usa
 - Caregiver dashboard tiles no longer have read-aloud buttons (caregivers can read; found in the student's test).
 - Request form: when *Today* is chosen, times that have already passed are disabled and an "In 1 hour" choice is offered
   (found in the student's test: a past time gave a confusing message).
+- Fixes after the student's test of CR-29:
+  - Reading aloud **stops when the user leaves the page** (or the app goes to the background); before, the question kept being
+    read on the next page.
+  - Tapping the microphone first stops the app's own voice, so the recogniser hears the user and not the app.
+  - If nothing was recognised, the app says "Sorry, I did not hear anything. Check the microphone and try again."
+  - On the emulator the PC microphone must be switched on (Extended controls → Microphone → *Virtual microphone uses host
+    audio input*, or `adb emu avd hostmicon`); it is off by default, so the recogniser heard nothing.
 
 ---
 

@@ -1,9 +1,15 @@
 package com.eldera.app.ui.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.navigation.NavController
 import androidx.navigation.NavHostController
+import com.eldera.app.util.LocalSpeaker
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
@@ -42,6 +48,20 @@ fun ElderaNavHost(navController: NavHostController = rememberNavController()) {
     }
     fun goToLogin(message: String? = null, isError: Boolean = false) = navController.navigate(LoginRoute(message, isError)) {
         popUpTo(0) { inclusive = true }
+    }
+
+    // CR-29 fix: leaving a page (or putting the app in the background) stops anything being read aloud.
+    val speaker = LocalSpeaker.current
+    DisposableEffect(navController, speaker) {
+        val listener = NavController.OnDestinationChangedListener { _, _, _ -> speaker?.stop() }
+        navController.addOnDestinationChangedListener(listener)
+        onDispose { navController.removeOnDestinationChangedListener(listener) }
+    }
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner, speaker) {
+        val observer = LifecycleEventObserver { _, event -> if (event == Lifecycle.Event.ON_STOP) speaker?.stop() }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
     // Server ended the session (token expired / account deactivated) → back to login with the reason.

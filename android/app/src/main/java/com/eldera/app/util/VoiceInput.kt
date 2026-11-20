@@ -3,6 +3,7 @@ package com.eldera.app.util
 import android.app.Activity
 import android.content.Intent
 import android.speech.RecognizerIntent
+import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
@@ -26,14 +27,20 @@ fun rememberVoiceInput(prompt: String, onText: (String) -> Unit): (() -> Unit)? 
         }
     }
     val available = remember(intent) { intent.resolveActivity(context.packageManager) != null }
+    val speaker = LocalSpeaker.current
     val launcher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
-        if (result.resultCode == Activity.RESULT_OK) {
-            result.data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.firstOrNull()
-                ?.trim()?.takeIf { it.isNotEmpty() }?.let(onText)
+        val text = result.data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.firstOrNull()?.trim()
+        when {
+            result.resultCode == Activity.RESULT_OK && !text.isNullOrEmpty() -> onText(text)
+            result.resultCode == Activity.RESULT_CANCELED && result.data == null -> Unit // closed by the user
+            else -> Toast.makeText(context, NOT_HEARD, Toast.LENGTH_LONG).show()
         }
     }
-    return if (available) ({ launcher.launch(intent) }) else null
+    // The app's own voice must stop first, or the microphone would hear it instead of the user.
+    return if (available) ({ speaker?.stop(); launcher.launch(intent) }) else null
 }
+
+private const val NOT_HEARD = "Sorry, I did not hear anything. Check the microphone and try again."
 
 /** Adds spoken text to what is already typed (used for notes), or starts it with a capital letter. */
 fun appendSpoken(current: String, spoken: String): String {

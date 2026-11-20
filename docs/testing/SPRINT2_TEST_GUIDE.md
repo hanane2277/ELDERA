@@ -107,9 +107,13 @@ STD (ستون Actual Result و Pass/Fail) و فصل ۵ استفاده می‌ش�
 | V.5 | **Change** | پنجره بسته می‌شه، فرم دست‌نخورده می‌مونه | |
 | V.6 | دوباره **Find a caregiver** → **Yes, send** | فهرست مراقب‌ها | |
 | V.7 | روی **Listen** زیر کارت اول | «Best match. Shilan Rauf. 0.7 kilometres away…» | |
+| V.1b | **Request Service** رو باز کن و وسط خوندن سؤال، دکمه‌ی ← بالای صفحه (یا Back گوشی) رو بزن | صدا **فوراً قطع می‌شه** | |
 | V.8 | با یه حساب مراقب وارد شو | کاشی‌های داشبورد مراقب دیگه دکمه‌ی بلندگو ندارن | |
+| V.9 | میکروفون رو بزن و هیچی نگو تا پنجره‌ی گوگل بسته بشه | پیغام «Sorry, I did not hear anything. Check the microphone and try again.» | |
 
 > برای V.3 روی Emulator: پنجره‌ی Emulator → **⋯** → **Microphone** → گزینه‌ی **Virtual microphone uses host audio input** رو روشن کن تا میکروفون کامپیوتر به Emulator وصل بشه.
+> این گزینه با هر بار خاموش/روشن شدن Emulator **دوباره خاموش می‌شه**؛ اگه گوگل گفت «Didn't catch that»، اول همین رو چک کن.
+> میکروفون ویندوز هم باید اجازه داشته باشه: Settings → Privacy & security → Microphone → **Let desktop apps access your microphone** روشن باشه.
 
 ## ۸. تست‌های خودکار
 
