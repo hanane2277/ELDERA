@@ -250,7 +250,36 @@ App screens (Chapter 5 "Interfaces" + User Manual):
 - [x] `s3-app-notifications.png`: Notifications list (SOS, medicine, chat)
 
 ## Sprint 4: Monitoring, Integration & Release
-- (filled in when Sprint 4 code is done)
+Line numbers checked against the code on 20 Nov 2026 (commit d9fae2e). Same capture rules as Sprint 3.
+
+### Part 1: Backend
+- [ ] `s4-be-link-request.png`: `backend/src/modules/family/family.service.js` lines 34–92 (UC018 request, UC024 answer, remove)
+- [ ] `s4-be-overview.png`: `family.service.js` lines 94–150 (UC008 updates of the last 14 days and the summary)
+- [ ] `s4-be-monitoring.png`: `backend/src/repositories/monitoringRepository.js` lines 60–95 (UC020 filters, paging, counts per status)
+- [ ] `s4-be-admin-route.png`: `backend/src/modules/admin/admin.routes.js` lines 56–70 (UC020 endpoint)
+- [ ] `s4-be-tests.png`: terminal `npm test` → "Tests: 217 passed, 217 total"
+- [ ] `s4-be-test-code.png`: `backend/tests/api/family.test.js` lines 11–60 (link request, waiting, accept)
+
+### Part 2: Android
+- [ ] `s4-and-links-vm.png`: `android/app/src/main/java/com/eldera/app/ui/screens/family/FamilyViewModels.kt` lines 44–108 (UC018 / UC024)
+- [ ] `s4-and-dashboard.png`: `ui/screens/family/FamilyScreens.kt` lines 294–360 (UC008 dashboard)
+- [ ] `s4-and-tests.png`: Android test report in the browser, "80 tests, 0 failures"
+- [ ] `s4-and-test-code.png`: `android/app/src/test/java/com/eldera/app/ui/screens/family/FamilyViewModelsTest.kt` lines 69–100
+- [ ] `s4-apk.png`: terminal showing `dist/ELDERA-1.0.0.apk`, its version (aapt) and signature (apksigner)
+
+### Part 3: App screens
+- [ ] `s4-app-family-home-empty.png`: new family member's dashboard, "No elderly relative linked yet" + Link now
+- [ ] `s4-app-link-form.png`: Link Elderly form (identifier + relationship chips)
+- [ ] `s4-app-link-errors.png`: empty form → red messages / not found message
+- [ ] `s4-app-link-waiting.png`: "Request sent…" and the relative "Waiting for their answer"
+- [ ] `s4-app-link-request.png`: elderly My Family with "Yes, accept" / "No, decline"
+- [ ] `s4-app-my-family.png`: elderly My Family after accepting (Call, Message, Remove)
+- [ ] `s4-app-family-home.png`: family dashboard with the linked relative card
+- [ ] `s4-app-family-dashboard.png`: UC008 dashboard (medicines today, next care visit, last 14 days)
+- [ ] `s4-app-request-readonly.png`: request details opened from the dashboard, no buttons
+- [ ] `s4-app-admin-requests.png`: Administrator Panel → Requests (status chips with counts)
+- [ ] `s4-app-admin-filter.png`: Requests filtered by one status / search
+- [ ] `s4-app-admin-request.png`: request details for the admin, read only
 
 ## Testing
 - (black-box test evidence and UAT form results)
