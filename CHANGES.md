@@ -314,6 +314,10 @@ All 48 manual test steps of `docs/testing/SPRINT1_TEST_GUIDE.md` passed. Two usa
     "Please call me", "Thank you", "Yes", "No").
 - **Request details (Sprint 2 screens):** "Message <name>" for the elderly user and the caregiver who accepted; "Medicines
   of <name>" for the caregiver while the request is assigned or in progress.
+- **Found while taking the Sprint 3 screenshots (20 Nov 2026):** (1) a dose time sent with milliseconds gave a 500 error
+  (MySQL rounds DATETIME to seconds, so the saved dose was not found again) → the server now drops milliseconds; new test.
+  (2) In a family member's chat the elderly user was labelled with the family member's own relationship ("Your Daughter")
+  → now "Your relative" (the relationship words come with family linking in Sprint 4).
 - **Family member screens** for SOS alerts, medicines and chat work as soon as a family link is approved; linking itself
   (UC018 / UC024) is Sprint 4. The backend rules for family are already built and tested.
 

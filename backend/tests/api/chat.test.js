@@ -35,7 +35,7 @@ describe('CR-09 who can chat with whom', () => {
 
   test('family sees the elderly user and her caregiver; caregiver sees the elderly user and the family', async () => {
     const f = await request(app).get('/api/chat/contacts').set(auth(family.token));
-    expect(f.body.contacts.map((c) => c.relation).sort()).toEqual([`Caregiver of ${elderly.user.name}`, 'Your Son']);
+    expect(f.body.contacts.map((c) => c.relation).sort()).toEqual([`Caregiver of ${elderly.user.name}`, 'Your relative']);
     const c = await request(app).get('/api/chat/contacts').set(auth(caregiver.token));
     expect(c.body.contacts.map((x) => x.relation).sort()).toEqual([`Family of ${elderly.user.name}`, 'You care for them']);
   });

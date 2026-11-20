@@ -37,7 +37,7 @@ async function contactsOf(user) {
     );
   } else if (user.user_type === 'family') {
     [rows] = await pool.query(
-      `SELECT u.user_id, u.name, u.user_type, CONCAT('Your ', l.relationship) AS relation
+      `SELECT u.user_id, u.name, u.user_type, 'Your relative' AS relation
          FROM family_link l JOIN users u ON u.user_id = l.elderly_id
         WHERE l.family_id = ? AND l.status = 'approved' AND u.is_active = 1
        UNION

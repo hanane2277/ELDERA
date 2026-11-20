@@ -114,6 +114,13 @@ describe('UC004 dose log and missed-dose escalation', () => {
     expect(h.body.history).toEqual([expect.objectContaining({ name: 'Amlodipine', time: '08:00', status: 'taken', snoozeCount: 1, reminderCount: 2 })]);
   });
 
+  test('a dose time with milliseconds is saved and found again (no 500)', async () => {
+    const res = await request(app).post('/api/medications/logs').set(auth(elderly.token))
+      .send({ scheduleId, scheduledFor: '2026-11-19T05:00:00.789Z', status: 'missed' });
+    expect(res.status).toBe(200);
+    expect(res.body.log.status).toBe('missed');
+  });
+
   test('only the elderly user logs doses; a schedule of someone else -> 404', async () => {
     expect((await request(app).post('/api/medications/logs').set(auth(family.token)).send({ scheduleId, scheduledFor: at, status: 'taken' })).status).toBe(403);
     const other = await registerAndLogin('elderly');

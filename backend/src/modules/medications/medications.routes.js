@@ -28,7 +28,8 @@ const logSchema = z.object({
   scheduleId: z.number({ error: 'scheduleId is required' }).int().positive(),
   scheduledFor: z.string({ error: 'scheduledFor is required' })
     .refine((v) => !Number.isNaN(Date.parse(v)), 'scheduledFor is not a valid date and time')
-    .transform((v) => new Date(v)),
+    // A dose is identified to the second (the DATETIME column has no milliseconds; MySQL would round them).
+    .transform((v) => { const d = new Date(v); d.setUTCMilliseconds(0); return d; }),
   status: z.enum(['taken', 'missed'], { error: 'Status must be taken or missed' }),
   reminderCount: z.number().int().min(1).max(2).default(1),
   snoozeCount: z.number().int().min(0).max(20).default(0),

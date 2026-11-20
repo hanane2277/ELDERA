@@ -174,7 +174,80 @@ App screens (Chapter 5 "Interfaces" + User Manual):
 - [x] `s2-app-availability.png`: caregiver Availability switch (on, green banner)
 
 ## Sprint 3: Communication & Safety
-- (filled in when Sprint 3 code is done)
+Line numbers checked against the code on 20 Nov 2026 (commit 3971370). Code captures as in Sprint 2 (VS Code, Abyss, ~34 lines per part).
+
+### Part 1: Backend
+Code:
+- [x] `s3-be-notifier.png`: `backend/src/notifications/notifier.js` lines 1–28 (one notification: stored + Socket.IO + FCM, CR-11)
+- [x] `s3-be-push.png`: `backend/src/notifications/push.js` lines 1–60 (FCM data messages, dead tokens removed)
+- [x] `s3-be-socket.png`: `backend/src/realtime/socket.js` lines 1–50 (Socket.IO with JWT, `chat:send` with acknowledgement)
+- [x] `s3-be-sos-recipients.png`: `backend/src/modules/sos/sos.service.js` lines 1–37 (SOS recipients: current caregivers, family, caregivers within 10 km)
+- [x] `s3-be-sos-raise.png`: `sos.service.js` lines 62–121 (raise once, cancel AF2, resolve)
+- [x] `s3-be-med-access.png`: `backend/src/modules/medications/medications.service.js` lines 13–29 (who may manage medicines, CR-07)
+- [x] `s3-be-med-log.png`: `medications.service.js` lines 85–105 (dose log, missed dose → family)
+- [x] `s3-be-med-savelog.png`: `backend/src/repositories/medicationRepository.js` lines 89–107 (safe to send twice, "taken" wins)
+- [x] `s3-be-chat-contacts.png`: `backend/src/repositories/chatRepository.js` lines 1–59 (CR-09 contact rules in SQL)
+- [x] `s3-be-chat-send.png`: `backend/src/modules/chat/chat.service.js` lines 25–58 (send: store, live to both sides, notification)
+
+Testing:
+- [x] `s3-be-tests.png`: terminal `npm test` → "Tests: 204 passed, 204 total"
+- [x] `s3-be-coverage.png`: coverage of the Sprint 3 code (notifications, realtime, sos, medications, chat, their repositories)
+- [x] `s3-be-startup.png`: backend start-up showing "Socket.IO on the same port; FCM push: on" (`$env:PORT=3001; node src/server.js`, because the running backend already uses port 3000)
+- [x] `s3-be-test-sos.png`: `backend/tests/api/sos.test.js` lines 11–48 (who is told; pressing twice)
+- [x] `s3-be-test-missed.png`: `backend/tests/api/medications.test.js` lines 83–115 (missed → family told once; taken wins)
+- [x] `s3-be-test-socket.png`: `backend/tests/api/chat.test.js` lines 80–127 (real-time delivery over Socket.IO)
+
+Running API (VS Code + REST Client, `backend/api-tests/sprint3.http`, from top to bottom):
+- [x] `s3-api-sos.png`: 3. SOS → 201 with `recipients` and their reasons
+- [x] `s3-api-sos-again.png`: 4. SOS again → 200, `alreadyActive: true`
+- [x] `s3-api-sos-forbidden.png`: 6. Elderly resolves own alert → 403
+- [x] `s3-api-med-add.png`: 8. Family adds a medicine → 201, times sorted
+- [x] `s3-api-med-invalid.png`: 9. Invalid medicine → 400 with `details`
+- [x] `s3-api-med-missed.png`: 11. Missed dose → 200
+- [x] `s3-api-chat-contacts.png`: 13. Family chat contacts (CR-09) → 200
+- [x] `s3-api-chat-send.png`: 14. Family writes to the elderly user → 201
+- [x] `s3-api-notifications.png`: 17. Family notifications (SOS, missed medicine) → 200
+
+### Part 2: Android app
+Code, paths under `android/app/src/main/java/com/eldera/app/`:
+- [x] `s3-and-realtime.png`: `realtime/RealtimeClient.kt` lines 38–118 (Socket.IO client, events, `sendChat` with timeout)
+- [x] `s3-and-reminder-scheduler.png`: `reminders/Reminders.kt` lines 96–176 (exact alarms: daily, repeat, "no answer" check)
+- [x] `s3-and-reminder-actions.png`: `reminders/Reminders.kt` lines 178–250 (ring, taken, snooze, missed, offline queue)
+- [x] `s3-and-reminder-activity.png`: `reminders/ReminderActivity.kt` lines 48–110 (full-screen reminder over the lock screen, read aloud)
+- [x] `s3-and-notification.png`: `notify/NotificationHelper.kt` lines 79–115 (one look for Socket.IO and FCM notifications)
+- [x] `s3-and-push.png`: `notify/Push.kt` lines 1–70 (FCM token and messaging service)
+- [x] `s3-and-container.png`: `di/AppContainer.kt` lines 100–148 (connect with the session, live notifications, reminders sync)
+- [x] `s3-and-sos-vm.png`: `ui/screens/care/CareViewModels.kt` lines 43–75 (SOS once, with or without GPS)
+- [x] `s3-and-today.png`: `CareViewModels.kt` lines 210–245 (today's doses: taken, missed, now, later, earlier)
+- [x] `s3-and-chat-vm.png`: `CareViewModels.kt` lines 338–404 (live messages, REST fallback)
+
+Testing:
+- [x] `s3-and-tests.png`: Android test report in the browser, "74 tests, 0 failures"
+- [x] `s3-and-test-code-sos.png` / `s3-and-test-code-chat.png`: `android/app/src/test/java/com/eldera/app/ui/screens/care/CareViewModelsTest.kt` lines 31–64 (SOS) and 139–172 (chat)
+
+App screens (Chapter 5 "Interfaces" + User Manual):
+- [x] `s3-app-sos-confirm.png`: "Do you need help?" dialog
+- [x] `s3-app-sos-sent.png`: "Help is on the way" with who was told
+- [x] `s3-app-sos-banner-elderly.png`: elderly dashboard with "Your emergency alert is on"
+- [x] `s3-app-sos-banner-family.png`: family dashboard with "Zahra Ahmed needs help!" and the bell badge
+- [x] `s3-app-sos-alert.png`: helper's Emergency alert screen (call, map, mark as handled)
+- [x] `s3-app-sos-handled.png`: "Handled by …"
+- [x] `s3-app-sos-cancelled.png`: elderly "Your alert was cancelled"
+- [ ] `s3-app-sos-push.png`: SOS notification on the phone while the app is closed (FCM). **Not taken yet:** on 20 Nov evening the emulator could not reach Google's FCM servers ("Failed connection"); FCM itself was checked the same afternoon. Retake when the emulator's push connection works.
+- [x] `s3-app-med-empty.png`: My Medicines, empty
+- [x] `s3-app-med-form.png`: Add a medicine (picture times selected)
+- [x] `s3-app-med-time.png`: Other time picker
+- [x] `s3-app-med-list.png`: My Medicines with Today (Taken / Missed / Later)
+- [x] `s3-app-med-notification.png`: reminder notification with Taken / Snooze
+- [x] `s3-app-med-fullscreen.png`: full-screen reminder over the lock screen
+- [x] `s3-app-med-missed-family.png`: family notifications with "Missed medicine"
+- [x] `s3-app-caregiver-request.png`: caregiver request details with "Message" and "Medicines of …"
+- [x] `s3-app-caregiver-meds.png`: Medicines of Zahra seen by the caregiver (with the last 7 days)
+- [x] `s3-app-chat-contacts.png`: Chat contacts with unread badge
+- [x] `s3-app-chat-elderly.png`: elderly conversation (quick replies, speaker buttons, Seen)
+- [x] `s3-app-chat-family.png`: family conversation
+- [x] `s3-app-chat-push.png`: new-message notification
+- [x] `s3-app-notifications.png`: Notifications list (SOS, medicine, chat)
 
 ## Sprint 4: Monitoring, Integration & Release
 - (filled in when Sprint 4 code is done)
