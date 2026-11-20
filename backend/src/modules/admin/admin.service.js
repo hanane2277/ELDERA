@@ -1,6 +1,6 @@
 // Business logic for UC010 Manage Users and UC019 Approve Caregivers.
 const userRepository = require('../../repositories/userRepository');
-const notificationRepository = require('../../repositories/notificationRepository');
+const notifier = require('../../notifications/notifier');
 const { toPublicUser } = require('../../utils/userMapper');
 const { errors } = require('../../utils/httpError');
 const { pickForRole, missingRequired } = require('../common/roleFields');
@@ -60,8 +60,7 @@ async function decideCaregiver(userId, { decision, reason }) {
   const updated = await userRepository.setApprovalStatus(userId, decision);
 
   const approved = decision === 'approved';
-  await notificationRepository.create({
-    userId,
+  await notifier.send(userId, {
     type: 'approval',
     title: approved ? 'Account approved' : 'Account application rejected',
     message: approved

@@ -29,6 +29,9 @@ app.use('/api/admin', require('./modules/admin/admin.routes'));
 const { requests, caregivers } = require('./modules/requests/requests.routes');
 app.use('/api/requests', requests);
 app.use('/api/caregivers', caregivers);
+app.use('/api/sos', require('./modules/sos/sos.routes'));
+app.use('/api/medications', require('./modules/medications/medications.routes'));
+app.use('/api/chat', require('./modules/chat/chat.routes'));
 
 app.use(notFoundHandler);
 app.use(errorHandler);

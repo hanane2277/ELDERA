@@ -6,7 +6,8 @@ const env = require('../../config/env');
 const requestRepository = require('../../repositories/requestRepository');
 const recommendationRepository = require('../../repositories/recommendationRepository');
 const ratingRepository = require('../../repositories/ratingRepository');
-const notificationRepository = require('../../repositories/notificationRepository');
+const familyRepository = require('../../repositories/familyRepository');
+const notifier = require('../../notifications/notifier');
 const userRepository = require('../../repositories/userRepository');
 const { rankCaregivers } = require('./recommendation');
 const { errors, HttpError } = require('../../utils/httpError');
@@ -76,14 +77,13 @@ function toPublicRecommendation(r) {
 
 // ------------------------------------------------------------------ helpers
 async function notify(userId, type, title, message, relatedId) {
-  await notificationRepository.create({ userId, type, title, message, relatedId });
+  await notifier.send(userId, { type, title, message, relatedId });
 }
 
 async function notifyFamily(elderlyId, title, message, relatedId) {
-  const [rows] = await pool.query(
-    "SELECT family_id FROM family_link WHERE elderly_id = ? AND status = 'approved'", [elderlyId],
-  );
-  for (const { family_id: familyId } of rows) await notify(familyId, 'request_update', title, message, relatedId);
+  for (const familyId of await familyRepository.approvedFamilyIds(elderlyId)) {
+    await notify(familyId, 'request_update', title, message, relatedId);
+  }
 }
 
 async function loadOwned(user, requestId) {
