@@ -1,0 +1,94 @@
+### ELDERA API - Sprint 1 manual tests (VS Code "REST Client" extension: click "Send Request")
+### Development only: the admin credentials come from database/init/02_seed_admin.sql.
+
+@baseUrl = http://127.0.0.1:3000/api
+
+### 1. UC001 Register an elderly user (expect 201)
+# @name registerElderly
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "name": "Layla Aziz",
+  "username": "layla.a",
+  "email": "layla@email.com",
+  "password": "Layla1234",
+  "confirmPassword": "Layla1234",
+  "phoneNumber": "07706667777",
+  "userType": "elderly",
+  "address": "12 Rose Street, Sulaymaniyah",
+  "medicalNotes": "Diabetes",
+  "emergencyContactPhone": "07709998888"
+}
+
+### 2. UC001 Register a caregiver (expect 201, approvalStatus = pending)
+# @name registerCaregiver
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "name": "Karwan Ali",
+  "username": "karwan.care",
+  "email": "karwan@email.com",
+  "password": "Care1234",
+  "confirmPassword": "Care1234",
+  "phoneNumber": "07507778888",
+  "userType": "caregiver",
+  "address": "20 Azadi Street, Sulaymaniyah",
+  "experienceYears": 5,
+  "specialization": "Elderly care"
+}
+
+### 3. UC001 Register with invalid data (expect 400 with the list of field errors)
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "name": "M",
+  "email": "layla",
+  "password": "123",
+  "confirmPassword": "456",
+  "phoneNumber": "abc",
+  "userType": "admin"
+}
+
+### 4. UC002 Log in as administrator (expect 200 with a JWT)
+# @name loginAdmin
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "identifier": "admin@eldera.test",
+  "password": "Admin@12345"
+}
+
+### 5. CR-25 Log in with a username (expect 200 with a JWT)
+# @name loginElderly
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "identifier": "layla.a",
+  "password": "Layla1234"
+}
+
+### 6. CR-26 Forgot password: send a 6-digit code (expect 200, same answer for any account)
+POST {{baseUrl}}/auth/forgot-password
+Content-Type: application/json
+
+{
+  "identifier": "layla.a"
+}
+
+### 7. RBAC: an elderly user calls an admin endpoint (expect 403)
+GET {{baseUrl}}/admin/users
+Authorization: Bearer {{loginElderly.response.body.token}}
+
+### 8. UC019 Admin approves the caregiver (expect 200, approvalStatus = approved)
+PATCH {{baseUrl}}/admin/caregivers/{{registerCaregiver.response.body.user.userId}}/approval
+Authorization: Bearer {{loginAdmin.response.body.token}}
+Content-Type: application/json
+
+{
+  "decision": "approved"
+}

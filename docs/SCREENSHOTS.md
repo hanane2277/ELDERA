@@ -43,14 +43,15 @@ Testing (Chapter 5 testing section + STD):
 - [x] `s1-be-test-code.png`: `backend/tests/api/auth.test.js` lines 56–73 (parameterised invalid-input tests = EP/BVA evidence)
 - [x] `s1-be-test-reset.png`: `backend/tests/api/loginAndReset.test.js` lines 120–155 (login with email / phone / username)
 
-Running API (Postman; import `backend/postman/ELDERA_Sprint1.postman_collection.json`):
-- [ ] `s1-pm-register.png`: "Register elderly user" → 201
-- [ ] `s1-pm-register-invalid.png`: "Register with invalid data" → 400 with the `details` list
-- [ ] `s1-pm-login.png`: "Login admin" → 200 with token
-- [ ] `s1-pm-login-username.png`: "Login elderly with username" → 200
-- [ ] `s1-pm-forgot.png`: "Forgot password: send code" → 200
-- [ ] `s1-pm-forbidden.png`: "Elderly tries admin endpoint" → 403
-- [ ] `s1-pm-approve.png`: "Approve caregiver" → 200, `approvalStatus: approved`
+Running API (VS Code + REST Client, `backend/api-tests/sprint1.http`, click "Send Request"; Postman could not
+send any request on this PC, and Thunder Client needs typing to import, so REST Client was used):
+- [x] `s1-api-register.png`: 1. Register elderly user → 201 Created
+- [x] `s1-api-register-invalid.png`: 3. Register with invalid data → 400 with the `details` list
+- [x] `s1-api-login.png`: 4. Login admin → 200 with JWT
+- [x] `s1-api-login-username.png`: 5. Login with username (CR-25) → 200 with JWT
+- [x] `s1-api-forgot.png`: 6. Forgot password (CR-26) → 200, same answer for any account
+- [x] `s1-api-forbidden.png`: 7. Elderly calls an admin endpoint → 403 Forbidden (RBAC)
+- [x] `s1-api-approve.png`: 8. Admin approves caregiver → 200, "Caregiver approved"
 - [x] `s1-be-health.png`: browser at http://localhost:3000/api/health (student takes it: Win + Shift + S)
 - [x] `s1-be-dev-email.png`: backend terminal showing the "[DEV E-MAIL, not sent]" box with a reset code
 
