@@ -1,0 +1,136 @@
+### ELDERA API - Sprint 2 manual tests (VS Code "REST Client" extension: click "Send Request" from top to bottom)
+### Development only: test accounts from docs/testing/SPRINT2_TEST_GUIDE.md (npm run seed:demo).
+
+@baseUrl = http://127.0.0.1:3000/api
+
+### 1. Log in as the elderly user (expect 200 with a JWT)
+# @name loginElderly
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{ "identifier": "zahra.a", "password": "NewZahra123" }
+
+### 2. UC005 + UC007 Request a service -> ranked Top-5 caregivers with scores (expect 201)
+# @name createRequest
+POST {{baseUrl}}/requests
+Authorization: Bearer {{loginElderly.response.body.token}}
+Content-Type: application/json
+
+{
+  "requestType": "service",
+  "serviceCategory": "home_cleaning",
+  "scheduledAt": "{{$datetime iso8601 3 d}}",
+  "durationMinutes": 60,
+  "address": "12 Rose Street, Sulaymaniyah",
+  "latitude": 35.5617,
+  "longitude": 45.4329,
+  "description": "Please bring gloves"
+}
+
+### 3. UC005 Invalid request (expect 400 with the list of field errors)
+POST {{baseUrl}}/requests
+Authorization: Bearer {{loginElderly.response.body.token}}
+Content-Type: application/json
+
+{
+  "requestType": "service",
+  "serviceCategory": "gardening",
+  "scheduledAt": "2020-01-01T09:00:00Z",
+  "durationMinutes": 5,
+  "address": "",
+  "latitude": 200,
+  "longitude": 45.4329
+}
+
+### 4. UC007 AF1 No caregiver near the location (Erbil, 140 km away) -> empty list and a clear message (expect 201)
+POST {{baseUrl}}/requests
+Authorization: Bearer {{loginElderly.response.body.token}}
+Content-Type: application/json
+
+{
+  "requestType": "companionship",
+  "activity": "Walk together",
+  "scheduledAt": "{{$datetime iso8601 4 d}}",
+  "durationMinutes": 60,
+  "address": "Erbil",
+  "latitude": 36.1912,
+  "longitude": 44.0092
+}
+
+### 5. UC005 Choose the best match (rank 1) -> status "recommended", offered to that caregiver (expect 200)
+POST {{baseUrl}}/requests/{{createRequest.response.body.request.requestId}}/select
+Authorization: Bearer {{loginElderly.response.body.token}}
+Content-Type: application/json
+
+{ "caregiverId": {{createRequest.response.body.recommendations[0].caregiverId}} }
+
+### 6. Log in as the first caregiver (expect 200)
+# @name loginShilan
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{ "identifier": "demo.shilan", "password": "Care1234" }
+
+### 7. UC009 The caregiver's new requests (expect 200, the offer with distance and answer-by time)
+GET {{baseUrl}}/requests/offers
+Authorization: Bearer {{loginShilan.response.body.token}}
+
+### 8. UC009 AF1 + CR-02 Decline -> automatically sent to the next caregiver (expect 200)
+POST {{baseUrl}}/requests/{{createRequest.response.body.request.requestId}}/decline
+Authorization: Bearer {{loginShilan.response.body.token}}
+
+### 9. Log in as the second caregiver (expect 200)
+# @name loginNasreen
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{ "identifier": "demo.nasreen", "password": "Care1234" }
+
+### 10. UC009 Accept -> status "assigned", phone numbers shared (expect 200)
+POST {{baseUrl}}/requests/{{createRequest.response.body.request.requestId}}/accept
+Authorization: Bearer {{loginNasreen.response.body.token}}
+
+### 11. UC021 Start the service -> "in_progress" (expect 200)
+POST {{baseUrl}}/requests/{{createRequest.response.body.request.requestId}}/start
+Authorization: Bearer {{loginNasreen.response.body.token}}
+
+### 12. UC013 Cancel after the service started -> refused (expect 409)
+POST {{baseUrl}}/requests/{{createRequest.response.body.request.requestId}}/cancel
+Authorization: Bearer {{loginElderly.response.body.token}}
+
+### 13. UC021 Complete the service -> "completed" (expect 200)
+POST {{baseUrl}}/requests/{{createRequest.response.body.request.requestId}}/complete
+Authorization: Bearer {{loginNasreen.response.body.token}}
+
+### 14. UC022 Rate the caregiver (expect 200, new average rating)
+POST {{baseUrl}}/requests/{{createRequest.response.body.request.requestId}}/rating
+Authorization: Bearer {{loginElderly.response.body.token}}
+Content-Type: application/json
+
+{ "stars": 5, "comment": "Very kind and careful" }
+
+### 15. UC012 The elderly user's requests with their status (expect 200)
+GET {{baseUrl}}/requests
+Authorization: Bearer {{loginElderly.response.body.token}}
+
+### 16. RBAC A caregiver cannot create a request (expect 403)
+POST {{baseUrl}}/requests
+Authorization: Bearer {{loginNasreen.response.body.token}}
+Content-Type: application/json
+
+{
+  "requestType": "service",
+  "serviceCategory": "home_cleaning",
+  "scheduledAt": "{{$datetime iso8601 3 d}}",
+  "durationMinutes": 60,
+  "address": "12 Rose Street",
+  "latitude": 35.5617,
+  "longitude": 45.4329
+}
+
+### 17. CR-04 Caregiver availability on, with GPS location (expect 200)
+PUT {{baseUrl}}/caregivers/me/availability
+Authorization: Bearer {{loginNasreen.response.body.token}}
+Content-Type: application/json
+
+{ "isAvailable": true, "latitude": 35.5650, "longitude": 45.4300 }
