@@ -114,6 +114,33 @@ class CareViewModelsTest {
             com.eldera.app.util.EmergencySms.message("Zahra Ahmed", null, null))
     }
 
+    @Test fun `CR-41 health form - BVA on the numbers, top bigger than bottom, then saved`() {
+        val sent = mutableListOf<com.eldera.app.data.model.ReadingBody>()
+        val repo = object : com.eldera.app.data.repository.HealthRepository {
+            override suspend fun readings(elderlyId: Int?, days: Int) = ApiResult.Success(com.eldera.app.data.model.ReadingsResponse())
+            override suspend fun add(body: com.eldera.app.data.model.ReadingBody): ApiResult<com.eldera.app.data.model.ReadingSaved> {
+                sent += body
+                return ApiResult.Success(com.eldera.app.data.model.ReadingSaved("Saved.",
+                    com.eldera.app.data.model.HealthReading(1, 1, body.type, body.systolic, body.diastolic, body.sugar, body.sugarContext, "normal")))
+            }
+            override suspend fun delete(readingId: Int) = ApiResult.Success("Reading removed")
+        }
+        val vm = HealthViewModel(null, repo)
+        vm.addBloodPressure("49", "30", null)
+        assertEquals("Top number: 50 to 260", vm.state.value.errors["systolic"])
+        vm.addBloodPressure("80", "90", null)
+        assertEquals("The top number must be bigger", vm.state.value.errors["systolic"])
+        vm.addBloodSugar("601", "fasting", null)
+        assertEquals("Blood sugar: 20 to 600", vm.state.value.errors["sugar"])
+        assertTrue(sent.isEmpty())
+        vm.addBloodPressure("50", "30", "  ")
+        vm.addBloodSugar("600", "after_meal", " after lunch ")
+        assertEquals(listOf(50 to 30, null to null), sent.map { it.systolic to it.diastolic })
+        assertEquals("after lunch", sent[1].note)
+        assertEquals(null, sent[0].note)
+        assertEquals(2, vm.state.value.saved)
+    }
+
     @Test fun `helper marks the alert as handled`() {
         val vm = SosAlertViewModel(7, FakeSosRepository())
         vm.load(); vm.resolve()

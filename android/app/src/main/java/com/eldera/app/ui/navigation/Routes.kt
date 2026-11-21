@@ -32,6 +32,7 @@ import kotlinx.serialization.Serializable
 // Sprint 3
 @Serializable data class SosRoute(val raise: Boolean)
 @Serializable data class SosAlertRoute(val alertId: Int)
+@Serializable data class HealthRoute(val elderlyId: Int? = null, val elderlyName: String? = null) // CR-41
 @Serializable data class MedicationsRoute(val elderlyId: Int? = null, val elderlyName: String? = null)
 @Serializable data class MedicationFormRoute(val medicationId: Int? = null, val elderlyId: Int? = null)
 @Serializable object ChatContactsRoute

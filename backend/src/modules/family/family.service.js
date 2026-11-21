@@ -154,6 +154,8 @@ async function overview(family, elderlyId) {
     mood: await latestMood(elderlyId),
     // CR-39: the wellbeing score with its reasons (explainable risk model).
     wellbeing: await wellbeing.assess(elderlyId),
+    // CR-41: latest blood pressure and blood sugar.
+    health: await require('../health/health.service').latest(elderlyId),
   };
 }
 

@@ -31,6 +31,7 @@ app.use('/api/requests', requests);
 app.use('/api/caregivers', caregivers);
 app.use('/api/sos', require('./modules/sos/sos.routes'));
 app.use('/api/medications', require('./modules/medications/medications.routes'));
+app.use('/api/vitals', require('./modules/health/health.routes')); // CR-41 (/api/health is the server check)
 app.use('/api/chat', require('./modules/chat/chat.routes'));
 const { links, family } = require('./modules/family/family.routes');
 app.use('/api/links', links);

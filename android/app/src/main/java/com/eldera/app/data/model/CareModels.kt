@@ -167,7 +167,51 @@ data class FamilyOverview(
     val mood: MoodCheckin? = null,
     /** CR-39: the wellbeing score and why. */
     val wellbeing: Wellbeing? = null,
+    /** CR-41: latest blood pressure and blood sugar. */
+    val health: VitalsLatest = VitalsLatest(),
 )
+
+// ---------------------------------------------------------------- CR-41 blood pressure and blood sugar
+
+/** [type] blood_pressure (systolic/diastolic, mmHg) or blood_sugar (sugar, mg/dL); [status] low, normal or high. */
+@Serializable
+data class HealthReading(
+    val readingId: Int,
+    val elderlyId: Int,
+    val type: String,
+    val systolic: Int? = null,
+    val diastolic: Int? = null,
+    val sugar: Int? = null,
+    val sugarContext: String? = null,
+    val status: String,
+    val note: String? = null,
+    val measuredAt: String? = null,
+    val recordedBy: String? = null,
+) {
+    val isBloodPressure: Boolean get() = type == "blood_pressure"
+    val valueText: String get() = if (isBloodPressure) "$systolic/$diastolic" else "$sugar"
+    val unit: String get() = if (isBloodPressure) "mmHg" else "mg/dL"
+}
+
+@Serializable
+data class VitalsLatest(val bloodPressure: HealthReading? = null, val bloodSugar: HealthReading? = null)
+
+@Serializable
+data class ReadingsResponse(val readings: List<HealthReading> = emptyList(), val latest: VitalsLatest = VitalsLatest())
+
+@Serializable
+data class ReadingBody(
+    val type: String,
+    val elderlyId: Int? = null,
+    val systolic: Int? = null,
+    val diastolic: Int? = null,
+    val sugar: Int? = null,
+    val sugarContext: String? = null,
+    val note: String? = null,
+)
+
+@Serializable
+data class ReadingSaved(val message: String, val reading: HealthReading)
 
 // ---------------------------------------------------------------- CR-39 wellbeing insight
 

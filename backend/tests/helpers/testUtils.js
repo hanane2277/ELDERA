@@ -8,7 +8,7 @@ const pool = require('../../src/db/pool');
 const ADMIN = { email: 'admin@eldera.test', password: 'Admin@12345' }; // from database/init/02_seed_admin.sql
 const PASSWORD = 'Secret123';
 
-const TABLES = ['wellbeing_alert', 'mood_checkin', 'password_reset', 'device_token', 'chat_message', 'notification', 'medication_log', 'medication_schedule',
+const TABLES = ['health_reading', 'wellbeing_alert', 'mood_checkin', 'password_reset', 'device_token', 'chat_message', 'notification', 'medication_log', 'medication_schedule',
   'medication', 'sos_alert', 'caregiver_rating', 'caregiver_recommendation', 'service_request',
   'family_link', 'users'];
 

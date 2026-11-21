@@ -102,7 +102,7 @@ fun ElderaNavHost(navController: NavHostController = rememberNavController()) {
                 relatedId?.let { RequestDetailRoute(it, caregiverView = role == UserRole.CAREGIVER, readOnly = role == UserRole.FAMILY) } ?: NotificationsRoute
             "link_request" -> MyFamilyRoute
             // CR-35 / CR-39: news about the relative opens their page (the name is loaded there).
-            "wellbeing", "no_news", "mood", "mood_alert" ->
+            "wellbeing", "no_news", "mood", "mood_alert", "health_alert" ->
                 if (role == UserRole.FAMILY && relatedId != null) FamilyDashboardRoute(relatedId, "Your relative") else NotificationsRoute
             "link_update" -> if (role == UserRole.FAMILY) LinkElderlyRoute else MyFamilyRoute
             else -> NotificationsRoute
@@ -179,6 +179,7 @@ fun ElderaNavHost(navController: NavHostController = rememberNavController()) {
                 onSos = { navController.navigate(SosRoute(raise = true)) },
                 onActiveSos = { navController.navigate(SosRoute(raise = false)) },
                 onMedication = { navController.navigate(MedicationsRoute()) },
+                onHealth = { navController.navigate(HealthRoute()) },
                 onChat = { navController.navigate(ChatContactsRoute) },
                 onFamily = { navController.navigate(MyFamilyRoute) },
             )
@@ -248,6 +249,7 @@ fun ElderaNavHost(navController: NavHostController = rememberNavController()) {
                 onChooseCaregiver = { id -> navController.navigate(RecommendationsRoute(id)) },
                 onChat = { id -> navController.navigate(ChatRoute(id)) },
                 onMedicines = { id, name -> navController.navigate(MedicationsRoute(id, name)) },
+                onHealth = { id, name -> navController.navigate(HealthRoute(id, name)) },
                 readOnly = route.readOnly,
             )
         }
@@ -266,6 +268,7 @@ fun ElderaNavHost(navController: NavHostController = rememberNavController()) {
                 onAlert = { id -> navController.navigate(SosAlertRoute(id)) },
                 onRequest = { id -> navController.navigate(RequestDetailRoute(id, readOnly = true)) },
                 onMedicines = { navController.navigate(MedicationsRoute(route.elderlyId, route.name)) },
+                onHealth = { name -> navController.navigate(HealthRoute(route.elderlyId, name)) },
                 onChat = { navController.navigate(ChatRoute(route.elderlyId)) },
             )
         }
@@ -273,6 +276,10 @@ fun ElderaNavHost(navController: NavHostController = rememberNavController()) {
         // Sprint 3: SOS (UC003), medicines (UC023 / UC004), chat (UC011)
         composable<SosRoute> { e -> SosScreen(raise = e.toRoute<SosRoute>().raise, onBack = { back() }) }
         composable<SosAlertRoute> { e -> SosAlertScreen(e.toRoute<SosAlertRoute>().alertId, onBack = { back() }) }
+        composable<HealthRoute> { e ->
+            val route = e.toRoute<HealthRoute>()
+            com.eldera.app.ui.screens.care.HealthScreen(route.elderlyId, route.elderlyName, onBack = { back() })
+        }
         composable<MedicationsRoute> { e ->
             val route = e.toRoute<MedicationsRoute>()
             MedicationListScreen(

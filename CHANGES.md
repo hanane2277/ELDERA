@@ -520,6 +520,35 @@ All 48 manual test steps of `docs/testing/SPRINT1_TEST_GUIDE.md` passed. Two usa
   - the fallback happens only on a network error, and retrying works afterwards;
   - the text, with and without a place.
 - **On the emulator:** with the server connection cut, holding SOS put the SMS in the phone's Sent box.
+### CR-41 · Blood pressure and blood sugar readings (22 Nov 2026)
+- **New feature:** the elderly user, an approved family member or the caregiver working for them now records **blood
+  pressure** (top and bottom number, mmHg) and **blood sugar** (mg/dL, before eating / after a meal / other time).
+  The access rules are the same as for medicines.
+- **Ranges** (simple home-monitoring limits shown to the family, not a diagnosis):
+
+  | Reading | Low | High |
+  |---|---|---|
+  | Blood pressure | below 90 / 60 | 140 / 90 or above |
+  | Blood sugar | below 70 | above 130 before eating, above 180 after a meal, above 200 at another time |
+
+- **Out-of-range reading:** approved family members are told ("Zahra Ahmed's blood sugar is high … 250 mg/dL (before
+  eating)"), except the person who entered it. The reading counts in the wellbeing score: the **Health** factor of
+  CR-39 is out-of-range readings ÷ readings in the last 3 days.
+- **"Latest"** means the last one *measured*, so a reading entered later for an earlier time does not replace it.
+- **API:** `GET/POST /api/vitals/readings`, `DELETE /api/vitals/readings/:id`. `/api/health` stays the server check.
+  New table `health_reading`, migration `004_health_reading.sql`.
+- **App:**
+  - "My Health" page: latest of each kind with Low/Normal/High, "Add" forms with large number fields, a 30-day line
+    chart with the limits dashed and out-of-range points in red, and the list of readings. It has a speaker for the
+    elderly user.
+  - Elderly dashboard row: "My Health — BP 128/82 · Sugar 165".
+  - "Health readings" card on the family member's view of the relative.
+  - "Health of Zahra" button for the caregiver on the request page.
+  - A health notification opens the relative's page.
+- **Tests:**
+  - 27 backend tests: EP/BVA on every range limit, saving and listing, family alert, wellbeing factor, access for each
+    role, 7 invalid inputs, "latest" by time, and removing a reading.
+  - 1 Android test: the form limits.
 
 ---
 

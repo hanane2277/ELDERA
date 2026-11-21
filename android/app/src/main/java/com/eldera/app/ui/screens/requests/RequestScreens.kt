@@ -618,6 +618,7 @@ fun RequestDetailScreen(
     onChooseCaregiver: (Int) -> Unit,
     onChat: (Int) -> Unit = {},
     onMedicines: (elderlyId: Int, name: String) -> Unit = { _, _ -> },
+    onHealth: (elderlyId: Int, name: String) -> Unit = { _, _ -> },
     /** Sprint 4: a family member (UC008) or the administrator (UC020) only looks; no buttons. */
     readOnly: Boolean = false,
 ) {
@@ -706,6 +707,7 @@ fun RequestDetailScreen(
                     if (status == RequestStatus.ASSIGNED || status == RequestStatus.IN_PROGRESS) {
                         SecondaryButton("Message ${r.elderly.name.substringBefore(' ')}", { onChat(r.elderly.userId) })
                         SecondaryButton("Medicines of ${r.elderly.name.substringBefore(' ')}", { onMedicines(r.elderly.userId, r.elderly.name) })
+                        SecondaryButton("Health of ${r.elderly.name.substringBefore(' ')}", { onHealth(r.elderly.userId, r.elderly.name) })
                     }
                 }
                 Spacer(Modifier.size(8.dp))

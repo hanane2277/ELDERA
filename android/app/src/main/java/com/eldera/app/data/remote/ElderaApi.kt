@@ -184,6 +184,16 @@ interface ElderaApi {
     @GET("family/elderly/{id}/overview")
     suspend fun familyOverview(@Path("id") elderlyId: Int): com.eldera.app.data.model.FamilyOverview
 
+    // CR-41 blood pressure and blood sugar (elderly user, family member or caregiver)
+    @GET("vitals/readings")
+    suspend fun readings(@Query("elderlyId") elderlyId: Int?, @Query("days") days: Int): com.eldera.app.data.model.ReadingsResponse
+
+    @POST("vitals/readings")
+    suspend fun addReading(@Body body: com.eldera.app.data.model.ReadingBody): com.eldera.app.data.model.ReadingSaved
+
+    @DELETE("vitals/readings/{id}")
+    suspend fun deleteReading(@Path("id") id: Int): MessageResponse
+
     // CR-35 daily mood check-in (elderly user)
     @GET("moods/today")
     suspend fun moodToday(@Query("date") date: String): com.eldera.app.data.model.MoodTodayResponse

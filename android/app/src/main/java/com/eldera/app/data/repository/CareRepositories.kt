@@ -134,3 +134,20 @@ class MoodRepositoryImpl(private val api: ElderaApi, session: SessionManager, pr
     override suspend fun today(date: String) = call { api.moodToday(date).checkin }
     override suspend fun save(mood: String, date: String) = call { api.saveMood(com.eldera.app.data.model.MoodBody(mood, date)) }
 }
+
+// ---------------------------------------------------------------- CR-41 blood pressure and blood sugar
+
+interface HealthRepository {
+    suspend fun readings(elderlyId: Int?, days: Int = 30): ApiResult<com.eldera.app.data.model.ReadingsResponse>
+    suspend fun add(body: com.eldera.app.data.model.ReadingBody): ApiResult<com.eldera.app.data.model.ReadingSaved>
+    suspend fun delete(readingId: Int): ApiResult<String>
+}
+
+class HealthRepositoryImpl(private val api: ElderaApi, session: SessionManager, private val json: Json) : HealthRepository {
+    private val onEnded = sessionEndedHandler(session)
+    private suspend fun <T> call(block: suspend () -> T) = safeApiCall(json, onEnded, block)
+
+    override suspend fun readings(elderlyId: Int?, days: Int) = call { api.readings(elderlyId, days) }
+    override suspend fun add(body: com.eldera.app.data.model.ReadingBody) = call { api.addReading(body) }
+    override suspend fun delete(readingId: Int) = call { api.deleteReading(readingId).message }
+}

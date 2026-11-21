@@ -300,6 +300,7 @@ fun FamilyDashboardScreen(
     onAlert: (Int) -> Unit,
     onRequest: (Int) -> Unit,
     onMedicines: () -> Unit,
+    onHealth: (String) -> Unit,
     onChat: () -> Unit,
 ) {
     val vm = elderaViewModel(key = "dash-$elderlyId") { FamilyDashboardViewModel(elderlyId, it.familyRepository) }
@@ -354,6 +355,8 @@ fun FamilyDashboardScreen(
                 // ---- today
                 TodayMood(o.mood, o.elderly.name.substringBefore(' '))
                 o.wellbeing?.let { WellbeingCard(it, o.elderly.name.substringBefore(' ')) }
+                // CR-41: latest blood pressure and blood sugar; tap for the chart and to add a reading.
+                HealthSummaryCard(o.health) { onHealth(o.elderly.name) }
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     SummaryCard(
                         Modifier.weight(1f), R.drawable.ic_line_pill, "Medicines today",
@@ -447,6 +450,36 @@ private fun WellbeingCard(w: com.eldera.app.data.model.Wellbeing, firstName: Str
 }
 
 private val FACTOR_LABELS = mapOf("mood" to "Mood", "medicines" to "Medicines", "sos" to "SOS", "activity" to "App use", "vitals" to "Health")
+
+@Composable
+private fun HealthSummaryCard(v: com.eldera.app.data.model.VitalsLatest, onOpen: () -> Unit) {
+    Card(Modifier.fillMaxWidth().clickable(onClickLabel = "Health readings", onClick = onOpen), shape = RoundedCornerShape(20.dp),
+        colors = lineCardColors(), border = LineCardBorder) {
+        Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+            IconSquare(R.drawable.ic_line_heart_rate_monitor, 48.dp)
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text("Health readings", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                if (v.bloodPressure == null && v.bloodSugar == null) {
+                    Text("No readings yet. Tap to add one.", style = MaterialTheme.typography.titleSmall)
+                }
+                v.bloodPressure?.let { HealthLine("Blood pressure", "${it.valueText} mmHg", it.status) }
+                v.bloodSugar?.let { HealthLine("Blood sugar", "${it.valueText} mg/dL", it.status) }
+            }
+            Icon(painterResource(R.drawable.ic_line_chevron_right), contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}
+
+@Composable
+private fun HealthLine(label: String, value: String, status: String) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text("$label: ", style = MaterialTheme.typography.bodyMedium)
+        Text(value, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+        Spacer(Modifier.width(8.dp))
+        if (status != "normal") StatusChip(com.eldera.app.ui.screens.care.readingLabel(status), com.eldera.app.ui.screens.care.readingColor(status))
+    }
+}
 
 /** CR-35: how the relative said they feel today ("Not well" stands out in red). */
 @Composable

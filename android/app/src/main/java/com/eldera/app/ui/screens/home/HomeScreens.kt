@@ -69,7 +69,7 @@ private fun homeViewModel(): HomeViewModel = elderaViewModel { HomeViewModel(it.
 private fun homeLive(forElderly: Boolean = false): HomeLiveViewModel {
     val vm = elderaViewModel {
         HomeLiveViewModel(it.sosRepository, it.profileRepository, it.realtime.notifications, it.chatRepository,
-            if (forElderly) it.medicationRepository else null)
+            if (forElderly) it.medicationRepository else null, if (forElderly) it.healthRepository else null)
     }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { vm.refresh() }
     return vm
@@ -86,6 +86,7 @@ fun ElderlyHomeScreen(
     onSos: () -> Unit,
     onActiveSos: () -> Unit,
     onMedication: () -> Unit,
+    onHealth: () -> Unit,
     onChat: () -> Unit,
     onFamily: () -> Unit,
 ) {
@@ -129,6 +130,9 @@ fun ElderlyHomeScreen(
                 TileSpec("Request Service", R.drawable.ic_line_stethoscope, "A caregiver comes home", "Request a service. A caregiver comes to help you at home.", onClick = onRequestService),
                 TileSpec("Companionship", R.drawable.ic_line_users, "Someone to keep you company", "Companionship. Someone comes to keep you company.", onClick = onCompanionship),
                 TileSpec("Medication", R.drawable.ic_line_pill, medicineSubtitle(live.nextDose), null, onClick = onMedication),
+                // CR-41: blood pressure and blood sugar
+                TileSpec("My Health", R.drawable.ic_line_heart_rate_monitor,
+                    com.eldera.app.ui.screens.care.vitalsSubtitle(live.vitals) ?: "Blood pressure and sugar", null, onClick = onHealth),
                 TileSpec("Chat", R.drawable.ic_line_message_circle, chatSubtitle(live.unreadChats, "Talk to your caregiver and family"), null, badge = live.unreadChats, onClick = onChat),
                 TileSpec("My Requests", R.drawable.ic_line_clipboard_list, "See what is happening", "My requests. See your requests and what is happening with them.", onClick = onMyRequests),
                 TileSpec("My Profile", R.drawable.ic_line_user_circle, "Your personal details", "My profile. Your personal details.", onClick = onProfile),

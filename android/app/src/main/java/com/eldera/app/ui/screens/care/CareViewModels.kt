@@ -184,6 +184,8 @@ data class HomeLiveState(
     /** CR-35 row subtitles: unread chat messages and the next medicine today ("Metformin, 8:00 PM"). */
     val unreadChats: Int = 0,
     val nextDose: TodayDose? = null,
+    /** CR-41: latest readings for the "My Health" row (elderly users). */
+    val vitals: com.eldera.app.data.model.VitalsLatest? = null,
 )
 
 /**
@@ -196,6 +198,7 @@ class HomeLiveViewModel(
     live: Flow<LiveNotification>,
     private val chat: ChatRepository? = null,
     private val medication: MedicationRepository? = null,
+    private val health: com.eldera.app.data.repository.HealthRepository? = null,
 ) : ViewModel() {
     private val _state = MutableStateFlow(HomeLiveState())
     val state: StateFlow<HomeLiveState> = _state
@@ -214,6 +217,7 @@ class HomeLiveViewModel(
             (sos.active() as? ApiResult.Success)?.let { r -> _state.update { it.copy(alerts = r.data) } }
             (profile.unreadCount() as? ApiResult.Success)?.let { r -> _state.update { it.copy(unread = r.data) } }
             (chat?.contacts() as? ApiResult.Success)?.let { r -> _state.update { it.copy(unreadChats = r.data.sumOf { c -> c.unread }) } }
+            (health?.readings(null, 7) as? ApiResult.Success)?.let { r -> _state.update { it.copy(vitals = r.data.latest) } }
             medication?.let { repo ->
                 val meds = (repo.list(null) as? ApiResult.Success)?.data ?: return@let
                 val history = (repo.history(null, 1) as? ApiResult.Success)?.data.orEmpty()
@@ -499,5 +503,80 @@ class ChatViewModel(
 
     companion object {
         const val MAX_LENGTH = 1000
+    }
+}
+
+// ================================================================== CR-41 blood pressure and blood sugar
+
+data class HealthState(
+    val isLoading: Boolean = true,
+    val readings: List<com.eldera.app.data.model.HealthReading> = emptyList(),
+    val latest: com.eldera.app.data.model.VitalsLatest = com.eldera.app.data.model.VitalsLatest(),
+    val saving: Boolean = false,
+    val errors: Map<String, String> = emptyMap(),
+    val errorMessage: String? = null,
+    val successMessage: String? = null,
+    /** Closes the "add" dialog after a successful save. */
+    val saved: Int = 0,
+)
+
+/** CR-41: readings of the elderly user themselves ([elderlyId] null) or of a relative / the person cared for. */
+class HealthViewModel(
+    private val elderlyId: Int?,
+    private val repository: com.eldera.app.data.repository.HealthRepository,
+) : ViewModel() {
+    private val _state = MutableStateFlow(HealthState())
+    val state: StateFlow<HealthState> = _state
+
+    init { load() }
+
+    fun load() {
+        viewModelScope.launch {
+            when (val r = repository.readings(elderlyId, 30)) {
+                is ApiResult.Success -> _state.update { it.copy(isLoading = false, readings = r.data.readings, latest = r.data.latest) }
+                is ApiResult.Failure -> _state.update { it.copy(isLoading = false, errorMessage = r.error.message) }
+            }
+        }
+    }
+
+    /** Blood pressure from the two typed numbers. */
+    fun addBloodPressure(systolic: String, diastolic: String, note: String?) {
+        val errors = buildMap {
+            val s = systolic.trim().toIntOrNull(); val d = diastolic.trim().toIntOrNull()
+            if (s == null || s !in 50..260) put("systolic", "Top number: 50 to 260")
+            if (d == null || d !in 30..160) put("diastolic", "Bottom number: 30 to 160")
+            if (s != null && d != null && isEmpty() && s <= d) put("systolic", "The top number must be bigger")
+        }
+        if (errors.isNotEmpty()) { _state.update { it.copy(errors = errors) }; return }
+        save(com.eldera.app.data.model.ReadingBody("blood_pressure", elderlyId, systolic = systolic.trim().toInt(),
+            diastolic = diastolic.trim().toInt(), note = note?.trim()?.takeIf { it.isNotEmpty() }))
+    }
+
+    fun addBloodSugar(sugar: String, context: String, note: String?) {
+        val v = sugar.trim().toIntOrNull()
+        if (v == null || v !in 20..600) { _state.update { it.copy(errors = mapOf("sugar" to "Blood sugar: 20 to 600")) }; return }
+        save(com.eldera.app.data.model.ReadingBody("blood_sugar", elderlyId, sugar = v, sugarContext = context,
+            note = note?.trim()?.takeIf { it.isNotEmpty() }))
+    }
+
+    fun clearErrors() = _state.update { it.copy(errors = emptyMap()) }
+
+    private fun save(body: com.eldera.app.data.model.ReadingBody) {
+        _state.update { it.copy(saving = true, errors = emptyMap(), errorMessage = null, successMessage = null) }
+        viewModelScope.launch {
+            when (val r = repository.add(body)) {
+                is ApiResult.Success -> { _state.update { it.copy(saving = false, successMessage = r.data.message, saved = it.saved + 1) }; load() }
+                is ApiResult.Failure -> _state.update { it.copy(saving = false, errors = r.error.fieldErrors, errorMessage = r.error.message) }
+            }
+        }
+    }
+
+    fun delete(readingId: Int) {
+        viewModelScope.launch {
+            when (val r = repository.delete(readingId)) {
+                is ApiResult.Success -> { _state.update { it.copy(successMessage = r.data) }; load() }
+                is ApiResult.Failure -> _state.update { it.copy(errorMessage = r.error.message) }
+            }
+        }
     }
 }
