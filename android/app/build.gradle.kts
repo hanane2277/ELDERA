@@ -20,8 +20,8 @@ android {
         minSdk = 26          // Android 8.0 (PSM 1 requirement)
         targetSdk = 37
         // Every APK given out gets a higher versionCode, so it installs over the previous one.
-        versionCode = 10
-        versionName = "1.0.0"
+        versionCode = 11
+        versionName = "1.0.1"
 
         // Backend address. The device's own 127.0.0.1:3000 is tunnelled to the PC's port 3000
         // with "adb reverse" (done automatically by the adbReverse task below), which works for
@@ -32,7 +32,9 @@ android {
             val f = rootProject.file("local.properties")
             if (f.exists()) f.inputStream().use { load(it) }
         }
-        val apiBaseUrl = localProps.getProperty("API_BASE_URL") ?: "http://127.0.0.1:3000/api/"
+        // CR-42: an APK for a phone gets the computer's Wi-Fi address: ./gradlew assembleRelease -PapiBaseUrl=http://192.168.1.20:3000/api/
+        // (it can still be changed on the phone: Login → "Server").
+        val apiBaseUrl = (project.findProperty("apiBaseUrl") as String?) ?: localProps.getProperty("API_BASE_URL") ?: "http://127.0.0.1:3000/api/"
         buildConfigField("String", "API_BASE_URL", "\"$apiBaseUrl\"")
         // Medicine reminders (CR-07): minutes between reminders. 15 in the app; for a quick manual test put
         // REMINDER_REPEAT_MINUTES=1 in android/local.properties.

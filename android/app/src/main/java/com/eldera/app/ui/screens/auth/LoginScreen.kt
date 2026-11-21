@@ -28,6 +28,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.runtime.remember
+import kotlinx.coroutines.launch
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.eldera.app.data.model.User
@@ -99,8 +102,57 @@ fun LoginScreen(
                         Text("Create an account", style = MaterialTheme.typography.labelLarge, color = Color(0xFF5E8F22))
                     }
                 }
+                ServerButton()
                 Spacer(Modifier.size(8.dp))
             }
         }
     }
+}
+
+/** CR-42: shows the server address; tap to change and test it (for a phone on any Wi-Fi). */
+@Composable
+private fun ServerButton() {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val current = remember { com.eldera.app.util.ServerConfig.baseUrl(context) }
+    var open by remember { androidx.compose.runtime.mutableStateOf(false) }
+    TextButton(onClick = { open = true }, modifier = Modifier.fillMaxWidth()) {
+        Text("Server: ${com.eldera.app.util.ServerConfig.display(current)}", style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+    if (!open) return
+    var text by remember { androidx.compose.runtime.mutableStateOf(com.eldera.app.util.ServerConfig.display(current)) }
+    var status by remember { androidx.compose.runtime.mutableStateOf<String?>(null) }
+    var testing by remember { androidx.compose.runtime.mutableStateOf(false) }
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    androidx.compose.material3.AlertDialog(
+        onDismissRequest = { open = false },
+        title = { Text("ELDERA server") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text("The address of the computer that runs the ELDERA server, e.g. 192.168.1.20 (port 3000 is added). " +
+                    "The phone and the computer must be on the same Wi-Fi.", style = MaterialTheme.typography.bodyMedium)
+                ElderaTextField(text, { text = it; status = null }, "Server address", keyboardType = KeyboardType.Uri)
+                status?.let { Text(it, style = MaterialTheme.typography.bodyMedium,
+                    color = if (it.startsWith("Connected")) Color(0xFF2E7D32) else MaterialTheme.colorScheme.error) }
+                TextButton(onClick = {
+                    val url = com.eldera.app.util.ServerConfig.normalise(text)
+                    if (url == null) { status = "Please write an address." } else {
+                        testing = true
+                        scope.launch {
+                            status = if (com.eldera.app.util.ServerConfig.test(url)) "Connected to the ELDERA server." else
+                                "Cannot reach ${com.eldera.app.util.ServerConfig.display(url)}. Check the address, the Wi-Fi and that the server is running."
+                            testing = false
+                        }
+                    }
+                }, enabled = !testing) { Text(if (testing) "Testing…" else "Test connection") }
+            }
+        },
+        confirmButton = {
+            androidx.compose.material3.Button(onClick = {
+                com.eldera.app.util.ServerConfig.normalise(text)?.let { com.eldera.app.util.ServerConfig.saveAndRestart(context, it) }
+                    ?: run { status = "Please write an address." }
+            }) { Text("Save") }
+        },
+        dismissButton = { TextButton(onClick = { open = false }) { Text("Cancel") } },
+    )
 }

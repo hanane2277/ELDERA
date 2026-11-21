@@ -1,11 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- RELEASE builds: HTTPS only, except the backend running on the student's own PC during the FYP demo
-     (reached as 127.0.0.1 through "adb reverse" on the emulator or a USB-connected phone).
-     A cloud deployment uses HTTPS and needs no exception. -->
+<!-- RELEASE builds (CR-42): during the FYP the ELDERA server runs on the student's own computer and is reached over the
+     local Wi-Fi by its address (e.g. 192.168.1.20 or 172.20.10.3), which changes from network to network and has no
+     HTTPS certificate. Android cannot list "any local address" here, so plain HTTP is allowed. A cloud deployment
+     would use HTTPS and switch this back to cleartextTrafficPermitted="false". -->
 <network-security-config>
-    <base-config cleartextTrafficPermitted="false" />
-    <domain-config cleartextTrafficPermitted="true">
-        <domain includeSubdomains="false">127.0.0.1</domain>
-        <domain includeSubdomains="false">localhost</domain>
-    </domain-config>
+    <base-config cleartextTrafficPermitted="true" />
 </network-security-config>

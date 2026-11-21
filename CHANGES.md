@@ -549,6 +549,23 @@ All 48 manual test steps of `docs/testing/SPRINT1_TEST_GUIDE.md` passed. Two usa
   - 27 backend tests: EP/BVA on every range limit, saving and listing, family alert, wellbeing factor, access for each
     role, 7 invalid inputs, "latest" by time, and removing a reading.
   - 1 Android test: the form limits.
+### CR-42 · APK 1.0.1 for a phone on Wi-Fi, no cable (22 Nov 2026)
+- **Student's request:** an APK that can be sent by Telegram and installed on a phone, with no cable to the laptop,
+  not even the first time.
+- **Server address on the phone:** the login screen shows "Server: http://…:3000". Tapping it lets the user:
+  - type the computer's Wi-Fi address (e.g. `192.168.1.20`; port 3000 and `/api` are added);
+  - **Test connection** (calls `/api/health`);
+  - **Save**, which restarts the app with the new address.
+
+  So the same APK works on any Wi-Fi. The address is kept on the phone (`ServerConfig`).
+- **Built-in address:** `./gradlew assembleRelease -PapiBaseUrl=http://<computer>:3000/api/`. APK 1.0.1 was built with
+  `172.20.10.3`, the laptop's address on 22 Nov.
+- **Release network rule:** plain HTTP is allowed, because the demo server on the student's computer has a local
+  address that changes and no HTTPS certificate. Android cannot allow "any local address" only. A cloud deployment
+  would use HTTPS and turn this off again. This replaces CR-32's "127.0.0.1 only" rule.
+- **Version:** versionCode 11 / 1.0.1. It is signed with the same key as 1.0.0, so it installs over it.
+- **Checked on the emulator:** with the address set to `172.20.10.3` and no `adb reverse`, Test connection, Save
+  (restart) and logging in all worked.
 
 ---
 

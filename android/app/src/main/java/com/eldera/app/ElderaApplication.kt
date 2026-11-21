@@ -9,7 +9,7 @@ class ElderaApplication : Application() {
 
     override fun onCreate() {
         super.onCreate()
-        container = AppContainer(this)
+        container = AppContainer(this, com.eldera.app.util.ServerConfig.baseUrl(this)) // CR-42
         container.start()
     }
 }
