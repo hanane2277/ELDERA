@@ -222,9 +222,6 @@ fun MyFamilyScreen(onBack: () -> Unit, onChat: (Int) -> Unit) {
     val speaker = LocalSpeaker.current
     val context = LocalContext.current
     var removing by remember { mutableStateOf<FamilyLink?>(null) }
-    LaunchedEffect(s.pending.size) {
-        s.pending.firstOrNull()?.let { speaker?.speak("${it.person.name}, your ${it.relationship.lowercase()}, would like to follow your care. Tap Yes or No.") }
-    }
 
     Scaffold(topBar = { ElderaTopBar("My Family", onBack) }) { padding ->
         when {

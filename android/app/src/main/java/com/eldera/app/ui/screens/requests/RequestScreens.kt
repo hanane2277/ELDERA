@@ -231,9 +231,6 @@ fun NewRequestScreen(companionship: Boolean, onBack: () -> Unit, onCreated: (Int
 
     LaunchedEffect(Unit) {
         if (s.location == null) askLocation()
-        // CR-29: the first question is read aloud when the form opens.
-        kotlinx.coroutines.delay(700)
-        speaker?.speak(if (companionship) SAY_COMPANION else SAY_SERVICE)
     }
     LaunchedEffect(s.createdRequestId) { s.createdRequestId?.let(onCreated) }
     LaunchedEffect(s.errorCount) { if (s.errorCount > 0) scroll.animateScrollTo(0) }
@@ -347,7 +344,7 @@ fun NewRequestScreen(companionship: Boolean, onBack: () -> Unit, onCreated: (Int
 
             PrimaryButton("Find a caregiver", {
                 // All good: read the request back first (CR-29). Otherwise submit() shows what is missing.
-                if (vm.validated().isEmpty()) { confirmSummary = true; speaker?.speak("${vm.summary()} Is this right?") } else vm.submit()
+                if (vm.validated().isEmpty()) confirmSummary = true else vm.submit()
             }, icon = Icons.Filled.Check)
             Spacer(Modifier.size(12.dp))
         }

@@ -87,7 +87,6 @@ fun openMap(context: Context, lat: Double, lng: Double, label: String) {
 @Composable
 fun SosConfirmDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
     val speaker = LocalSpeaker.current
-    LaunchedEffect(Unit) { speaker?.speak("Do you need help? Tap Yes, send help.") }
     androidx.compose.material3.AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text("Do you need help?", style = MaterialTheme.typography.headlineSmall) },
@@ -126,13 +125,6 @@ fun SosScreen(raise: Boolean, onBack: () -> Unit) {
     LaunchedEffect(Unit) {
         if (!raise) vm.showActive()
         else if (container.locationProvider.hasPermission()) send() else askLocation()
-    }
-    LaunchedEffect(s.phase, s.message) {
-        when (s.phase) {
-            SosPhase.ACTIVE -> s.message?.let { speaker?.speak(it) }
-            SosPhase.CANCELLED -> speaker?.speak("Your alert was cancelled. We told everybody you are safe.")
-            else -> Unit
-        }
     }
     LaunchedEffect(Unit) { container.realtime.notifications.collect { if (it.type == "sos_update") vm.refresh() } }
 

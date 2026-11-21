@@ -257,7 +257,7 @@ fun MedicationFormScreen(medicationId: Int?, elderlyId: Int?, onBack: () -> Unit
     val s by vm.state.collectAsStateWithLifecycle()
     val speaker = LocalSpeaker.current
     var pickTime by remember { mutableStateOf(false) }
-    LaunchedEffect(s.saved) { if (s.saved != null) { speaker?.speak(s.saved!!); onSaved() } }
+    LaunchedEffect(s.saved) { if (s.saved != null) onSaved() }
 
     val sayName = rememberVoiceInput("Say the name of the medicine") { vm.onName(it.replaceFirstChar { c -> c.uppercase() }) }
     val sayDose = rememberVoiceInput("Say how much to take") { vm.onDosage(it) }
@@ -280,7 +280,6 @@ fun MedicationFormScreen(medicationId: Int?, elderlyId: Int?, onBack: () -> Unit
                 QUICK_TIMES.forEach { (label, time) ->
                     TimeTile(label, time, selected = time in s.times, modifier = Modifier.weight(1f)) {
                         vm.toggleTime(time)
-                        if (time !in s.times) speaker?.speak("$label, ${displayTime(time)}")
                     }
                 }
             }

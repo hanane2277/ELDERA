@@ -367,6 +367,15 @@ All 48 manual test steps of `docs/testing/SPRINT1_TEST_GUIDE.md` passed. Two usa
   chips, tabs and pickers are light green. The Android system dialogs (e.g. the location permission) follow the
   phone's own theme and cannot be styled by the app.
 
+### CR-34 · No automatic reading aloud (21 Nov 2026)
+- **Student's request:** screens no longer start talking when they open. The user taps a speaker button when they need
+  something read. This changes CR-29, where the first question was read automatically.
+- **Removed:** the first question of the request form; the "Is this right?" summary; the SOS question and result;
+  the family link request on My Family; and the medicine form (saved message and picked times).
+- **Kept:** every speaker button, and the long press on picture tiles.
+- **Still automatic:** the medicine reminder that rings over the lock screen. It is an alarm rather than a screen the
+  user opens, so it reads the medicine once when it rings.
+
 ---
 
 ## C. Database changes (implemented in `database/init/01_schema.sql`, Sprint 1)
