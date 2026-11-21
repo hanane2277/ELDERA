@@ -170,3 +170,41 @@ describe('UC020 admin monitors requests', () => {
     expect((await request(app).get('/api/admin/requests').set(auth(family.token))).status).toBe(403);
   });
 });
+
+describe('CR-35 daily mood check-in', () => {
+  let elderly; let family;
+  beforeAll(async () => {
+    elderly = await registerAndLogin('elderly');
+    family = await registerAndLogin('family');
+    const { body } = await ask(family.token, elderly.user.username, 'Daughter');
+    await answer(elderly.token, body.link.linkId, 'approved');
+  });
+  const mood = (m, date = '2026-11-21') => request(app).post('/api/moods').set(auth(elderly.token)).send({ mood: m, date });
+
+  test('no answer yet -> null; "good" is saved and the family is told', async () => {
+    expect((await request(app).get('/api/moods/today?date=2026-11-21').set(auth(elderly.token))).body.checkin).toBeNull();
+    const res = await mood('good');
+    expect(res.status).toBe(200);
+    expect(res.body.checkin).toMatchObject({ mood: 'good', date: '2026-11-21' });
+    const [n] = await notificationsOf(family.user.userId, 'mood');
+    expect(n.message).toBe(`${elderly.user.name} feels good today.`);
+  });
+
+  test('the same face again tells nobody; changing to "not well" sends an alert; one answer per day', async () => {
+    await mood('good');
+    expect(await notificationsOf(family.user.userId, 'mood')).toHaveLength(1);
+    await mood('not_well');
+    const [alert] = await notificationsOf(family.user.userId, 'mood_alert');
+    expect(alert.title).toBe(`${elderly.user.name} is not feeling well`);
+    const today = await request(app).get('/api/moods/today?date=2026-11-21').set(auth(elderly.token));
+    expect(today.body.checkin.mood).toBe('not_well');
+    const dash = await request(app).get(`/api/family/elderly/${elderly.user.userId}/overview`).set(auth(family.token));
+    expect(dash.body.mood).toMatchObject({ mood: 'not_well', date: '2026-11-21' });
+  });
+
+  test('invalid mood or date -> 400; only elderly users check in -> 403', async () => {
+    expect((await mood('great')).status).toBe(400);
+    expect((await mood('good', '21/11/2026')).status).toBe(400);
+    expect((await request(app).post('/api/moods').set(auth(family.token)).send({ mood: 'good', date: '2026-11-21' })).status).toBe(403);
+  });
+});

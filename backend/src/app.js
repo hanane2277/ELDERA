@@ -35,6 +35,7 @@ app.use('/api/chat', require('./modules/chat/chat.routes'));
 const { links, family } = require('./modules/family/family.routes');
 app.use('/api/links', links);
 app.use('/api/family', family);
+app.use('/api/moods', require('./modules/mood/mood.routes').router);
 
 app.use(notFoundHandler);
 app.use(errorHandler);
