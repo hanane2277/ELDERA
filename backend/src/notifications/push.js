@@ -1,5 +1,6 @@
 // Firebase Cloud Messaging push (UC017, CR-11).
-// FCM is switched on only when FCM_SERVICE_ACCOUNT points to the Firebase service-account JSON file.
+// FCM is switched on only when FCM_SERVICE_ACCOUNT points to the Firebase service-account JSON file
+// (or FCM_SERVICE_ACCOUNT_JSON holds it, base64, on the online server).
 // Without it (development before the Firebase project exists, and the automated tests) pushes are skipped;
 // users still get every notification in the app (stored list + Socket.IO + local notification on the phone).
 const fs = require('fs');
@@ -12,9 +13,12 @@ let initialised = false;
 function getMessaging() {
   if (initialised) return messaging;
   initialised = true;
+  // CR-46: on the online server the key comes from the FCM_SERVICE_ACCOUNT_JSON variable (base64 of the JSON file),
+  // because the file itself is never uploaded. Locally it is still read from the file.
+  const inline = process.env.FCM_SERVICE_ACCOUNT_JSON;
   const file = env.fcm.serviceAccountPath;
-  if (!file) return null;
-  if (!fs.existsSync(file)) {
+  if (!inline && !file) return null;
+  if (!inline && !fs.existsSync(file)) {
     console.warn(`FCM disabled: service-account file not found at ${file}`);
     return null;
   }
@@ -22,7 +26,8 @@ function getMessaging() {
     // Loaded lazily (modular firebase-admin API) so the server starts quickly when FCM is not configured.
     const { initializeApp, cert } = require('firebase-admin/app');
     const { getMessaging: messagingFor } = require('firebase-admin/messaging');
-    const app = initializeApp({ credential: cert(JSON.parse(fs.readFileSync(file, 'utf8'))) }, 'eldera');
+    const json = inline ? Buffer.from(inline, 'base64').toString('utf8') : fs.readFileSync(file, 'utf8');
+    const app = initializeApp({ credential: cert(JSON.parse(json)) }, 'eldera');
     messaging = messagingFor(app);
   } catch (e) {
     console.warn(`FCM disabled: ${e.message}`);

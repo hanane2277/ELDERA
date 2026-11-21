@@ -605,6 +605,18 @@ All 48 manual test steps of `docs/testing/SPRINT1_TEST_GUIDE.md` passed. Two usa
 - The line is gone. The dialog to change and test the address (CR-42) is still there, but it is hidden: a
   **long press on the word "ELDERA"** at the top of the login screen opens it, e.g. if the server ever moves.
 - APK **1.0.4** (versionCode 14). Checked on the emulator: no Server line; the long press opens the dialog.
+### CR-46 · Online server complete: push, Iraq time, e-mail (22 Nov 2026)
+- **Push with the app closed (FCM)** now works on the online server.
+  - The Firebase key is stored as a Railway variable (`FCM_SERVICE_ACCOUNT_JSON`, base64), never in Git. `push.js`
+    reads it from there; locally it still reads the file.
+  - Checked: Zahra's "Not well" reached Sara's emulator as a phone notification while the app was in the background.
+- **Time zone:** the server runs on Iraq time (`TZ=Asia/Baghdad`). "Today", the mood day and the 12:00 "no news" limit
+  are now the users' local time. Before, the server used UTC, 3 hours behind.
+- **Forgot-password e-mail:** Railway's trial plan blocks SMTP, so `mailer.js` can send through **Brevo**'s HTTPS API
+  when `BREVO_API_KEY` is set. The sender is `MAIL_FROM`, a sender address verified in Brevo.
+  - Without the key the code is only written to the server log, as before.
+  - The student creates the free Brevo account and puts the key on Railway; the key is never in Git or in chat.
+- 261 backend tests passing.
 
 ---
 
