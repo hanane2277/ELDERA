@@ -30,6 +30,9 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import com.eldera.app.ui.components.IconSquare
+import com.eldera.app.ui.components.LineCardBorder
+import com.eldera.app.ui.components.lineCardColors
 import com.eldera.app.ui.components.ElderaScaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -88,8 +91,8 @@ private fun linksViewModel(): LinksViewModel {
 }
 
 @Composable
-private fun PersonCircle(picture: Int, size: Int = 56) {
-    Box(Modifier.size(size.dp).background(Color.White, CircleShape), contentAlignment = Alignment.Center) {
+private fun PersonCircle(picture: Int, size: Int = 56, background: Color = Color.White) {
+    Box(Modifier.size(size.dp).background(background, CircleShape), contentAlignment = Alignment.Center) {
         Image(painterResource(picture), null, Modifier.size((size * 0.72).dp))
     }
 }
@@ -159,10 +162,10 @@ private fun RelativeCard(l: FamilyLink, busy: Boolean, onOpen: () -> Unit, onRem
     Card(
         Modifier.fillMaxWidth().then(if (l.isApproved) Modifier.clickable(onClickLabel = "Open ${l.person.name}'s care", onClick = onOpen) else Modifier),
         shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(containerColor = if (l.isApproved) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant),
+        colors = lineCardColors(), border = LineCardBorder,
     ) {
         Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-            PersonCircle(R.drawable.pic_old_woman)
+            PersonCircle(R.drawable.pic_old_woman, background = MaterialTheme.colorScheme.primaryContainer)
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 Text(l.person.name, style = MaterialTheme.typography.titleMedium)
@@ -198,15 +201,16 @@ fun RelativesSummary(onLink: () -> Unit, onOpenRelative: (Int, String) -> Unit) 
             Card(
                 Modifier.fillMaxWidth().clickable(onClickLabel = "Open ${l.person.name}'s care") { onOpenRelative(l.person.userId, l.person.name) },
                 shape = RoundedCornerShape(20.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
+                colors = lineCardColors(), border = LineCardBorder,
             ) {
                 Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                    PersonCircle(R.drawable.pic_old_woman, 60)
+                    PersonCircle(R.drawable.pic_old_woman, 60, MaterialTheme.colorScheme.primaryContainer)
                     Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {
-                        Text(l.person.name, style = MaterialTheme.typography.titleLarge)
-                        Text("Tap to see today's care, medicines and alerts", style = MaterialTheme.typography.bodyMedium)
+                        Text(l.person.name, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+                        Text("Today's care, medicines and alerts", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
+                    Icon(painterResource(R.drawable.ic_line_chevron_right), contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         }
@@ -257,7 +261,7 @@ fun MyFamilyScreen(onBack: () -> Unit, onChat: (Int) -> Unit) {
                         style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 s.approved.forEach { l ->
-                    Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
+                    Card(shape = RoundedCornerShape(20.dp), colors = lineCardColors(), border = LineCardBorder) {
                         Column(Modifier.fillMaxWidth().padding(14.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 PersonCircle(R.drawable.pic_woman)
@@ -317,7 +321,7 @@ fun FamilyDashboardScreen(
             ) {
                 // ---- who
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    PersonCircle(R.drawable.pic_old_woman, 64)
+                    PersonCircle(R.drawable.pic_old_woman, 64, MaterialTheme.colorScheme.primaryContainer)
                     Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {
                         Text(o.elderly.name, style = MaterialTheme.typography.titleLarge)
@@ -334,7 +338,9 @@ fun FamilyDashboardScreen(
                     Card(Modifier.fillMaxWidth().clickable(onClickLabel = "Open the alert") { onAlert(a.alertId) },
                         shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = SosRed)) {
                         Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                            PersonCircle(R.drawable.pic_ambulance, 54)
+                            Box(Modifier.size(54.dp).background(Color.White, RoundedCornerShape(16.dp)), contentAlignment = Alignment.Center) {
+                                Image(painterResource(R.drawable.pic_sos), null, Modifier.size(42.dp))
+                            }
                             Spacer(Modifier.width(12.dp))
                             Column {
                                 Text("Emergency alert is on", color = Color.White, style = MaterialTheme.typography.titleMedium)
@@ -348,13 +354,13 @@ fun FamilyDashboardScreen(
                 TodayMood(o.mood, o.elderly.name.substringBefore(' '))
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     SummaryCard(
-                        Modifier.weight(1f), R.drawable.pic_pill, "Medicines today",
+                        Modifier.weight(1f), R.drawable.ic_line_pill, "Medicines today",
                         if (o.medicinesToday.doses == 0) "None" else "${o.medicinesToday.taken} of ${o.medicinesToday.doses} taken",
                         if (o.medicinesToday.missed > 0) "${o.medicinesToday.missed} missed" else null, onMedicines,
                     )
                     val next = o.nextRequest
                     SummaryCard(
-                        Modifier.weight(1f), R.drawable.pic_calendar, "Next care visit",
+                        Modifier.weight(1f), R.drawable.ic_line_calendar_event, "Next care visit",
                         next?.title ?: "None planned",
                         next?.let { "${formatWhen(it.scheduledAt)} · ${it.statusLabel}" },
                         next?.let { { onRequest(it.requestId) } },
@@ -409,10 +415,11 @@ private fun SummaryCard(modifier: Modifier, picture: Int, title: String, value: 
     Card(
         modifier.then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier),
         shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+        colors = lineCardColors(), border = LineCardBorder,
     ) {
         Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Image(painterResource(picture), null, Modifier.size(36.dp))
+            IconSquare(picture, 44.dp)
+            Spacer(Modifier.size(2.dp))
             Text(title, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Text(value, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
             extra?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = if (it.endsWith("missed")) SosRed else MaterialTheme.colorScheme.onSurfaceVariant) }
@@ -423,14 +430,14 @@ private fun SummaryCard(modifier: Modifier, picture: Int, title: String, value: 
 @Composable
 private fun UpdateRow(u: ElderlyUpdate, onClick: () -> Unit) {
     val (picture, color) = when (u.kind) {
-        "sos" -> R.drawable.pic_sos to (if (u.status == "active") SosRed else SuccessGreen)
-        "medication" -> R.drawable.pic_pill to (if (u.status == "taken") SuccessGreen else SosRed)
-        else -> R.drawable.pic_clipboard to statusColor(RequestStatus.from(u.status))
+        "sos" -> R.drawable.ic_line_urgent to (if (u.status == "active") SosRed else SuccessGreen)
+        "medication" -> R.drawable.ic_line_pill to (if (u.status == "taken") SuccessGreen else SosRed)
+        else -> R.drawable.ic_line_clipboard_list to statusColor(RequestStatus.from(u.status))
     }
     Card(Modifier.fillMaxWidth().clickable(onClickLabel = "Details", onClick = onClick), shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
+        colors = lineCardColors(), border = LineCardBorder) {
         Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Image(painterResource(picture), null, Modifier.size(36.dp))
+            IconSquare(picture, 44.dp, tint = if (u.kind == "request") MaterialTheme.colorScheme.primary else color)
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 Text(u.title, style = MaterialTheme.typography.titleSmall)

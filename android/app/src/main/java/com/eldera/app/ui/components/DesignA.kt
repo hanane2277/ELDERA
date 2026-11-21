@@ -100,6 +100,25 @@ fun ChoiceTile(
     }
 }
 
+/** Design-A card look (CR-37): white with a thin green-grey border, used on every role's pages. */
+val LineCardBorder = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFE3E8DA))
+
+@Composable
+fun lineCardColors() = androidx.compose.material3.CardDefaults.cardColors(containerColor = Color.White)
+
+/** A line icon in a light-green rounded square (design A). */
+@Composable
+fun IconSquare(
+    @DrawableRes icon: Int,
+    size: androidx.compose.ui.unit.Dp = 52.dp,
+    tint: Color = LocalElderaPalette.current.primary,
+    background: Color = LocalElderaPalette.current.primaryContainer,
+) {
+    Box(Modifier.size(size).background(background, RoundedCornerShape(size * 0.3f)), contentAlignment = Alignment.Center) {
+        Icon(painterResource(icon), contentDescription = null, tint = tint, modifier = Modifier.size(size * 0.55f))
+    }
+}
+
 /** Very faint decorative circles behind a screen (login, dashboards — CR-33 / CR-35). */
 @Composable
 fun SoftCircles(modifier: Modifier = Modifier) {

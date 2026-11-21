@@ -186,20 +186,20 @@ fun CaregiverHomeScreen(
 
 @Composable
 private fun CaregiverSummary(u: User) {
-    Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)) {
-        Row(Modifier.fillMaxWidth().padding(18.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
-            SummaryItem(u.ratingAvg?.let { "%.1f".format(it) } ?: "New", "Rating", Icons.Filled.Star)
-            SummaryItem("${u.experienceYears ?: 0} yrs", "Experience", Icons.Filled.AccountCircle)
-            SummaryItem(if (u.isAvailable == true) "Yes" else "No", "Available", Icons.Filled.Info)
+    Card(shape = RoundedCornerShape(20.dp), colors = com.eldera.app.ui.components.lineCardColors(), border = com.eldera.app.ui.components.LineCardBorder) {
+        Row(Modifier.fillMaxWidth().padding(vertical = 18.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
+            SummaryItem(u.ratingAvg?.let { "%.1f".format(it) } ?: "New", "Rating", R.drawable.ic_line_star)
+            SummaryItem("${u.experienceYears ?: 0} yrs", "Experience", R.drawable.ic_line_briefcase)
+            SummaryItem(if (u.isAvailable == true) "Yes" else "No", "Available", R.drawable.ic_line_user_check)
         }
     }
 }
 
 @Composable
-private fun SummaryItem(value: String, label: String, icon: androidx.compose.ui.graphics.vector.ImageVector) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-        Text(value, style = MaterialTheme.typography.titleMedium)
+private fun SummaryItem(value: String, label: String, icon: Int) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        com.eldera.app.ui.components.IconSquare(icon, 48.dp)
+        Text(value, style = MaterialTheme.typography.titleMedium, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
         Text(label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
@@ -219,7 +219,8 @@ private fun ApprovalStatusScreen(
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Icon(if (rejected) Icons.Filled.Warning else Icons.Filled.Refresh, contentDescription = null, tint = color, modifier = Modifier.size(80.dp))
+        com.eldera.app.ui.components.IconSquare(if (rejected) R.drawable.ic_line_alert_triangle else R.drawable.ic_line_hourglass, 120.dp,
+            tint = color, background = color.copy(alpha = 0.12f))
         Spacer(Modifier.size(16.dp))
         Text(
             if (rejected) "Application not approved" else "Waiting for approval",
@@ -275,6 +276,7 @@ fun FamilyHomeScreen(
                 TileSpec("Notifications", R.drawable.ic_line_bell, if (live.unread > 0) "${live.unread} new" else "Alerts and updates", null, onClick = onNotifications),
                 TileSpec("Chat", R.drawable.ic_line_message_circle, chatSubtitle(live.unreadChats, "Your relative and their caregivers"), null, badge = live.unreadChats, onClick = onChat),
             ),
+            readAloud = false, // CR-37: family members and caregivers read for themselves; speakers are for elderly users
         )
     }
 }

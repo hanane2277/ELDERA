@@ -351,9 +351,7 @@ private fun AdminRequestRow(r: com.eldera.app.data.model.ServiceRequest, onClick
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
     ) {
         Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-            androidx.compose.foundation.Image(
-                androidx.compose.ui.res.painterResource(com.eldera.app.ui.screens.requests.requestPicture(r)), null, Modifier.size(40.dp),
-            )
+            com.eldera.app.ui.components.IconSquare(com.eldera.app.ui.screens.requests.requestIcon(r), 44.dp)
             Spacer(Modifier.size(12.dp))
             Column(Modifier.weight(1f)) {
                 Text("#${r.requestId} · ${r.title}", style = MaterialTheme.typography.titleSmall)

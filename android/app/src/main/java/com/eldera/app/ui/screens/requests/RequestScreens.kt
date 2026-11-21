@@ -80,6 +80,8 @@ import com.eldera.app.ui.components.InfoRow
 import com.eldera.app.ui.components.LoadingBox
 import com.eldera.app.ui.components.MessageBanner
 import com.eldera.app.ui.components.ChoiceTile
+import com.eldera.app.ui.components.LineCardBorder
+import com.eldera.app.ui.components.lineCardColors
 import com.eldera.app.ui.components.PrimaryButton
 import com.eldera.app.ui.components.SecondaryButton
 import com.eldera.app.ui.components.StatusChip
@@ -154,6 +156,19 @@ fun activityPicture(activity: String?): Int = when (activity) {
 @DrawableRes
 fun requestPicture(r: ServiceRequest): Int = if (r.isCompanionship) activityPicture(r.activity) else categoryPicture(r.serviceCategory)
 
+/** Line icon for a request: its service type or companionship activity (CR-37). */
+@DrawableRes
+fun requestIcon(r: ServiceRequest): Int = if (r.isCompanionship) activityIcon(r.activity) else categoryIcon(r.serviceCategory)
+
+@DrawableRes
+fun statusIcon(s: RequestStatus): Int = when (s) {
+    RequestStatus.PENDING, RequestStatus.RECOMMENDED -> R.drawable.ic_line_hourglass
+    RequestStatus.ASSIGNED -> R.drawable.ic_line_check
+    RequestStatus.IN_PROGRESS -> R.drawable.ic_line_heart_handshake
+    RequestStatus.COMPLETED -> R.drawable.ic_line_star
+    RequestStatus.CANCELLED -> R.drawable.ic_line_alert_triangle
+}
+
 @DrawableRes
 fun statusPicture(s: RequestStatus): Int = when (s) {
     RequestStatus.PENDING, RequestStatus.RECOMMENDED -> R.drawable.pic_hourglass
@@ -180,14 +195,9 @@ fun statusText(r: ServiceRequest, caregiverView: Boolean): String = when (r.stat
     RequestStatus.CANCELLED -> "This request was cancelled."
 }
 
-/** Big picture in a round pale circle, used on cards. */
+/** A line icon in a light-green rounded square, used on cards and empty pages (CR-37). */
 @Composable
-internal fun RoundPicture(@DrawableRes picture: Int, size: Int = 64) {
-    Box(
-        Modifier.size(size.dp).background(Color.White, CircleShape),
-        contentAlignment = Alignment.Center,
-    ) { Image(painterResource(picture), contentDescription = null, modifier = Modifier.size((size * 0.7).dp)) }
-}
+internal fun RoundPicture(@DrawableRes icon: Int, size: Int = 64) = com.eldera.app.ui.components.IconSquare(icon, size.dp)
 
 @Composable
 private fun SectionTitle(text: String, error: String? = null, spoken: String? = null) {
@@ -364,7 +374,7 @@ fun NewRequestScreen(companionship: Boolean, onBack: () -> Unit, onCreated: (Int
 
     if (confirmSummary) {
         SummaryDialog(
-            picture = if (companionship) activityPicture(s.activity) else categoryPicture(s.category?.apiValue),
+            picture = if (companionship) activityIcon(s.activity) else categoryIcon(s.category?.apiValue),
             summary = vm.summary(),
             onListen = { speaker?.speak("${vm.summary()} Is this right?") },
             onConfirm = { confirmSummary = false; speaker?.stop(); vm.submit() },
@@ -438,7 +448,7 @@ fun RecommendationsScreen(requestId: Int, onBack: () -> Unit, onDone: (Int) -> U
                 Modifier.fillMaxSize().padding(padding).padding(24.dp),
                 verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                RoundPicture(R.drawable.pic_hourglass, 120)
+                RoundPicture(R.drawable.ic_line_hourglass, 120)
                 Spacer(Modifier.size(16.dp))
                 Text(s.message ?: RecommendationsViewModel.NO_CAREGIVER, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
                 s.errorMessage?.let { Spacer(Modifier.size(12.dp)); MessageBanner(it, isError = true) }
@@ -550,7 +560,7 @@ fun RequestListScreen(mode: RequestListMode, onBack: () -> Unit, onOpen: (Int) -
                 Modifier.fillMaxSize().padding(padding).padding(28.dp),
                 verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                RoundPicture(if (mode == RequestListMode.OFFERS) R.drawable.pic_bell else R.drawable.pic_clipboard, 120)
+                RoundPicture(if (mode == RequestListMode.OFFERS) R.drawable.ic_line_bell else R.drawable.ic_line_clipboard_list, 120)
                 Spacer(Modifier.size(16.dp))
                 Text(
                     when (mode) {
@@ -579,10 +589,10 @@ private fun RequestCard(r: ServiceRequest, caregiverView: Boolean, onClick: () -
     Card(
         modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
         shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+        colors = lineCardColors(), border = LineCardBorder,
     ) {
         Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-            RoundPicture(requestPicture(r))
+            RoundPicture(requestIcon(r), 56)
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(r.title, style = MaterialTheme.typography.titleMedium)
@@ -593,7 +603,7 @@ private fun RequestCard(r: ServiceRequest, caregiverView: Boolean, onClick: () -
                 Spacer(Modifier.size(4.dp))
                 StatusChip(if (caregiverView && status == RequestStatus.RECOMMENDED) "Waiting for your answer" else status.label, statusColor(status))
             }
-            Image(painterResource(statusPicture(status)), contentDescription = null, modifier = Modifier.size(34.dp))
+            Icon(painterResource(R.drawable.ic_line_chevron_right), contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
@@ -631,7 +641,7 @@ fun RequestDetailScreen(
                 s.errorMessage?.let { MessageBanner(it, isError = true) }
                 val status = r.statusEnum
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    RoundPicture(requestPicture(r), 80)
+                    RoundPicture(requestIcon(r), 80)
                     Spacer(Modifier.width(14.dp))
                     Column {
                         Text(r.title, style = MaterialTheme.typography.titleLarge)
@@ -640,16 +650,16 @@ fun RequestDetailScreen(
                 }
                 Card(shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = statusColor(status).copy(alpha = 0.10f))) {
                     Row(Modifier.fillMaxWidth().padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Image(painterResource(statusPicture(status)), contentDescription = null, modifier = Modifier.size(40.dp))
+                        com.eldera.app.ui.components.IconSquare(statusIcon(status), 44.dp, tint = statusColor(status), background = Color.White)
                         Spacer(Modifier.width(12.dp))
                         Text(statusText(r, caregiverView), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
-                        if (!caregiverView) {
+                        if (!caregiverView && !readOnly) {
                             val speaker = LocalSpeaker.current
                             SpeakButton(44) { speaker?.speak("${r.title}. ${formatWhen(r.scheduledAt)}. ${statusText(r, false)}") }
                         }
                     }
                 }
-                Card(shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
+                Card(shape = RoundedCornerShape(18.dp), colors = lineCardColors(), border = LineCardBorder) {
                     Column(Modifier.fillMaxWidth().padding(16.dp)) {
                         InfoRow("When", formatWhen(r.scheduledAt))
                         InfoRow("How long", formatDuration(r.durationMinutes))
@@ -761,7 +771,7 @@ fun AvailabilityScreen(onBack: () -> Unit) {
         ) {
             s.successMessage?.let { MessageBanner(it, isError = false) }
             s.errorMessage?.let { MessageBanner(it, isError = true) }
-            RoundPicture(if (available) R.drawable.pic_check else R.drawable.pic_hourglass, 140)
+            RoundPicture(if (available) R.drawable.ic_line_user_check else R.drawable.ic_line_hourglass, 140)
             Text(if (available) "You are available" else "You are not available", style = MaterialTheme.typography.headlineSmall)
             Text(
                 if (available) "Elderly users within 10 km can choose you. Your location is shared only to find requests near you."

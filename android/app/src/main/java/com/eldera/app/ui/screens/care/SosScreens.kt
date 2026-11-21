@@ -463,7 +463,8 @@ fun SosAlertScreen(alertId: Int, onBack: () -> Unit) {
             ) {
                 s.successMessage?.let { MessageBanner(it, isError = false) }
                 s.errorMessage?.let { MessageBanner(it, isError = true) }
-                Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = if (a.isActive) SosRed else MaterialTheme.colorScheme.surfaceVariant)) {
+                Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = if (a.isActive) SosRed else Color.White),
+                    border = if (a.isActive) null else BorderStroke(1.dp, Color(0xFFE3E8DA))) {
                     Row(Modifier.fillMaxWidth().padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
                         Box(Modifier.size(64.dp).background(Color.White, RoundedCornerShape(18.dp)), contentAlignment = Alignment.Center) {
                             Image(painterResource(R.drawable.pic_sos), null, Modifier.size(50.dp))
@@ -477,7 +478,8 @@ fun SosAlertScreen(alertId: Int, onBack: () -> Unit) {
                     }
                 }
                 StatusChip(statusLabel(a), if (a.isActive) SosRed else SuccessGreen)
-                Card(shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
+                Card(shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = Color.White),
+                    border = BorderStroke(1.dp, Color(0xFFE3E8DA))) {
                     Column(Modifier.fillMaxWidth().padding(16.dp)) {
                         InfoRow("Where", a.address ?: "Location not available")
                         a.elderly.phoneNumber?.let { InfoRow("Phone", it) }
@@ -517,7 +519,7 @@ fun ActiveAlertBanner(alert: SosAlert, forElderly: Boolean, onOpen: () -> Unit) 
     ) {
         Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(54.dp).background(Color.White, RoundedCornerShape(16.dp)), contentAlignment = Alignment.Center) {
-                Image(painterResource(R.drawable.pic_ambulance), null, Modifier.size(42.dp))
+                Image(painterResource(R.drawable.pic_sos), null, Modifier.size(42.dp))
             }
             Spacer(Modifier.width(12.dp))
             Column {

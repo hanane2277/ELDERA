@@ -418,6 +418,32 @@ All 48 manual test steps of `docs/testing/SPRINT1_TEST_GUIDE.md` passed. Two usa
   green line icon.
 - **Tests:** 1 backend test for the preview (221 in total) and 1 Android test for the hold screen.
 
+### CR-37 · Caregiver and family pages match the elderly design; no speakers for them (21 Nov 2026)
+- **Student's request:** fix everything on the caregiver and family pages so they look like the elderly user's pages,
+  and remove the read-aloud speakers for these two roles.
+- **No speakers for caregivers and family members:** they read for themselves.
+  - The family dashboard rows show a `>` arrow instead of a speaker, like the caregiver dashboard.
+  - The request details page shows the speaker only to the elderly user who made the request.
+  - Speakers stay everywhere on the elderly user's pages (CR-23, CR-34).
+- **Same look as the elderly pages (design A):**
+  - Cards are white with a thin border. Objects are shown as green line icons in light-green squares, not 3D pictures.
+  - Pictures of people stay, as on the elderly SOS pages.
+- **Changes per page:**
+  - Caregiver dashboard summary (rating, experience, availability), with star, briefcase and person-with-tick icons.
+  - The "waiting for approval" page.
+  - Availability.
+  - New Requests and My Schedule list rows (with a `>` arrow), and the request details page.
+  - Family relative card (with a `>` arrow).
+  - Zahra's page:
+    - "Medicines today" and "Next care visit" cards;
+    - the "Last 14 days" list (SOS, medicine and request icons tinted by status);
+    - the red active-SOS card, which uses the same SOS picture as the elderly SOS card.
+  - The helper's emergency alert page and dashboard alert banner.
+  - The administrator's request rows.
+- The elderly user's "My Requests" list is built from the same code, so it gets the same rows. The rows match the line
+  icons of the request form.
+- New Tabler line icons: star, briefcase, hourglass, alert-triangle.
+
 ---
 
 ## C. Database changes (implemented in `database/init/01_schema.sql`, Sprint 1)
