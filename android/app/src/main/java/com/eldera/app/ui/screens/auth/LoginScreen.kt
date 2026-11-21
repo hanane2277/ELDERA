@@ -30,6 +30,8 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.runtime.remember
 import kotlinx.coroutines.launch
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -53,6 +55,8 @@ fun LoginScreen(
     val vm = elderaViewModel { LoginViewModel(it.authRepository) }
     val state by vm.state.collectAsStateWithLifecycle()
     val palette = LocalElderaPalette.current
+    var serverOpen by remember { androidx.compose.runtime.mutableStateOf(false) }
+    if (serverOpen) ServerDialog { serverOpen = false }
 
     LaunchedEffect(state.loggedInUser) { state.loggedInUser?.let(onLoggedIn) }
 
@@ -68,7 +72,11 @@ fun LoginScreen(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Column(Modifier.weight(1f)) {
-                    Text("ELDERA", style = MaterialTheme.typography.headlineLarge, color = palette.onHeader)
+                    // CR-45: a long press on the name opens the server address (hidden; normal users never need it).
+                    Text("ELDERA", style = MaterialTheme.typography.headlineLarge, color = palette.onHeader,
+                        modifier = Modifier.pointerInput(Unit) {
+                            detectTapGestures(onLongPress = { serverOpen = true })
+                        })
                     Text("Care and company,\nright at your home.", style = MaterialTheme.typography.bodyLarge, color = palette.onHeader.copy(alpha = 0.9f))
                 }
                 ElderaPortrait(size = 120.dp)
@@ -102,30 +110,23 @@ fun LoginScreen(
                         Text("Create an account", style = MaterialTheme.typography.labelLarge, color = Color(0xFF5E8F22))
                     }
                 }
-                ServerButton()
                 Spacer(Modifier.size(8.dp))
             }
         }
     }
 }
 
-/** CR-42: shows the server address; tap to change and test it (for a phone on any Wi-Fi). */
+/** CR-42 / CR-45: change and test the server address (opened by a long press on "ELDERA"). */
 @Composable
-private fun ServerButton() {
+private fun ServerDialog(onClose: () -> Unit) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val current = remember { com.eldera.app.util.ServerConfig.baseUrl(context) }
-    var open by remember { androidx.compose.runtime.mutableStateOf(false) }
-    TextButton(onClick = { open = true }, modifier = Modifier.fillMaxWidth()) {
-        Text("Server: ${com.eldera.app.util.ServerConfig.display(current)}", style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant)
-    }
-    if (!open) return
     var text by remember { androidx.compose.runtime.mutableStateOf(com.eldera.app.util.ServerConfig.display(current)) }
     var status by remember { androidx.compose.runtime.mutableStateOf<String?>(null) }
     var testing by remember { androidx.compose.runtime.mutableStateOf(false) }
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     androidx.compose.material3.AlertDialog(
-        onDismissRequest = { open = false },
+        onDismissRequest = onClose,
         title = { Text("ELDERA server") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -153,6 +154,6 @@ private fun ServerButton() {
                     ?: run { status = "Please write an address." }
             }) { Text("Save") }
         },
-        dismissButton = { TextButton(onClick = { open = false }) { Text("Cancel") } },
+        dismissButton = { TextButton(onClick = onClose) { Text("Cancel") } },
     )
 }

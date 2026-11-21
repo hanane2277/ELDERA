@@ -1,8 +1,8 @@
 # ساخت APK نهایی (Release)
 
 ## نسخه‌ی فعلی
-- **فایل:** `dist/ELDERA-1.0.3.apk`
-- **نسخه:** `versionName 1.0.3`، `versionCode 13` (CR-43, CR-44)
+- **فایل:** `dist/ELDERA-1.0.4.apk`
+- **نسخه:** `versionName 1.0.4`، `versionCode 14` (CR-43 تا CR-45)
 - **سرور:** سرور آنلاین `https://api-production-9d0c289e.up.railway.app`. فقط APK را بفرستید و نصب کنید؛ با هر اینترنتی کار می‌کند و لپ‌تاپ لازم نیست.
 - **به‌روز کردن سرور آنلاین بعد از تغییر backend:** در پوشه `backend` بزنید `railway up --service api`.
 - **امضا:** امضاشده با کلید Release پروژه (`CN=ELDERA, OU=FYP, O=QIU, C=IQ`)
@@ -32,7 +32,7 @@
    - اگر Play Protect هشدار داد: **Install anyway**. دلیلش این است که اپ از Play Store نیامده.
 2. لپ‌تاپ و گوشی باید روی **یک Wi-Fi** باشند (یا لپ‌تاپ به hotspot همان گوشی وصل باشد). Docker و backend
    (`npm start`) روی لپ‌تاپ روشن باشند.
-3. در صفحه Login پایین صفحه روی **«Server: …»** بزنید.
+3. در صفحه Login **روی کلمه «ELDERA» بالای صفحه انگشت را نگه دارید** (long press) تا پنجره Server باز شود.
    - آدرس Wi-Fi لپ‌تاپ را بنویسید. اگر عوض شده باشد، با دستور `ipconfig` روی لپ‌تاپ پیدا کنید (خط IPv4 Address زیر Wi-Fi).
    - **Test connection** بزنید. اگر «Connected» آمد، **Save** بزنید. اپ یک بار بسته و باز می‌شود.
 4. اگر Test connection وصل نشد، احتمالاً Windows Firewall جلوی پورت ۳۰۰۰ را گرفته. یک بار در **PowerShell با Run as administrator** بزنید:
@@ -41,7 +41,7 @@
    ```
 
 ## وصل شدن به سرور
-- **روی گوشی:** صفحه Login → «Server». آدرس روی خود گوشی ذخیره می‌شود و برای Wi-Fi جدید APK جدید لازم نیست.
+- **روی گوشی:** صفحه Login → long press روی «ELDERA» (CR-45). آدرس روی خود گوشی ذخیره می‌شود و برای Wi-Fi جدید APK جدید لازم نیست.
 - **ساخت APK با آدرس دیگر:** `.\gradlew.bat assembleRelease -PapiBaseUrl=http://192.168.1.20:3000/api/`
 - **Emulator:** آدرس پیش‌فرض نسخه debug همان `127.0.0.1` است و `adb reverse` خودکار انجام می‌شود.
 - **امنیت:** سرور نمایشی روی لپ‌تاپ HTTPS ندارد، برای همین نسخه Release اتصال HTTP را قبول می‌کند. اگر سرور روی اینترنت (cloud) برود، باید HTTPS شود و این اجازه برداشته شود.

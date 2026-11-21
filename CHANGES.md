@@ -599,6 +599,12 @@ All 48 manual test steps of `docs/testing/SPRINT1_TEST_GUIDE.md` passed. Two usa
 - **Checked:** on the emulator with the app language set to Persian (`fa-IR`), the login screen looks the same as in
   English.
 - APK **1.0.3** (versionCode 13), on the online server.
+### CR-45 · Server address hidden (APK 1.0.4) (22 Nov 2026)
+- **Student's request:** remove the "Server: …" line under the login form. Since CR-43 everyone uses the online
+  server, so ordinary users never need it.
+- The line is gone. The dialog to change and test the address (CR-42) is still there, but it is hidden: a
+  **long press on the word "ELDERA"** at the top of the login screen opens it, e.g. if the server ever moves.
+- APK **1.0.4** (versionCode 14). Checked on the emulator: no Server line; the long press opens the dialog.
 
 ---
 
