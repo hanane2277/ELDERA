@@ -82,6 +82,38 @@ class CareViewModelsTest {
         assertEquals(SosPhase.ACTIVE, vm.state.value.phase)
     }
 
+    @Test fun `CR-40 no internet - the alert goes out as a text message, other errors do not`() {
+        val repo = FakeSosRepository().apply { raiseResult = ApiResult.Failure(AppError.network) }
+        var texted: Pair<GeoPoint?, String?>? = null
+        val vm = SosViewModel(repo) { loc, place -> texted = loc to place; com.eldera.app.util.SmsOutcome(true, "07709998888", "John") }
+        vm.prepare()
+        vm.onLocation(GeoPoint(35.56, 45.43), "5 Salim Street")
+        vm.raise()
+        assertEquals(SosPhase.OFFLINE, vm.state.value.phase)
+        assertEquals(GeoPoint(35.56, 45.43) to "5 Salim Street", texted)
+        assertEquals("John", vm.state.value.sms?.contactName)
+        // "Try again with internet" works once the server answers again.
+        repo.raiseResult = FakeSosRepository().raiseResult
+        vm.raise()
+        assertEquals(SosPhase.ACTIVE, vm.state.value.phase)
+
+        val server = FakeSosRepository().apply { raiseResult = ApiResult.Failure(AppError.unknown(500)) }
+        var called = false
+        val vm2 = SosViewModel(server) { _, _ -> called = true; com.eldera.app.util.SmsOutcome(true) }
+        vm2.raise(null)
+        assertEquals(SosPhase.READY, vm2.state.value.phase) // the server answered with an error: no SMS
+        assertFalse(called)
+    }
+
+    @Test fun `CR-40 the emergency text has the name, the place and a map link`() {
+        val text = com.eldera.app.util.EmergencySms.message("Zahra Ahmed", GeoPoint(35.561712, 45.432911), "5 Salim Street")
+        assertEquals("EMERGENCY (ELDERA): Zahra Ahmed needs help now. Place: 5 Salim Street. " +
+            "Map: https://maps.google.com/?q=35.56171,45.43291 Please call or go there. (Sent by SMS: no internet.)", text)
+        assertTrue(text.length <= 2 * 153) // at most two SMS
+        assertEquals("EMERGENCY (ELDERA): Zahra Ahmed needs help now. Please call or go there. (Sent by SMS: no internet.)",
+            com.eldera.app.util.EmergencySms.message("Zahra Ahmed", null, null))
+    }
+
     @Test fun `helper marks the alert as handled`() {
         val vm = SosAlertViewModel(7, FakeSosRepository())
         vm.load(); vm.resolve()

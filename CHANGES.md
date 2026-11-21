@@ -471,7 +471,7 @@ All 48 manual test steps of `docs/testing/SPRINT1_TEST_GUIDE.md` passed. Two usa
     | Medicines | 25 | missed doses ÷ due doses in the last 3 days |
     | SOS | 15 | alerts in the last 7 days that were not cancelled ÷ 2 (a false alarm does not count) |
     | App use | 15 | < 24 h since last use = 0, 24–48 h = 0.5, more = 1 |
-    | Health | 15 | blood pressure / sugar readings out of range ÷ readings, last 3 days (CR-40) |
+    | Health | 15 | blood pressure / sugar readings out of range ÷ readings, last 3 days (CR-41) |
 
   - Levels: **low** below 30, **medium** 30–59, **high** 60 and above.
   - Each non-zero factor gives a sentence for the family, for example 'Said "Not well" on 3 of the last 3 days' or
@@ -498,6 +498,28 @@ All 48 manual test steps of `docs/testing/SPRINT1_TEST_GUIDE.md` passed. Two usa
   - the model, with BVA on the level limits 29/30 and 59/60 and on 24 h of inactivity;
   - the data, the alerts once a day and rising, the false alarm, the last-activity record;
   - the "no news" limit at 12:00, and the background job.
+
+### CR-40 · Offline SOS by text message (22 Nov 2026)
+- **Problem:** SOS needs the internet. With no internet (no data, a weak signal, or the server down) the alert never
+  arrived, which is exactly when help is needed most.
+- **Now:** when the alert cannot reach the server, the phone sends a normal **SMS to the elderly user's emergency
+  contact**. SMS works without mobile data.
+  - The text has the name, the place and a map link, e.g. "EMERGENCY (ELDERA): Zahra Ahmed needs help now. Place:
+    Sulaymaniyah. Map: https://maps.google.com/?q=35.56170,45.43290 Please call or go there. (Sent by SMS: no
+    internet.)"
+  - The text is short enough for at most two SMS.
+- **Permission:** the app asks for SMS permission when the SOS screen opens, after location, and only if there is an
+  emergency contact. Without the permission, the messages app opens with the text ready and the user presses Send.
+- **Only for "no internet":** if the server answers with an error, the hold screen comes back as before, because the
+  server is working and the user can try again. Nothing is sent twice.
+- **Result page:**
+  - "Text message sent" with the contact's number;
+  - a red "Call my emergency contact" button;
+  - "Try again with internet", which sends the normal alert to everybody once the connection is back.
+- **Tests:** 2 Android tests:
+  - the fallback happens only on a network error, and retrying works afterwards;
+  - the text, with and without a place.
+- **On the emulator:** with the server connection cut, holding SOS put the SMS in the phone's Sent box.
 
 ---
 

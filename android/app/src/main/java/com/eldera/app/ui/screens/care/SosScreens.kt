@@ -127,10 +127,16 @@ fun openMap(context: Context, lat: Double, lng: Double, label: String) {
 @Composable
 fun SosScreen(raise: Boolean, onBack: () -> Unit) {
     val container = appContainer()
-    val vm = elderaViewModel { SosViewModel(it.sosRepository) }
+    val context = LocalContext.current
+    val vm = elderaViewModel {
+        SosViewModel(it.sosRepository) { location, place ->
+            val u = it.sessionManager.currentUser.value
+            com.eldera.app.util.EmergencySms(context.applicationContext)
+                .send(u?.name ?: "An ELDERA user", u?.emergencyContactName, u?.emergencyContactPhone, location, place)
+        }
+    }
     val s by vm.state.collectAsStateWithLifecycle()
     val user by container.sessionManager.currentUser.collectAsStateWithLifecycle()
-    val context = LocalContext.current
     val speaker = LocalSpeaker.current
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     var confirmCancel by remember { mutableStateOf(false) }
@@ -142,12 +148,21 @@ fun SosScreen(raise: Boolean, onBack: () -> Unit) {
             vm.onLocation(here, here?.let { streetOf(context, it) })
         }; Unit
     }
-    val askLocation = rememberLocationRequest(onGranted = locate, onDenied = locate)
+    // CR-40: permission to text the emergency contact if there is no internet (asked after location).
+    val askSms = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.RequestPermission(),
+    ) { }
+    val askSmsIfNeeded = {
+        if (!user?.emergencyContactPhone.isNullOrBlank() && !com.eldera.app.util.EmergencySms(context).hasPermission()) {
+            askSms.launch(android.Manifest.permission.SEND_SMS)
+        }
+    }
+    val askLocation = rememberLocationRequest(onGranted = { locate(); askSmsIfNeeded() }, onDenied = { locate(); askSmsIfNeeded() })
     LaunchedEffect(Unit) {
         if (!raise) vm.showActive()
         else {
             vm.prepare()
-            if (container.locationProvider.hasPermission()) locate() else askLocation()
+            if (container.locationProvider.hasPermission()) { locate(); askSmsIfNeeded() } else askLocation()
         }
     }
     LaunchedEffect(Unit) { container.realtime.notifications.collect { if (it.type == "sos_update") vm.refresh() } }
@@ -214,6 +229,7 @@ fun SosScreen(raise: Boolean, onBack: () -> Unit) {
                         colors = ButtonDefaults.outlinedButtonColors(containerColor = Color.White, contentColor = SosRed),
                     ) { Text("Cancel Alert", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold) }
                 }
+                SosPhase.OFFLINE -> OfflineResult(s.sms, onCall = { p -> dial(context, p) }, onRetry = vm::raise, onBack = onBack)
                 SosPhase.CANCELLED -> {
                     StatusBadge(R.drawable.ic_line_check, SuccessGreen)
                     Text("Your alert was cancelled", style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
@@ -236,6 +252,23 @@ fun SosScreen(raise: Boolean, onBack: () -> Unit) {
     }
     if (confirmCancel) ConfirmDialog("Cancel the alert?", "Only do this if you are safe. We will tell everybody.", "Yes, I am safe",
         onConfirm = { confirmCancel = false; vm.cancel() }, onDismiss = { confirmCancel = false })
+}
+
+/** CR-40: the alert went out as a text message because the server could not be reached. */
+@Composable
+private fun OfflineResult(sms: com.eldera.app.util.SmsOutcome?, onCall: (String) -> Unit, onRetry: () -> Unit, onBack: () -> Unit) {
+    val who = sms?.contactName ?: "your emergency contact"
+    val (title, text, ok) = when {
+        sms?.sent == true -> Triple("Text message sent", "There is no internet, so we sent a text message with your location to $who (${sms.to}). Help is on the way.", true)
+        sms?.openedApp == true -> Triple("Press Send", "There is no internet. Your messages app is open with the text to $who ready. Press Send.", false)
+        else -> Triple("No internet", "We could not send the alert. Please call for help now.", false)
+    }
+    StatusBadge(if (ok) R.drawable.ic_line_message_circle else R.drawable.ic_line_alert_triangle, if (ok) SuccessGreen else SosRed)
+    Text(title, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+    Text(text, style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    sms?.to?.let { p -> PrimaryButton("Call ${sms.contactName ?: "my emergency contact"}", { onCall(p) }, containerColor = SosRed, icon = Icons.Filled.Call) }
+    SecondaryButton("Try again with internet", onRetry)
+    androidx.compose.material3.TextButton(onClick = onBack) { Text("Back to home") }
 }
 
 /** The phone's street, if the phone can find it (needs the internet; 5 s at most). */

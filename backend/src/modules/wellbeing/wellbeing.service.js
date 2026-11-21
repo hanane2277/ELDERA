@@ -18,7 +18,7 @@ function localDate(d) {
 const startOfDay = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
 const firstName = (name) => name.split(' ')[0];
 
-/** Blood pressure / sugar readings of the last days (CR-40). Returns zero readings until that table exists. */
+/** Blood pressure / sugar readings of the last days (CR-41). Returns zero readings until that table exists. */
 async function vitalsSignals(elderlyId, since) {
   try {
     const [[r]] = await pool.query(

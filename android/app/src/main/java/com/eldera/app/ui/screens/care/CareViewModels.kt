@@ -27,7 +27,8 @@ import java.time.LocalTime
 // ================================================================== UC003 SOS — elderly user
 
 /** READY = the red "press and hold" screen (CR-36), shown before anything is sent. */
-enum class SosPhase { CHECKING, READY, SENDING, ACTIVE, CANCELLED, RESOLVED, NONE }
+/** OFFLINE = the server could not be reached, so a text message was sent instead (CR-40). */
+enum class SosPhase { CHECKING, READY, SENDING, ACTIVE, OFFLINE, CANCELLED, RESOLVED, NONE }
 
 data class SosState(
     val phase: SosPhase = SosPhase.CHECKING,
@@ -42,12 +43,18 @@ data class SosState(
     val liveLocation: Boolean = false,
     val preview: List<SosRecipient> = emptyList(),
     val previewLoaded: Boolean = false,
+    /** CR-40: what happened to the offline text message. */
+    val sms: com.eldera.app.util.SmsOutcome? = null,
 ) {
     /** Nobody could be told: the screen shows the "call now" warning (CR-06). */
     val nobodyTold: Boolean get() = phase == SosPhase.ACTIVE && recipients.isEmpty()
 }
 
-class SosViewModel(private val repository: SosRepository) : ViewModel() {
+class SosViewModel(
+    private val repository: SosRepository,
+    /** CR-40: sends the alert as an SMS when the server cannot be reached (null = no fallback). */
+    private val offlineSms: (suspend (GeoPoint?, String?) -> com.eldera.app.util.SmsOutcome)? = null,
+) : ViewModel() {
     private val _state = MutableStateFlow(SosState())
     val state: StateFlow<SosState> = _state
 
@@ -76,15 +83,21 @@ class SosViewModel(private val repository: SosRepository) : ViewModel() {
     fun raise(location: GeoPoint? = _state.value.location, address: String? = _state.value.place.takeIf { _state.value.liveLocation }) {
         // Only once (the screen may be rebuilt, e.g. when the phone is turned); again only after a failure.
         val phase = _state.value.phase
-        if (phase != SosPhase.CHECKING && phase != SosPhase.READY && phase != SosPhase.NONE) return
+        if (phase != SosPhase.CHECKING && phase != SosPhase.READY && phase != SosPhase.NONE && phase != SosPhase.OFFLINE) return
         _state.update { it.copy(phase = SosPhase.SENDING, errorMessage = null) }
         viewModelScope.launch {
             when (val r = repository.raise(location?.latitude, location?.longitude, address)) {
                 is ApiResult.Success -> _state.update {
                     it.copy(phase = SosPhase.ACTIVE, alert = r.data.alert, recipients = r.data.recipients, message = r.data.message)
                 }
-                // Back to the hold screen so the user can try again.
-                is ApiResult.Failure -> _state.update { it.copy(phase = SosPhase.READY, errorMessage = r.error.message) }
+                // CR-40: no internet -> send a text message to the emergency contact instead.
+                is ApiResult.Failure -> if (r.error.code == com.eldera.app.data.remote.AppError.NETWORK && offlineSms != null) {
+                    val sms = offlineSms.invoke(location, _state.value.place)
+                    _state.update { it.copy(phase = SosPhase.OFFLINE, sms = sms, errorMessage = null) }
+                } else {
+                    // Back to the hold screen so the user can try again.
+                    _state.update { it.copy(phase = SosPhase.READY, errorMessage = r.error.message) }
+                }
             }
         }
     }
