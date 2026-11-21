@@ -227,8 +227,8 @@ Testing:
 - [x] `s3-and-test-code-sos.png` / `s3-and-test-code-chat.png`: `android/app/src/test/java/com/eldera/app/ui/screens/care/CareViewModelsTest.kt` lines 31–67 (SOS) and 243–281 (chat)
 
 App screens (Chapter 5 "Interfaces" + User Manual):
-- [x] `s3-app-sos-confirm.png`: "Do you need help?" dialog
-- [x] `s3-app-sos-sent.png`: "Help is on the way" with who was told
+- [x] `s3-app-sos-confirm.png`: red "Emergency SOS" hold screen (hold 3 s, live location, who will be told; replaces the "Do you need help?" dialog, CR-36)
+- [x] `s3-app-sos-sent.png`: "SOS Alert Sent!" status page (location, time, notified contacts, Cancel Alert)
 - [x] `s3-app-sos-banner-elderly.png`: elderly dashboard with "Your emergency alert is on"
 - [x] `s3-app-sos-banner-family.png`: family dashboard with "Zahra Ahmed needs help!" and the bell badge
 - [x] `s3-app-sos-alert.png`: helper's Emergency alert screen (call, map, mark as handled)
@@ -254,33 +254,49 @@ App screens (Chapter 5 "Interfaces" + User Manual):
 Line numbers checked against the code on 20 Nov 2026 (commit d9fae2e). Same capture rules as Sprint 3.
 
 ### Part 1: Backend
-- [ ] `s4-be-link-request.png`: `backend/src/modules/family/family.service.js` lines 34–92 (UC018 request, UC024 answer, remove)
-- [ ] `s4-be-overview.png`: `family.service.js` lines 94–150 (UC008 updates of the last 14 days and the summary)
-- [ ] `s4-be-monitoring.png`: `backend/src/repositories/monitoringRepository.js` lines 60–95 (UC020 filters, paging, counts per status)
-- [ ] `s4-be-admin-route.png`: `backend/src/modules/admin/admin.routes.js` lines 56–70 (UC020 endpoint)
-- [ ] `s4-be-tests.png`: terminal `npm test` → "Tests: 217 passed, 217 total"
-- [ ] `s4-be-test-code.png`: `backend/tests/api/family.test.js` lines 11–60 (link request, waiting, accept)
+- [x] `s4-be-link-request.png`: `backend/src/modules/family/family.service.js` lines 36–93 (UC018 request, UC024 answer, remove)
+- [x] `s4-be-overview.png`: `family.service.js` lines 104–161 (UC008 updates of the last 14 days and the summary, with mood, wellbeing and health)
+- [x] `s4-be-monitoring.png`: `backend/src/repositories/monitoringRepository.js` lines 60–94 (UC020 filters, paging, counts per status)
+- [x] `s4-be-admin-route.png`: `backend/src/modules/admin/admin.routes.js` lines 56–70 (UC020 endpoint)
+- [x] `s4-be-tests.png`: terminal `npm test` → "Tests: 261 passed, 261 total"
+- [x] `s4-be-test-code.png`: `backend/tests/api/family.test.js` lines 11–60 (link request, waiting, accept)
 
 ### Part 2: Android
-- [ ] `s4-and-links-vm.png`: `android/app/src/main/java/com/eldera/app/ui/screens/family/FamilyViewModels.kt` lines 44–108 (UC018 / UC024)
-- [ ] `s4-and-dashboard.png`: `ui/screens/family/FamilyScreens.kt` lines 294–360 (UC008 dashboard)
-- [ ] `s4-and-tests.png`: Android test report in the browser, "80 tests, 0 failures"
-- [ ] `s4-and-test-code.png`: `android/app/src/test/java/com/eldera/app/ui/screens/family/FamilyViewModelsTest.kt` lines 69–100
-- [ ] `s4-apk.png`: terminal showing `dist/ELDERA-1.0.0.apk`, its version (aapt) and signature (apksigner)
+- [x] `s4-and-links-vm.png`: `android/app/src/main/java/com/eldera/app/ui/screens/family/FamilyViewModels.kt` lines 44–108 (UC018 / UC024)
+- [x] `s4-and-dashboard.png`: `ui/screens/family/FamilyScreens.kt` lines 295–360 (UC008 dashboard)
+- [x] `s4-and-tests.png`: Android test report in the browser, "86 tests, 0 failures"
+- [x] `s4-and-test-code.png`: `android/app/src/test/java/com/eldera/app/ui/screens/family/FamilyViewModelsTest.kt` lines 69–120
+- [x] `s4-apk.png`: terminal showing `dist/ELDERA-1.0.4.apk`, its version (aapt) and signature (apksigner)
 
 ### Part 3: App screens
-- [ ] `s4-app-family-home-empty.png`: new family member's dashboard, "No elderly relative linked yet" + Link now
-- [ ] `s4-app-link-form.png`: Link Elderly form (identifier + relationship chips)
-- [ ] `s4-app-link-errors.png`: empty form → red messages / not found message
-- [ ] `s4-app-link-waiting.png`: "Request sent…" and the relative "Waiting for their answer"
-- [ ] `s4-app-link-request.png`: elderly My Family with "Yes, accept" / "No, decline"
-- [ ] `s4-app-my-family.png`: elderly My Family after accepting (Call, Message, Remove)
-- [ ] `s4-app-family-home.png`: family dashboard with the linked relative card
-- [ ] `s4-app-family-dashboard.png`: UC008 dashboard (medicines today, next care visit, last 14 days)
-- [ ] `s4-app-request-readonly.png`: request details opened from the dashboard, no buttons
-- [ ] `s4-app-admin-requests.png`: Administrator Panel → Requests (status chips with counts)
-- [ ] `s4-app-admin-filter.png`: Requests filtered by one status / search
-- [ ] `s4-app-admin-request.png`: request details for the admin, read only
+- [x] `s4-app-family-home-empty.png`: new family member's dashboard, "No elderly relative linked yet" + Link now
+- [x] `s4-app-link-form.png`: Link Elderly form (identifier + relationship chips)
+- [x] `s4-app-link-errors.png`: empty form → red messages / not found message
+- [x] `s4-app-link-waiting.png`: "Request sent…" and the relative "Waiting for their answer"
+- [x] `s4-app-link-request.png`: elderly My Family with "Yes, accept" / "No, decline"
+- [x] `s4-app-my-family.png`: elderly My Family after accepting (Call, Message, Remove)
+- [x] `s4-app-family-home.png`: family dashboard with the linked relative card
+- [x] `s4-app-family-dashboard.png`: UC008 dashboard (medicines today, next care visit, last 14 days)
+- [x] `s4-app-request-readonly.png`: request details opened from the dashboard, no buttons
+- [x] `s4-app-admin-requests.png`: Administrator Panel → Requests (status chips with counts)
+- [x] `s4-app-admin-filter.png`: Requests filtered by one status / search
+- [x] `s4-app-admin-request.png`: request details for the admin, read only
+
+## Redesign and new features (CR-33 to CR-46)
+App screens (the Sprint 1–3 app shots above were all retaken on 22 Nov 2026 in the final look, with APK 1.0.4 on the
+online server):
+- [x] `cr39-app-wellbeing.png`: family view of Zahra, "Wellbeing" card (level, score, reasons, a bar per factor)
+- [x] `cr41-app-family-health.png`: family view, "Health readings" card (latest blood pressure and sugar)
+- [x] `cr41-app-my-health.png`: elderly "My Health" (latest readings with Normal/High/Low)
+- [x] `cr41-app-chart.png`: 30-day blood pressure chart (limits dashed, out-of-range points red)
+- [x] `cr41-app-add-reading.png`: "Add blood sugar" form (before eating / after a meal / other time)
+- [x] `cr40-app-offline-sms.png`: SOS with no internet, "Text message sent" to the emergency contact
+
+Code:
+- [x] `cr39-be-wellbeing-model.png`: `backend/src/modules/wellbeing/wellbeing.model.js` lines 1–66 (explainable risk score: weights, levels, reasons)
+- [x] `cr39-be-wellbeing-alerts.png`: `wellbeing.service.js` lines 80–136 (family alert once a day, "no news" alert, background job)
+- [x] `cr40-and-offline-sms.png`: `android/app/src/main/java/com/eldera/app/util/EmergencySms.kt` lines 22–60 (SMS when there is no internet)
+- [x] `cr41-be-health.png`: `backend/src/modules/health/health.service.js` lines 1–50 (ranges low / normal / high, family alert)
 
 ## Testing
 - (black-box test evidence and UAT form results)
