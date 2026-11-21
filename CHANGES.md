@@ -590,6 +590,15 @@ All 48 manual test steps of `docs/testing/SPRINT1_TEST_GUIDE.md` passed. Two usa
   - Push notifications with the app closed (FCM) are off on the online server, because the Firebase key is not
     uploaded. Notifications still arrive while the app is open (Socket.IO).
   - Railway's free trial credit is limited. If it runs out, the server stops until a plan is chosen.
+### CR-44 · Always left to right (APK 1.0.3) (22 Nov 2026)
+- **Found on the student's phone:** the phone's language is Persian, which is written right to left. So Android
+  mirrored every screen of the English app: texts moved to the right and punctuation jumped to the other end, e.g.
+  "?ELDERA" and ".right at your home".
+- **Fix:** the app is laid out left to right everywhere (`ElderaTheme` provides `LayoutDirection.Ltr`;
+  `android:supportsRtl="false"`), whatever language the phone uses.
+- **Checked:** on the emulator with the app language set to Persian (`fa-IR`), the login screen looks the same as in
+  English.
+- APK **1.0.3** (versionCode 13), on the online server.
 
 ---
 

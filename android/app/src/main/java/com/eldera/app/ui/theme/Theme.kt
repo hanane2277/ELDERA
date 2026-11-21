@@ -155,7 +155,12 @@ private val ElderaTypography = Typography(
 
 @Composable
 fun ElderaTheme(palette: ElderaPalette = ActivePalette, content: @Composable () -> Unit) {
-    CompositionLocalProvider(LocalElderaPalette provides palette) {
+    // CR-44: the app is in English, so it is always laid out left to right, even on a phone set to Persian or Arabic
+    // (otherwise Android mirrors every screen and moves the punctuation: "?ELDERA").
+    CompositionLocalProvider(
+        LocalElderaPalette provides palette,
+        androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Ltr,
+    ) {
         MaterialTheme(colorScheme = colorSchemeFor(palette), typography = ElderaTypography, content = content)
     }
 }

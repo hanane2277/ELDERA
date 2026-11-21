@@ -20,8 +20,8 @@ android {
         minSdk = 26          // Android 8.0 (PSM 1 requirement)
         targetSdk = 37
         // Every APK given out gets a higher versionCode, so it installs over the previous one.
-        versionCode = 12
-        versionName = "1.0.2"
+        versionCode = 13
+        versionName = "1.0.3"
 
         // Backend address. The device's own 127.0.0.1:3000 is tunnelled to the PC's port 3000
         // with "adb reverse" (done automatically by the adbReverse task below), which works for

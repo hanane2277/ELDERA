@@ -1,8 +1,8 @@
 # ساخت APK نهایی (Release)
 
 ## نسخه‌ی فعلی
-- **فایل:** `dist/ELDERA-1.0.2.apk`
-- **نسخه:** `versionName 1.0.2`، `versionCode 12` (CR-43)
+- **فایل:** `dist/ELDERA-1.0.3.apk`
+- **نسخه:** `versionName 1.0.3`، `versionCode 13` (CR-43, CR-44)
 - **سرور:** سرور آنلاین `https://api-production-9d0c289e.up.railway.app`. فقط APK را بفرستید و نصب کنید؛ با هر اینترنتی کار می‌کند و لپ‌تاپ لازم نیست.
 - **به‌روز کردن سرور آنلاین بعد از تغییر backend:** در پوشه `backend` بزنید `railway up --service api`.
 - **امضا:** امضاشده با کلید Release پروژه (`CN=ELDERA, OU=FYP, O=QIU, C=IQ`)
