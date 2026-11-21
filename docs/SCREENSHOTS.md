@@ -4,7 +4,8 @@ Save every file in `docs/screenshots/` with the file name given (PNG).
 Code screenshots are real captures of VS Code on the student's PC (longer pieces of code are split into
 `-1`, `-2`, `-3` parts of about 38 lines); terminal screenshots are real Windows PowerShell windows;
 app screens were captured on the Android emulator.
-Line numbers were checked against the code on 19 Nov 2026 (after CR-27); if the code changes, they are updated here.
+Line numbers were checked against the code on 19 Nov 2026 (after CR-27). On 22 Nov 2026 (after CR-41) the 28 code screenshots whose
+file had changed were taken again with the new line numbers given here; the others still match the code.
 
 Tips for code screenshots: Android Studio / VS Code, **light theme**, font size ≥ 14, minimap hidden,
 line numbers shown, at most ~45 lines per screenshot. App screenshots: emulator toolbar → camera button,
@@ -19,22 +20,22 @@ or the Running Devices panel → camera icon.
 
 ### Part 1: Database
 - [x] `s1-db-tests.png`: Git Bash: `bash database/tests/run_db_tests.sh` → "Result: 34 passed, 0 failed"
-- [x] `s1-db-schema-users.png`: `database/init/01_schema.sql` lines 11–57 (`CREATE TABLE users`, with `username` and unique phone)
-- [x] `s1-db-schema-reset.png`: `01_schema.sql` lines 59–74 (`CREATE TABLE password_reset`, CR-26)
-- [x] `s1-db-schema-request.png`: `01_schema.sql` lines 94–151 (`service_request` + `caregiver_recommendation`)
+- [x] `s1-db-schema-users.png`: `database/init/01_schema.sql` lines 11–58 (`CREATE TABLE users`, with `username` and unique phone)
+- [x] `s1-db-schema-reset.png`: `01_schema.sql` lines 60–75 (`CREATE TABLE password_reset`, CR-26)
+- [x] `s1-db-schema-request.png`: `01_schema.sql` lines 95–153 (`service_request` + `caregiver_recommendation`)
 - [x] `s1-db-erd.png`: ERD v2 (13 tables, 23 relationships) exported from draw.io; editable source `docs/diagrams/ELDERA_ERD.drawio` (built from the live schema; MySQL Workbench 26 has no reverse-engineer tool)
 - [x] `s1-db-users-table.png`: Workbench query `SELECT user_id, name, username, email, phone_number, user_type, LEFT(password_hash,20) FROM users;` (hashed passwords)
 
 ### Part 2: Backend
 Code (Chapter 5, "Coding of System Main Functions"):
 - [x] `s1-be-structure.png`: VS Code / Android Studio Explorer with `backend/src` fully expanded (layers: config, db, middleware, modules, repositories, utils)
-- [x] `s1-be-auth-middleware.png`: `backend/src/middleware/auth.js` lines 1–47 (JWT authentication + RBAC `authorize`)
+- [x] `s1-be-auth-middleware.png`: `backend/src/middleware/auth.js` lines 1–48 (JWT authentication + RBAC `authorize`)
 - [x] `s1-be-auth-service.png`: `backend/src/modules/auth/auth.service.js` lines 1–54 (unique checks, register, login by email/phone/username)
 - [x] `s1-be-forgot-password.png`: `auth.service.js` lines 56–104 (6-digit code, hashing, expiry, attempts)
 - [x] `s1-be-identifier.png`: `backend/src/repositories/userRepository.js` lines 32–52 (`findByIdentifier`: email / phone / username)
 - [x] `s1-be-password.png`: `backend/src/utils/password.js` lines 1–22 (bcrypt + password policy)
 - [x] `s1-be-register-schema.png`: `backend/src/modules/auth/auth.schemas.js` lines 1–51 (input validation, required fields)
-- [x] `s1-be-admin-approval.png`: `backend/src/modules/admin/admin.service.js` lines 47–74 (deactivate + approve caregiver)
+- [x] `s1-be-admin-approval.png`: `backend/src/modules/admin/admin.service.js` lines 47–73 (deactivate + approve caregiver)
 - [x] `s1-be-routes.png`: `backend/src/modules/admin/admin.routes.js` lines 1–47 (RBAC with `authorize('admin')`)
 
 Testing (Chapter 5 testing section + STD):
@@ -86,19 +87,19 @@ Code (Chapter 5, MVVM + Repository layers), paths under `android/app/src/main/ja
 - [x] `s1-and-structure.png`: Project view (Android mode) with `data`, `di`, `ui`, `util` expanded
 - [x] `s1-and-api.png`: `data/remote/ElderaApi.kt` lines 1–68 (Retrofit API interface)
 - [x] `s1-and-safecall.png`: `data/remote/ApiResult.kt` lines 1–68 (error handling + session end)
-- [x] `s1-and-repository.png`: `data/repository/AuthRepository.kt` lines 1–56 (Repository layer)
+- [x] `s1-and-repository.png`: `data/repository/AuthRepository.kt` lines 1–58 (Repository layer)
 - [x] `s1-and-viewmodel.png`: `ui/screens/auth/LoginViewModel.kt` lines 1–51 (ViewModel layer)
-- [x] `s1-and-screen.png`: `ui/screens/auth/LoginScreen.kt` lines 38–91 (View layer, Compose)
+- [x] `s1-and-screen.png`: `ui/screens/auth/LoginScreen.kt` lines 42–106 (View layer, Compose)
 - [x] `s1-and-forgot-vm.png`: `ui/screens/auth/ForgotPasswordViewModel.kt` lines 29–93 (two-step Forgot Password)
-- [x] `s1-and-di.png`: `di/AppContainer.kt` lines 1–58 (dependency injection, JWT interceptor)
-- [x] `s1-and-nav.png`: `ui/navigation/ElderaNavHost.kt` lines 29–80 (navigation by role)
+- [x] `s1-and-di.png`: `di/AppContainer.kt` lines 1–61 (dependency injection, JWT interceptor)
+- [x] `s1-and-nav.png`: `ui/navigation/ElderaNavHost.kt` lines 59–113 (navigation by role)
 - [x] `s1-and-validators.png`: `util/Validators.kt` lines 1–99 (client-side validation; two screenshots if needed)
-- [x] `s1-and-tile.png`: `ui/components/Components.kt` lines 297–370 (`PictureTile`: pictures for users who cannot read + read-aloud)
-- [x] `s1-and-speaker.png`: `util/Speaker.kt` lines 1–65 (text-to-speech)
+- [x] `s1-and-tile.png`: `ui/components/DesignA.kt` lines 136–186 (`ActionRow`: dashboard row with a line icon, live subtitle and a speaker button, design A, CR-35)
+- [x] `s1-and-speaker.png`: `util/Speaker.kt` lines 1–70 (text-to-speech)
 
 Testing:
 - [x] `s1-and-tests.png`: `./gradlew testDebugUnitTest`, then open `android/app/build/reports/tests/testDebugUnitTest/index.html` in a browser → "45 tests, 0 failures"
-- [x] `s1-and-test-code.png`: `android/app/src/test/java/com/eldera/app/data/repository/RepositoryApiTest.kt` lines 59–76 (login + JWT header test)
+- [x] `s1-and-test-code.png`: `android/app/src/test/java/com/eldera/app/data/repository/RepositoryApiTest.kt` lines 61–78 (login + JWT header test)
 
 ## Sprint 2: Care Services
 Line numbers checked against the code on 20 Nov 2026 (after the CR-29 fixes, commit 9ed5370). All taken on 20 Nov 2026.
@@ -114,7 +115,7 @@ Code (Chapter 5, "Coding of System Main Functions"):
 - [x] `s2-be-forward.png`: `requests.service.js` lines 193–210 (`forward`: next caregiver of the Top-5, CR-02)
 - [x] `s2-be-accept-decline.png`: `requests.service.js` lines 243–274 (accept, decline, 30-minute timeout)
 - [x] `s2-be-progress.png`: `requests.service.js` lines 276–291 (`updateProgress`: start / complete, UC021)
-- [x] `s2-be-timer.png`: `backend/src/server.js` lines 17–23 (offer-timeout job every minute)
+- [x] `s2-be-timer.png`: `backend/src/server.js` lines 23–29 (offer-timeout job every minute)
 - [x] `s2-be-schemas.png`: `backend/src/modules/requests/requests.schemas.js` lines 1–68 (validation of requests, time window, rating)
 - [x] `s2-be-routes.png`: `backend/src/modules/requests/requests.routes.js` lines 1–84 (endpoints with RBAC)
 
@@ -122,7 +123,7 @@ Testing (Chapter 5 testing section + STD):
 - [x] `s2-be-tests.png`: terminal `cd backend` → `npm test` → "Tests: 169 passed, 169 total"
 - [x] `s2-be-coverage.png`: terminal `npx jest --runInBand --coverage --collectCoverageFrom=src/modules/requests/** --collectCoverageFrom=src/repositories/*.js` → all 169 tests + coverage of the Sprint 2 code only (the full table no longer fits on one screen; the full table is `s1-be-coverage.png`)
 - [x] `s2-be-test-score.png`: `backend/tests/unit/recommendation.test.js` lines 23–52 (worked example 2 km, 4.5 stars, 8 years → 75; BVA on the 10 km radius)
-- [x] `s2-be-test-forward.png`: `backend/tests/api/requests.test.js` lines 140–195 (accept, decline → next caregiver, 30-minute timeout)
+- [x] `s2-be-test-forward.png`: `backend/tests/api/requests.test.js` lines 140–197 (accept, decline → next caregiver, 30-minute timeout)
 
 Running API (VS Code + REST Client, `backend/api-tests/sprint2.http`, requests sent from top to bottom):
 - [x] `s2-api-create-1.png` / `-2.png`: 2. Request a service → 201 with the ranked Top-5 and scores (part 2: the `request` object folded so the list shows)
@@ -140,10 +141,10 @@ Code, paths under `android/app/src/main/java/com/eldera/app/`:
 - [x] `s2-and-repository.png`: `data/repository/RequestRepository.kt` lines 1–82
 - [x] `s2-and-location.png`: `util/LocationProvider.kt` lines 1–54 (GPS without Google Play services)
 - [x] `s2-and-new-request-vm.png`: `ui/screens/requests/RequestViewModels.kt` lines 78–175 (time rules, validation, spoken summary, submit)
-- [x] `s2-and-new-request-screen.png`: `ui/screens/requests/RequestScreens.kt` lines 215–260 (voice input, first question read aloud)
-- [x] `s2-and-recommendation-card.png`: `RequestScreens.kt` lines 466–512 (caregiver card + Listen)
+- [x] `s2-and-new-request-screen.png`: `ui/screens/requests/RequestScreens.kt` lines 247–296 (voice input, square choice tiles with line icons, CR-36)
+- [x] `s2-and-recommendation-card.png`: `RequestScreens.kt` lines 485–531 (caregiver card + Listen)
 - [x] `s2-and-voice.png`: `util/VoiceInput.kt` lines 1–49 (voice typing, CR-29)
-- [x] `s2-and-nav-speech.png`: `ui/navigation/ElderaNavHost.kt` lines 52–65 (speech stops when the page changes)
+- [x] `s2-and-nav-speech.png`: `ui/navigation/ElderaNavHost.kt` lines 80–92 (speech stops when the page changes)
 
 Testing:
 - [x] `s2-and-tests.png`: `./gradlew testDebugUnitTest` → test report in the browser, "61 tests, 0 failures"
@@ -182,7 +183,7 @@ Code:
 - [x] `s3-be-push.png`: `backend/src/notifications/push.js` lines 1–60 (FCM data messages, dead tokens removed)
 - [x] `s3-be-socket.png`: `backend/src/realtime/socket.js` lines 1–50 (Socket.IO with JWT, `chat:send` with acknowledgement)
 - [x] `s3-be-sos-recipients.png`: `backend/src/modules/sos/sos.service.js` lines 1–37 (SOS recipients: current caregivers, family, caregivers within 10 km)
-- [x] `s3-be-sos-raise.png`: `sos.service.js` lines 62–121 (raise once, cancel AF2, resolve)
+- [x] `s3-be-sos-raise.png`: `sos.service.js` lines 74–133 (raise once, cancel AF2, resolve)
 - [x] `s3-be-med-access.png`: `backend/src/modules/medications/medications.service.js` lines 13–29 (who may manage medicines, CR-07)
 - [x] `s3-be-med-log.png`: `medications.service.js` lines 85–105 (dose log, missed dose → family)
 - [x] `s3-be-med-savelog.png`: `backend/src/repositories/medicationRepository.js` lines 89–107 (safe to send twice, "taken" wins)
@@ -193,7 +194,7 @@ Testing:
 - [x] `s3-be-tests.png`: terminal `npm test` → "Tests: 204 passed, 204 total"
 - [x] `s3-be-coverage.png`: coverage of the Sprint 3 code (notifications, realtime, sos, medications, chat, their repositories)
 - [x] `s3-be-startup.png`: backend start-up showing "Socket.IO on the same port; FCM push: on" (`$env:PORT=3001; node src/server.js`, because the running backend already uses port 3000)
-- [x] `s3-be-test-sos.png`: `backend/tests/api/sos.test.js` lines 11–48 (who is told; pressing twice)
+- [x] `s3-be-test-sos.png`: `backend/tests/api/sos.test.js` lines 11–64 (who is told; pressing twice)
 - [x] `s3-be-test-missed.png`: `backend/tests/api/medications.test.js` lines 83–115 (missed → family told once; taken wins)
 - [x] `s3-be-test-socket.png`: `backend/tests/api/chat.test.js` lines 80–127 (real-time delivery over Socket.IO)
 
@@ -216,14 +217,14 @@ Code, paths under `android/app/src/main/java/com/eldera/app/`:
 - [x] `s3-and-reminder-activity.png`: `reminders/ReminderActivity.kt` lines 48–110 (full-screen reminder over the lock screen, read aloud)
 - [x] `s3-and-notification.png`: `notify/NotificationHelper.kt` lines 79–115 (one look for Socket.IO and FCM notifications)
 - [x] `s3-and-push.png`: `notify/Push.kt` lines 1–70 (FCM token and messaging service)
-- [x] `s3-and-container.png`: `di/AppContainer.kt` lines 100–148 (connect with the session, live notifications, reminders sync)
-- [x] `s3-and-sos-vm.png`: `ui/screens/care/CareViewModels.kt` lines 43–75 (SOS once, with or without GPS)
-- [x] `s3-and-today.png`: `CareViewModels.kt` lines 210–245 (today's doses: taken, missed, now, later, earlier)
-- [x] `s3-and-chat-vm.png`: `CareViewModels.kt` lines 338–404 (live messages, REST fallback)
+- [x] `s3-and-container.png`: `di/AppContainer.kt` lines 100–153 (connect with the session, live notifications, reminders sync)
+- [x] `s3-and-sos-vm.png`: `ui/screens/care/CareViewModels.kt` lines 53–112 (hold screen preview, SOS once, SMS when there is no internet, CR-36/CR-40)
+- [x] `s3-and-today.png`: `CareViewModels.kt` lines 316–340 (today's doses: taken, missed, now, later, earlier)
+- [x] `s3-and-chat-vm.png`: `CareViewModels.kt` lines 441–507 (live messages, REST fallback)
 
 Testing:
 - [x] `s3-and-tests.png`: Android test report in the browser, "74 tests, 0 failures"
-- [x] `s3-and-test-code-sos.png` / `s3-and-test-code-chat.png`: `android/app/src/test/java/com/eldera/app/ui/screens/care/CareViewModelsTest.kt` lines 31–64 (SOS) and 139–172 (chat)
+- [x] `s3-and-test-code-sos.png` / `s3-and-test-code-chat.png`: `android/app/src/test/java/com/eldera/app/ui/screens/care/CareViewModelsTest.kt` lines 31–67 (SOS) and 243–281 (chat)
 
 App screens (Chapter 5 "Interfaces" + User Manual):
 - [x] `s3-app-sos-confirm.png`: "Do you need help?" dialog
