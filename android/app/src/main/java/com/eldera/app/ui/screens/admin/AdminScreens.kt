@@ -35,7 +35,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.PrimaryTabRow
-import androidx.compose.material3.Scaffold
+import com.eldera.app.ui.components.ElderaScaffold
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -84,7 +84,7 @@ fun AdminHomeScreen(onUserClick: (Int) -> Unit, onProfile: () -> Unit, onRequest
     // (first open, back from user details, app brought to front) and when the tab changes.
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { pendingVm.load(); usersVm.reload(); requestsVm.load() }
 
-    Scaffold(topBar = {
+    ElderaScaffold(topBar = {
         ElderaTopBar("Administrator Panel") {
             IconButton(onClick = { pendingVm.load(); usersVm.reload(); requestsVm.load() }) { Icon(Icons.Filled.Refresh, contentDescription = "Refresh") }
             IconButton(onClick = onProfile) { Icon(Icons.Filled.AccountCircle, contentDescription = "My profile") }
@@ -249,7 +249,7 @@ fun AdminUserDetailScreen(userId: Int, onBack: () -> Unit, onEdit: (Int) -> Unit
     var confirmActive by remember { mutableStateOf<Boolean?>(null) }
     var rejecting by remember { mutableStateOf(false) }
 
-    Scaffold(topBar = { ElderaTopBar("User Details", onBack) }) { padding ->
+    ElderaScaffold(topBar = { ElderaTopBar("User Details", onBack) }) { padding ->
         val u = s.user
         when {
             s.isLoading && u == null -> LoadingBox(Modifier.padding(padding))

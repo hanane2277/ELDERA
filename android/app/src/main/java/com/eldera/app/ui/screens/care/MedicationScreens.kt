@@ -38,7 +38,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.InputChip
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
+import com.eldera.app.ui.components.ElderaScaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimePicker
@@ -132,9 +132,9 @@ fun MedicationListScreen(elderlyId: Int?, elderlyName: String?, onBack: () -> Un
     }
 
     val own = elderlyId == null
-    Scaffold(topBar = { ElderaTopBar(if (own) "My Medicines" else "Medicines of ${elderlyName ?: "the elderly user"}", onBack) }) { padding ->
+    ElderaScaffold(topBar = { ElderaTopBar(if (own) "My Medicines" else "Medicines of ${elderlyName ?: "the elderly user"}", onBack) }) { padding ->
         when {
-            s.isLoading -> IllustratedLoading("Looking at your medicines…", Modifier.padding(padding), R.drawable.pic_pill)
+            s.isLoading -> IllustratedLoading("Looking at your medicines…", Modifier.padding(padding))
             s.errorMessage != null && s.medicines.isEmpty() -> ErrorWithRetry(s.errorMessage!!, { vm.load() }, Modifier.padding(padding))
             else -> Column(
                 Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(20.dp),
@@ -263,8 +263,8 @@ fun MedicationFormScreen(medicationId: Int?, elderlyId: Int?, onBack: () -> Unit
     val sayDose = rememberVoiceInput("Say how much to take") { vm.onDosage(it) }
     val sayHow = rememberVoiceInput("Say how to take it, for example with food") { vm.onInstructions(it.replaceFirstChar { c -> c.uppercase() }) }
 
-    Scaffold(topBar = { ElderaTopBar(if (medicationId == null) "Add a medicine" else "Change medicine", onBack) }) { padding ->
-        if (s.loading) return@Scaffold IllustratedLoading("One moment…", Modifier.padding(padding), R.drawable.pic_pill)
+    ElderaScaffold(topBar = { ElderaTopBar(if (medicationId == null) "Add a medicine" else "Change medicine", onBack) }) { padding ->
+        if (s.loading) return@ElderaScaffold IllustratedLoading("One moment…", Modifier.padding(padding))
         Column(
             Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),

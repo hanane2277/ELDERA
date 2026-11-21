@@ -26,7 +26,8 @@ import java.time.LocalTime
 
 // ================================================================== UC003 SOS — elderly user
 
-enum class SosPhase { CHECKING, SENDING, ACTIVE, CANCELLED, RESOLVED, NONE }
+/** READY = the red "press and hold" screen (CR-36), shown before anything is sent. */
+enum class SosPhase { CHECKING, READY, SENDING, ACTIVE, CANCELLED, RESOLVED, NONE }
 
 data class SosState(
     val phase: SosPhase = SosPhase.CHECKING,
@@ -35,6 +36,12 @@ data class SosState(
     val message: String? = null,
     val errorMessage: String? = null,
     val busy: Boolean = false,
+    /** CR-36 hold screen: where the phone is and who would be told. */
+    val location: GeoPoint? = null,
+    val place: String? = null,
+    val liveLocation: Boolean = false,
+    val preview: List<SosRecipient> = emptyList(),
+    val previewLoaded: Boolean = false,
 ) {
     /** Nobody could be told: the screen shows the "call now" warning (CR-06). */
     val nobodyTold: Boolean get() = phase == SosPhase.ACTIVE && recipients.isEmpty()
@@ -44,15 +51,40 @@ class SosViewModel(private val repository: SosRepository) : ViewModel() {
     private val _state = MutableStateFlow(SosState())
     val state: StateFlow<SosState> = _state
 
+    /** CR-36: open the hold screen; nothing is sent until the button is held for 3 seconds. */
+    fun prepare() {
+        if (_state.value.phase == SosPhase.CHECKING) _state.update { it.copy(phase = SosPhase.READY) }
+        if (!_state.value.previewLoaded) loadPreview()
+    }
+
+    /** The phone's position (and street, if the phone could find it) arrived: show it and who would be told there. */
+    fun onLocation(location: GeoPoint?, place: String?) {
+        _state.update { it.copy(location = location, liveLocation = location != null, place = place ?: it.place) }
+        loadPreview()
+    }
+
+    private fun loadPreview() {
+        val loc = _state.value.location
+        viewModelScope.launch {
+            (repository.preview(loc?.latitude, loc?.longitude) as? ApiResult.Success)?.let { r ->
+                _state.update { it.copy(preview = r.data.recipients, previewLoaded = true, place = it.place ?: r.data.address) }
+            }
+        }
+    }
+
     /** UC003: send the alert (the location is optional; without it the server uses the home location). */
-    fun raise(location: GeoPoint?) {
+    fun raise(location: GeoPoint? = _state.value.location, address: String? = _state.value.place.takeIf { _state.value.liveLocation }) {
         // Only once (the screen may be rebuilt, e.g. when the phone is turned); again only after a failure.
-        if (_state.value.phase != SosPhase.CHECKING && _state.value.phase != SosPhase.NONE) return
+        val phase = _state.value.phase
+        if (phase != SosPhase.CHECKING && phase != SosPhase.READY && phase != SosPhase.NONE) return
         _state.update { it.copy(phase = SosPhase.SENDING, errorMessage = null) }
         viewModelScope.launch {
-            when (val r = repository.raise(location?.latitude, location?.longitude)) {
-                is ApiResult.Success -> _state.value = SosState(SosPhase.ACTIVE, r.data.alert, r.data.recipients, r.data.message)
-                is ApiResult.Failure -> _state.update { it.copy(phase = SosPhase.NONE, errorMessage = r.error.message) }
+            when (val r = repository.raise(location?.latitude, location?.longitude, address)) {
+                is ApiResult.Success -> _state.update {
+                    it.copy(phase = SosPhase.ACTIVE, alert = r.data.alert, recipients = r.data.recipients, message = r.data.message)
+                }
+                // Back to the hold screen so the user can try again.
+                is ApiResult.Failure -> _state.update { it.copy(phase = SosPhase.READY, errorMessage = r.error.message) }
             }
         }
     }

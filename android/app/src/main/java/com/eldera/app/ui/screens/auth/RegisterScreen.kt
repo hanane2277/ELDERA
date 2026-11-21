@@ -25,7 +25,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
+import com.eldera.app.ui.components.ElderaScaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -56,7 +56,7 @@ fun RegisterScreen(onBack: () -> Unit, onRegistered: (String) -> Unit) {
     LaunchedEffect(state.errorCount) { if (state.errorCount > 0) scroll.animateScrollTo(0) }
 
     val role = state.role
-    Scaffold(topBar = {
+    ElderaScaffold(topBar = {
         ElderaTopBar(
             title = if (role == null) "Create Account" else "Register as ${role.label}",
             onBack = if (role == null) onBack else vm::clearRole,

@@ -223,8 +223,8 @@ fun ElderaTopBar(
 }
 
 @Composable
-fun LoadingBox(modifier: Modifier = Modifier) {
-    Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+fun LoadingBox(modifier: Modifier = Modifier, message: String = "One moment…") {
+    IllustratedLoading(message, modifier) // CR-36: every page loads with the same picture
 }
 
 @Composable
@@ -422,14 +422,14 @@ fun PictureTile(
  * spinner, e.g. while the app is searching for caregivers.
  */
 @Composable
-fun IllustratedLoading(message: String, modifier: Modifier = Modifier, picture: Int = R.drawable.eldera_art) {
+fun IllustratedLoading(message: String, modifier: Modifier = Modifier) {
     Column(
         modifier.fillMaxSize().padding(32.dp),
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Image(
-            painter = painterResource(picture),
+            painter = painterResource(R.drawable.eldera_art),
             contentDescription = null,
             modifier = Modifier.size(220.dp).clip(CircleShape),
         )

@@ -117,6 +117,10 @@ data class RequestResponse(val request: ServiceRequest, val message: String? = n
 @Serializable
 data class SosBody(val latitude: Double? = null, val longitude: Double? = null, val address: String? = null)
 
+/** CR-36: who would be told, shown on the SOS screen before the button is held. */
+@Serializable
+data class SosPreview(val address: String? = null, val recipients: List<com.eldera.app.data.model.SosRecipient> = emptyList())
+
 @Serializable
 data class SosResponse(
     val alert: SosAlert,

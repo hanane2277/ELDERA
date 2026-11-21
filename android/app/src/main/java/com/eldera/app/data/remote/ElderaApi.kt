@@ -121,6 +121,9 @@ interface ElderaApi {
     @POST("sos")
     suspend fun raiseSos(@Body body: SosBody): SosResponse
 
+    @GET("sos/preview")
+    suspend fun sosPreview(@Query("latitude") latitude: Double?, @Query("longitude") longitude: Double?): SosPreview
+
     @GET("sos/active")
     suspend fun activeSos(): SosAlertsResponse
 

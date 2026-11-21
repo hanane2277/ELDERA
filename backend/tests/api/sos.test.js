@@ -25,6 +25,21 @@ describe('UC003 raise SOS: who is told', () => {
     await linkFamily(pendingFamily.user.userId, elderly.user.userId, 'pending');
   });
 
+  test('CR-36 preview before holding the button: same people as the alert, nothing is sent or saved', async () => {
+    const res = await request(app).get('/api/sos/preview').query({ latitude: CENTRE.lat, longitude: CENTRE.lng }).set(auth(elderly.token));
+    expect(res.status).toBe(200);
+    const ids = res.body.recipients.map((r) => r.userId).sort((a, b) => a - b);
+    expect(ids).toEqual([assigned.user.userId, nearby.user.userId, family.user.userId].sort((a, b) => a - b));
+    expect(res.body.recipients.find((r) => r.userId === nearby.user.userId).reason).toBe('caregiver nearby');
+    expect((await request(app).get('/api/sos/active').set(auth(elderly.token))).body.alerts).toHaveLength(0);
+    expect(await notificationsOf(family.user.userId, 'sos')).toHaveLength(0);
+    // Without GPS (and no saved home position) nearby caregivers cannot be found.
+    const noGps = await request(app).get('/api/sos/preview').set(auth(elderly.token));
+    expect(noGps.body.recipients.map((r) => r.userId)).not.toContain(nearby.user.userId);
+    expect((await request(app).get('/api/sos/preview').query({ latitude: 1 }).set(auth(elderly.token))).status).toBe(400);
+    expect((await request(app).get('/api/sos/preview').set(auth(family.token))).status).toBe(403);
+  });
+
   test('TC002_01 SOS with GPS -> 201, assigned caregiver, nearby caregiver and approved family are told', async () => {
     const res = await raise(elderly.token);
     expect(res.status).toBe(201);

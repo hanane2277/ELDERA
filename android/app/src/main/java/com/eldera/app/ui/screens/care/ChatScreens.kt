@@ -34,7 +34,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
+import com.eldera.app.ui.components.ElderaScaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -100,9 +100,9 @@ fun ChatContactsScreen(onBack: () -> Unit, onOpen: (Int) -> Unit) {
     val user by container.sessionManager.currentUser.collectAsStateWithLifecycle()
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { vm.load() }
 
-    Scaffold(topBar = { ElderaTopBar("Chat", onBack) }) { padding ->
+    ElderaScaffold(topBar = { ElderaTopBar("Chat", onBack) }) { padding ->
         when {
-            s.isLoading -> IllustratedLoading("Finding your contacts…", Modifier.padding(padding), R.drawable.pic_speech)
+            s.isLoading -> IllustratedLoading("Finding your contacts…", Modifier.padding(padding))
             s.errorMessage != null && s.contacts.isEmpty() -> ErrorWithRetry(s.errorMessage!!, vm::load, Modifier.padding(padding))
             s.contacts.isEmpty() -> Column(
                 Modifier.fillMaxSize().padding(padding).padding(32.dp),
@@ -185,10 +185,10 @@ fun ChatScreen(userId: Int, onBack: () -> Unit) {
     }
     LaunchedEffect(s.messages.size) { if (s.messages.isNotEmpty()) list.animateScrollToItem(s.messages.size - 1) }
 
-    Scaffold(topBar = { ElderaTopBar(s.contact?.name ?: "Chat", onBack) }) { padding ->
+    ElderaScaffold(topBar = { ElderaTopBar(s.contact?.name ?: "Chat", onBack) }) { padding ->
         Column(Modifier.fillMaxSize().padding(padding).imePadding()) {
             when {
-                s.isLoading -> Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+                s.isLoading -> com.eldera.app.ui.components.IllustratedLoading("Loading your messages…", Modifier.weight(1f))
                 s.contact == null -> Box(Modifier.weight(1f)) { ErrorWithRetry(s.errorMessage ?: "Conversation not found", vm::load) }
                 else -> LazyColumn(
                     Modifier.weight(1f).fillMaxWidth(),

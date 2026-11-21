@@ -30,7 +30,7 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
+import com.eldera.app.ui.components.ElderaScaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -103,7 +103,7 @@ fun LinkElderlyScreen(onBack: () -> Unit, onOpenRelative: (Int, String) -> Unit)
     val s by vm.state.collectAsStateWithLifecycle()
     var removing by remember { mutableStateOf<FamilyLink?>(null) }
 
-    Scaffold(topBar = { ElderaTopBar("My Relatives", onBack) }) { padding ->
+    ElderaScaffold(topBar = { ElderaTopBar("My Relatives", onBack) }) { padding ->
         Column(
             Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -223,9 +223,9 @@ fun MyFamilyScreen(onBack: () -> Unit, onChat: (Int) -> Unit) {
     val context = LocalContext.current
     var removing by remember { mutableStateOf<FamilyLink?>(null) }
 
-    Scaffold(topBar = { ElderaTopBar("My Family", onBack) }) { padding ->
+    ElderaScaffold(topBar = { ElderaTopBar("My Family", onBack) }) { padding ->
         when {
-            s.isLoading -> IllustratedLoading("Looking for your family…", Modifier.padding(padding), R.drawable.pic_woman)
+            s.isLoading -> IllustratedLoading("Looking for your family…", Modifier.padding(padding))
             else -> Column(
                 Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(20.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -304,12 +304,12 @@ fun FamilyDashboardScreen(
     val live = appContainer().realtime.notifications
     LaunchedEffect(Unit) { live.collect { vm.load() } } // anything new about the relative: refresh
 
-    Scaffold(topBar = {
+    ElderaScaffold(topBar = {
         ElderaTopBar(name, onBack) { IconButton(onClick = vm::load) { Icon(Icons.Filled.Refresh, contentDescription = "Refresh") } }
     }) { padding ->
         val o = s.overview
         when {
-            s.isLoading -> IllustratedLoading("Checking on $name…", Modifier.padding(padding), R.drawable.pic_beating_heart)
+            s.isLoading -> IllustratedLoading("Checking on $name…", Modifier.padding(padding))
             o == null -> ErrorWithRetry(s.errorMessage ?: "Not available", vm::load, Modifier.padding(padding))
             else -> Column(
                 Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(20.dp),

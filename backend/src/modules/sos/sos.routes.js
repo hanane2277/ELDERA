@@ -14,6 +14,13 @@ const raiseSchema = z.object({
 }).refine((d) => (d.latitude === undefined) === (d.longitude === undefined), {
   message: 'Latitude and longitude must be provided together', path: ['longitude'],
 });
+// CR-36: optional GPS position for the preview, as query text.
+const previewQuery = z.object({
+  latitude: z.coerce.number().min(-90).max(90).optional(),
+  longitude: z.coerce.number().min(-180).max(180).optional(),
+}).refine((d) => (d.latitude === undefined) === (d.longitude === undefined), {
+  message: 'Latitude and longitude must be provided together', path: ['longitude'],
+});
 const idParam = z.object({ id: z.coerce.number().int().positive('Alert id must be a positive number') });
 
 const router = express.Router();
@@ -23,6 +30,9 @@ const id = validate(idParam, 'params');
 router.post('/', authorize('elderly'), validate(raiseSchema), async (req, res) => {
   const result = await service.raise(req.user, req.body);
   res.status(result.alreadyActive ? 200 : 201).json(result);
+});
+router.get('/preview', authorize('elderly'), validate(previewQuery, 'query'), async (req, res) => {
+  res.json(await service.preview(req.user, req.validatedQuery));
 });
 router.get('/active', authorize('elderly', 'caregiver', 'family'), async (req, res) => res.json(await service.active(req.user)));
 router.get('/:id', authorize('elderly', 'caregiver', 'family'), id, async (req, res) => res.json(await service.get(req.user, req.params.id)));

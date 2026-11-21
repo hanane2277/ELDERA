@@ -24,7 +24,9 @@ import kotlinx.serialization.json.Json
 // ---------------------------------------------------------------- UC003 Emergency SOS
 
 interface SosRepository {
-    suspend fun raise(latitude: Double?, longitude: Double?): ApiResult<SosResponse>
+    suspend fun raise(latitude: Double?, longitude: Double?, address: String? = null): ApiResult<SosResponse>
+    /** CR-36: who would be told (nothing is sent). */
+    suspend fun preview(latitude: Double?, longitude: Double?): ApiResult<com.eldera.app.data.remote.SosPreview>
     suspend fun active(): ApiResult<List<SosAlert>>
     suspend fun get(alertId: Int): ApiResult<SosResponse>
     suspend fun cancel(alertId: Int): ApiResult<SosAlert>
@@ -35,7 +37,8 @@ class SosRepositoryImpl(private val api: ElderaApi, session: SessionManager, pri
     private val onEnded = sessionEndedHandler(session)
     private suspend fun <T> call(block: suspend () -> T) = safeApiCall(json, onEnded, block)
 
-    override suspend fun raise(latitude: Double?, longitude: Double?) = call { api.raiseSos(SosBody(latitude, longitude)) }
+    override suspend fun raise(latitude: Double?, longitude: Double?, address: String?) = call { api.raiseSos(SosBody(latitude, longitude, address)) }
+    override suspend fun preview(latitude: Double?, longitude: Double?) = call { api.sosPreview(latitude, longitude) }
     override suspend fun active() = call { api.activeSos().alerts }
     override suspend fun get(alertId: Int) = call { api.sos(alertId) }
     override suspend fun cancel(alertId: Int) = call { api.cancelSos(alertId).alert }

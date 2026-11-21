@@ -55,7 +55,6 @@ import com.eldera.app.ui.components.SecondaryButton
 import com.eldera.app.ui.elderaViewModel
 import com.eldera.app.ui.screens.care.ActiveAlertBanner
 import com.eldera.app.ui.screens.care.HomeLiveViewModel
-import com.eldera.app.ui.screens.care.SosConfirmDialog
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import com.eldera.app.ui.theme.SosRed
@@ -95,7 +94,6 @@ fun ElderlyHomeScreen(
     val live by homeLive(forElderly = true).state.collectAsStateWithLifecycle()
     val moodVm = elderaViewModel { com.eldera.app.ui.screens.care.MoodViewModel(it.moodRepository) }
     val mood by moodVm.state.collectAsStateWithLifecycle()
-    var confirmSos by remember { mutableStateOf(false) }
     val speaker = LocalSpeaker.current
     val u = user ?: return LoadingBox()
 
@@ -105,9 +103,9 @@ fun ElderlyHomeScreen(
         Card(
             modifier = Modifier.fillMaxWidth().combinedClickable(
                 // UC003: confirmation first (CR-06); with an alert already on, show that alert instead.
-                onClick = { if (live.alerts.isNotEmpty()) onActiveSos() else confirmSos = true },
+                onClick = { if (live.alerts.isNotEmpty()) onActiveSos() else onSos() }, // CR-36: the hold screen, no question
                 onLongClickLabel = "Read aloud",
-                onLongClick = { speaker?.speak("Emergency alert. Press here to call for help.") },
+                onLongClick = { speaker?.speak("Emergency alert. Press here, then hold the big button to call for help.") },
             ),
             shape = RoundedCornerShape(22.dp),
             colors = CardDefaults.cardColors(containerColor = SosRed),
@@ -138,7 +136,6 @@ fun ElderlyHomeScreen(
             ),
         )
     }
-    if (confirmSos) SosConfirmDialog(onConfirm = { confirmSos = false; onSos() }, onDismiss = { confirmSos = false })
 }
 
 // ------------------------------------------------------------------ Caregiver

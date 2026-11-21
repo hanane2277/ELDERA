@@ -41,7 +41,7 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
+import com.eldera.app.ui.components.ElderaScaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -79,7 +79,7 @@ import com.eldera.app.ui.components.IllustratedLoading
 import com.eldera.app.ui.components.InfoRow
 import com.eldera.app.ui.components.LoadingBox
 import com.eldera.app.ui.components.MessageBanner
-import com.eldera.app.ui.components.PictureTile
+import com.eldera.app.ui.components.ChoiceTile
 import com.eldera.app.ui.components.PrimaryButton
 import com.eldera.app.ui.components.SecondaryButton
 import com.eldera.app.ui.components.StatusChip
@@ -112,6 +112,25 @@ fun formatDuration(minutes: Int): String = when {
     minutes < 60 -> "$minutes minutes"
     minutes % 60 == 0 -> if (minutes == 60) "1 hour" else "${minutes / 60} hours"
     else -> "${minutes / 60} h ${minutes % 60} min"
+}
+
+/** Line icons for the square choices on the request form (CR-36). */
+@DrawableRes
+fun categoryIcon(category: String?): Int = when (category) {
+    "home_cleaning" -> R.drawable.ic_line_spray
+    "medical_help" -> R.drawable.ic_line_first_aid_kit
+    "grocery_help" -> R.drawable.ic_line_shopping_cart
+    "transportation" -> R.drawable.ic_line_car
+    else -> R.drawable.ic_line_stethoscope
+}
+
+@DrawableRes
+fun activityIcon(activity: String?): Int = when (activity) {
+    "Walk together" -> R.drawable.ic_line_walk
+    "Tea and a chat" -> R.drawable.ic_line_coffee
+    "Read together" -> R.drawable.ic_line_book
+    "Play games" -> R.drawable.ic_line_chess_knight
+    else -> R.drawable.ic_line_users
 }
 
 @DrawableRes
@@ -188,7 +207,10 @@ internal fun SpeakButton(size: Int = 48, onClick: () -> Unit) {
     Box(
         Modifier.size(size.dp).background(Color.White, CircleShape).clickable(onClickLabel = "Read aloud", onClick = onClick),
         contentAlignment = Alignment.Center,
-    ) { Image(painterResource(R.drawable.pic_speaker), contentDescription = "Read aloud", modifier = Modifier.size((size * 0.62).dp)) }
+    ) {
+        androidx.compose.material3.Icon(painterResource(R.drawable.ic_line_volume), contentDescription = "Read aloud",
+            tint = com.eldera.app.ui.theme.LocalElderaPalette.current.secondary, modifier = Modifier.size((size * 0.56).dp))
+    }
 }
 
 // Questions read aloud on the request form (CR-29).
@@ -236,13 +258,13 @@ fun NewRequestScreen(companionship: Boolean, onBack: () -> Unit, onCreated: (Int
     LaunchedEffect(s.errorCount) { if (s.errorCount > 0) scroll.animateScrollTo(0) }
 
     if (s.isSubmitting) {
-        Scaffold(topBar = { ElderaTopBar(if (companionship) "Companionship" else "Request Service") }) { p ->
+        ElderaScaffold(topBar = { ElderaTopBar(if (companionship) "Companionship" else "Request Service") }) { p ->
             IllustratedLoading("Finding the best caregiver for you…", Modifier.padding(p))
         }
         return
     }
 
-    Scaffold(topBar = { ElderaTopBar(if (companionship) "Companionship" else "Request Service", onBack) }) { padding ->
+    ElderaScaffold(topBar = { ElderaTopBar(if (companionship) "Companionship" else "Request Service", onBack) }) { padding ->
         Column(
             Modifier.fillMaxSize().padding(padding).imePadding().verticalScroll(scroll).padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -254,12 +276,7 @@ fun NewRequestScreen(companionship: Boolean, onBack: () -> Unit, onCreated: (Int
                 ServiceCategory.entries.chunked(2).forEachIndexed { row, pair ->
                     Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                         pair.forEachIndexed { i, c ->
-                            PictureTile(
-                                title = c.label, pictures = listOf(categoryPicture(c.apiValue)), badge = null,
-                                tint = palette.tileTints[(row * 2 + i) % palette.tileTints.size],
-                                onClick = { vm.chooseCategory(c) }, modifier = Modifier.weight(1f),
-                                spokenText = c.label, selected = s.category == c,
-                            )
+                            ChoiceTile(c.label, categoryIcon(c.apiValue), s.category == c, { vm.chooseCategory(c) }, Modifier.weight(1f))
                         }
                     }
                 }
@@ -268,12 +285,7 @@ fun NewRequestScreen(companionship: Boolean, onBack: () -> Unit, onCreated: (Int
                 COMPANION_ACTIVITIES.chunked(2).forEachIndexed { row, pair ->
                     Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                         pair.forEachIndexed { i, a ->
-                            PictureTile(
-                                title = a, pictures = listOf(activityPicture(a)), badge = null,
-                                tint = palette.tileTints[(row * 2 + i) % palette.tileTints.size],
-                                onClick = { vm.chooseActivity(a) }, modifier = Modifier.weight(1f),
-                                spokenText = a, selected = s.activity == a,
-                            )
+                            ChoiceTile(a, activityIcon(a), s.activity == a, { vm.chooseActivity(a) }, Modifier.weight(1f))
                         }
                     }
                 }
@@ -419,7 +431,7 @@ fun RecommendationsScreen(requestId: Int, onBack: () -> Unit, onDone: (Int) -> U
     var confirmCancel by remember { mutableStateOf(false) }
     LaunchedEffect(s.doneRequestId) { s.doneRequestId?.let(onDone) }
 
-    Scaffold(topBar = { ElderaTopBar("Recommended caregivers", onBack) }) { padding ->
+    ElderaScaffold(topBar = { ElderaTopBar("Recommended caregivers", onBack) }) { padding ->
         when {
             s.isLoading -> IllustratedLoading("Finding the best caregiver for you…", Modifier.padding(padding))
             s.recommendations.isEmpty() -> Column(
@@ -528,7 +540,7 @@ fun RequestListScreen(mode: RequestListMode, onBack: () -> Unit, onOpen: (Int) -
         RequestListMode.OFFERS -> "New Requests"
         RequestListMode.SCHEDULE -> "My Schedule"
     }
-    Scaffold(topBar = {
+    ElderaScaffold(topBar = {
         ElderaTopBar(title, onBack) { IconButton(onClick = vm::load) { Icon(Icons.Filled.Refresh, contentDescription = "Refresh") } }
     }) { padding ->
         when {
@@ -606,7 +618,7 @@ fun RequestDetailScreen(
     var confirm by remember { mutableStateOf<String?>(null) }
     var rating by remember { mutableStateOf(false) }
 
-    Scaffold(topBar = { ElderaTopBar("Request details", onBack) }) { padding ->
+    ElderaScaffold(topBar = { ElderaTopBar("Request details", onBack) }) { padding ->
         val r = s.request
         when {
             s.isLoading -> LoadingBox(Modifier.padding(padding))
@@ -742,7 +754,7 @@ fun AvailabilityScreen(onBack: () -> Unit) {
     val turnOn = rememberLocationRequest(onGranted = { vm.set(true) }, onDenied = vm::locationDenied)
     val available = user?.isAvailable == true
 
-    Scaffold(topBar = { ElderaTopBar("Availability", onBack) }) { padding ->
+    ElderaScaffold(topBar = { ElderaTopBar("Availability", onBack) }) { padding ->
         Column(
             Modifier.fillMaxSize().padding(padding).padding(24.dp),
             verticalArrangement = Arrangement.spacedBy(18.dp), horizontalAlignment = Alignment.CenterHorizontally,

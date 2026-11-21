@@ -29,7 +29,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
+import com.eldera.app.ui.components.ElderaScaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -77,8 +77,8 @@ fun ProfileScreen(
 
     LaunchedEffect(loggedOut) { if (loggedOut) onLoggedOut() }
 
-    Scaffold(topBar = { ElderaTopBar("My Profile", onBack) }) { padding ->
-        val u = user ?: return@Scaffold LoadingBox(Modifier.padding(padding))
+    ElderaScaffold(topBar = { ElderaTopBar("My Profile", onBack) }) { padding ->
+        val u = user ?: return@ElderaScaffold LoadingBox(Modifier.padding(padding))
         Column(
             Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
@@ -156,7 +156,7 @@ fun EditProfileScreen(onBack: () -> Unit, onSaved: () -> Unit, adminTargetUserId
     val scroll = rememberScrollState()
     LaunchedEffect(state.errorCount) { if (state.errorCount > 0) scroll.animateScrollTo(0) }
 
-    Scaffold(topBar = { ElderaTopBar(if (adminTargetUserId != null) "Edit User" else "Edit Profile", onBack) }) { padding ->
+    ElderaScaffold(topBar = { ElderaTopBar(if (adminTargetUserId != null) "Edit User" else "Edit Profile", onBack) }) { padding ->
         when {
             state.isLoading -> LoadingBox(Modifier.padding(padding))
             else -> Column(
@@ -187,7 +187,7 @@ fun ChangePasswordScreen(onBack: () -> Unit) {
     val focusManager = LocalFocusManager.current
     LaunchedEffect(s.successMessage) { if (s.successMessage != null) focusManager.clearFocus() }
 
-    Scaffold(topBar = { ElderaTopBar("Change Password", onBack) }) { padding ->
+    ElderaScaffold(topBar = { ElderaTopBar("Change Password", onBack) }) { padding ->
         Column(
             Modifier.fillMaxSize().padding(padding).imePadding().verticalScroll(scroll).padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -213,7 +213,7 @@ fun NotificationsScreen(onBack: () -> Unit, onOpen: (type: String, relatedId: In
     val live = com.eldera.app.ui.appContainer().realtime.notifications
     androidx.compose.runtime.LaunchedEffect(Unit) { live.collect { if (it.notificationId != null) vm.load() } }
 
-    Scaffold(topBar = {
+    ElderaScaffold(topBar = {
         ElderaTopBar("Notifications", onBack) {
             IconButton(onClick = vm::load) { Icon(Icons.Filled.Refresh, contentDescription = "Refresh") }
         }

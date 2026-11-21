@@ -12,7 +12,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
+import com.eldera.app.ui.components.ElderaScaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -41,7 +41,7 @@ fun ForgotPasswordScreen(onBack: () -> Unit, onDone: (String) -> Unit) {
     LaunchedEffect(s.doneMessage) { s.doneMessage?.let(onDone) }
     LaunchedEffect(s.errorMessage, s.codeSent) { scroll.animateScrollTo(0) }
 
-    Scaffold(topBar = { ElderaTopBar("Forgot Password", onBack = if (s.codeSent) vm::startAgain else onBack) }) { padding ->
+    ElderaScaffold(topBar = { ElderaTopBar("Forgot Password", onBack = if (s.codeSent) vm::startAgain else onBack) }) { padding ->
         Column(
             Modifier.fillMaxSize().padding(padding).imePadding().verticalScroll(scroll).padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),

@@ -59,6 +59,17 @@ function toPublicAlert(a, viewer) {
   };
 }
 
+/**
+ * CR-36: before the elderly user holds the SOS button, show who would be told and where.
+ * Same rules as raise(): GPS position if the phone has one, otherwise the saved home location.
+ */
+async function preview(elderly, { latitude, longitude }) {
+  const lat = latitude ?? (elderly.latitude === null ? null : Number(elderly.latitude));
+  const lng = longitude ?? (elderly.longitude === null ? null : Number(elderly.longitude));
+  const reasons = await findRecipients(elderly.user_id, lat, lng);
+  return { address: elderly.address ?? null, recipients: await describeRecipients(null, reasons) };
+}
+
 /** UC003: the elderly user confirms SOS. Pressing again while an alert is active returns the same alert. */
 async function raise(elderly, { latitude, longitude, address }) {
   const existing = await sosRepository.findActiveForElderly(elderly.user_id);
@@ -134,4 +145,4 @@ async function active(user) {
   return { alerts: (await sosRepository.listActiveForRecipient(user.user_id)).map((a) => toPublicAlert(a, user)) };
 }
 
-module.exports = { raise, cancel, resolve, get, active, findRecipients, NOBODY_MESSAGE };
+module.exports = { preview, raise, cancel, resolve, get, active, findRecipients, NOBODY_MESSAGE };

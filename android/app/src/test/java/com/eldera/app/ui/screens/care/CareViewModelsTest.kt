@@ -56,13 +56,30 @@ class CareViewModelsTest {
         val repo = FakeSosRepository().apply { raiseResult = ApiResult.Failure(AppError.network) }
         val vm = SosViewModel(repo)
         vm.raise(null)
-        assertEquals(SosPhase.NONE, vm.state.value.phase)
+        assertEquals(SosPhase.READY, vm.state.value.phase) // back on the hold screen to try again
         assertEquals(AppError.network.message, vm.state.value.errorMessage)
         repo.raiseResult = FakeSosRepository().raiseResult
         vm.raise(null)
         assertEquals(2, repo.raised)
         vm.cancel()
         assertEquals(SosPhase.CANCELLED, vm.state.value.phase)
+    }
+
+    @Test fun `CR-36 hold screen shows who would be told, nothing is sent until the hold ends`() {
+        val repo = FakeSosRepository()
+        val vm = SosViewModel(repo)
+        vm.prepare()
+        assertEquals(SosPhase.READY, vm.state.value.phase)
+        assertEquals("Sara Ahmed", vm.state.value.preview.single().name)
+        assertEquals("12 Rose Street", vm.state.value.place) // home address until the phone finds a street
+        assertFalse(vm.state.value.liveLocation)
+        vm.onLocation(GeoPoint(35.56, 45.43), "5 Salim Street")
+        assertTrue(vm.state.value.liveLocation)
+        assertEquals(0, repo.raised)
+        vm.raise() // the 3-second hold finished
+        assertEquals(35.56 to 45.43, repo.lastLocation)
+        assertEquals("5 Salim Street", repo.lastAddress)
+        assertEquals(SosPhase.ACTIVE, vm.state.value.phase)
     }
 
     @Test fun `helper marks the alert as handled`() {

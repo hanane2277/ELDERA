@@ -29,8 +29,14 @@ class FakeSosRepository : SosRepository {
     var activeAlerts: List<SosAlert> = emptyList()
     var cancelResult: ApiResult<SosAlert> = ApiResult.Success(sampleAlert(status = "cancelled"))
 
-    override suspend fun raise(latitude: Double?, longitude: Double?): ApiResult<SosResponse> {
-        raised++; lastLocation = latitude to longitude; return raiseResult
+    var lastAddress: String? = null
+    override suspend fun raise(latitude: Double?, longitude: Double?, address: String?): ApiResult<SosResponse> {
+        raised++; lastLocation = latitude to longitude; lastAddress = address; return raiseResult
+    }
+    var previewCalls = 0
+    override suspend fun preview(latitude: Double?, longitude: Double?): ApiResult<com.eldera.app.data.remote.SosPreview> {
+        previewCalls++
+        return ApiResult.Success(com.eldera.app.data.remote.SosPreview("12 Rose Street", listOf(SosRecipient(20, "Sara Ahmed", "family", "family"))))
     }
     override suspend fun active() = ApiResult.Success(activeAlerts)
     override suspend fun get(alertId: Int): ApiResult<SosResponse> = ApiResult.Success(SosResponse(activeAlerts.firstOrNull { it.alertId == alertId } ?: sampleAlert(alertId)))

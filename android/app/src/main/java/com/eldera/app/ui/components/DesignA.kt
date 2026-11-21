@@ -10,6 +10,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -31,6 +33,72 @@ import androidx.compose.ui.unit.dp
 import com.eldera.app.R
 import com.eldera.app.ui.theme.LocalElderaPalette
 import com.eldera.app.util.LocalSpeaker
+
+/**
+ * Every screen's frame (CR-36): a normal Material [androidx.compose.material3.Scaffold] drawn over the very faint
+ * circles, so all screens share the login and dashboard background.
+ */
+@Composable
+fun ElderaScaffold(
+    modifier: Modifier = Modifier,
+    topBar: @Composable () -> Unit = {},
+    bottomBar: @Composable () -> Unit = {},
+    snackbarHost: @Composable () -> Unit = {},
+    floatingActionButton: @Composable () -> Unit = {},
+    content: @Composable (androidx.compose.foundation.layout.PaddingValues) -> Unit,
+) {
+    Box(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+        SoftCircles(Modifier.matchParentSize())
+        androidx.compose.material3.Scaffold(
+            topBar = topBar, bottomBar = bottomBar, snackbarHost = snackbarHost,
+            floatingActionButton = floatingActionButton, containerColor = Color.Transparent, content = content,
+        )
+    }
+}
+
+/**
+ * A square choice (type of service, companionship activity — CR-36): a line icon in a light-green square, the label
+ * under it, a speaker in the corner and a thick green rim with a tick when chosen.
+ */
+@Composable
+fun ChoiceTile(
+    title: String,
+    @DrawableRes icon: Int,
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    spoken: String = title,
+) {
+    val palette = LocalElderaPalette.current
+    val speaker = LocalSpeaker.current
+    val shape = RoundedCornerShape(22.dp)
+    Box(
+        modifier
+            .aspectRatio(1f)
+            .background(if (selected) palette.primaryContainer else Color.White, shape)
+            .border(if (selected) 3.dp else 1.dp, if (selected) palette.primary else Color(0xFFE3E8DA), shape)
+            .clickable(onClickLabel = title, onClick = onClick),
+    ) {
+        Column(Modifier.align(Alignment.Center).padding(10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Box(Modifier.size(68.dp).background(if (selected) Color.White else palette.primaryContainer, RoundedCornerShape(18.dp)),
+                contentAlignment = Alignment.Center) {
+                Icon(painterResource(icon), contentDescription = null, tint = palette.primary, modifier = Modifier.size(38.dp))
+            }
+            Spacer(Modifier.size(10.dp))
+            Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold,
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center, color = if (selected) palette.primary else Color.Unspecified)
+        }
+        Box(Modifier.align(Alignment.TopStart).padding(4.dp).size(44.dp).clickable(onClickLabel = "Read aloud: $title") { speaker?.speak(spoken) },
+            contentAlignment = Alignment.Center) {
+            Icon(painterResource(R.drawable.ic_line_volume), contentDescription = "Read aloud", tint = palette.secondary, modifier = Modifier.size(24.dp))
+        }
+        if (selected) {
+            Box(Modifier.align(Alignment.TopEnd).padding(10.dp).size(30.dp).background(palette.primary, CircleShape), contentAlignment = Alignment.Center) {
+                Icon(painterResource(R.drawable.ic_line_check), contentDescription = "Selected", tint = Color.White, modifier = Modifier.size(20.dp))
+            }
+        }
+    }
+}
 
 /** Very faint decorative circles behind a screen (login, dashboards — CR-33 / CR-35). */
 @Composable

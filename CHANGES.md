@@ -397,6 +397,27 @@ All 48 manual test steps of `docs/testing/SPRINT1_TEST_GUIDE.md` passed. Two usa
 - **Tests:** 3 backend API tests (220 in total) and 2 Android tests (the next-medicine line, and saving the mood with
   rollback on failure).
 
+### CR-36 · Press-and-hold SOS, one loading picture, circles on every screen (21 Nov 2026)
+- **SOS (student's design; this replaces CR-06's "Are you sure?" question):**
+  - Tapping the SOS card no longer asks a question. It opens a red "Emergency SOS" screen with a big white SOS button.
+    The alert is sent only after the button is **held for 3 seconds**: a white ring fills while it is held, and letting
+    go earlier sends nothing. This still stops alerts sent by accident, which was the reason for CR-06.
+  - The screen shows:
+    - the phone's place with a green **Live** badge (street and town from the phone; the home address when there is
+      no GPS);
+    - **who will be told**, from a new endpoint `GET /api/sos/preview`. It uses the same rules as sending, and
+      nothing is sent or saved.
+  - After sending, an **Alert Status** page shows a green tick, "SOS Alert Sent!", the location, time and status,
+    every notified contact with a tick, "Call my emergency contact", and an outlined **Cancel Alert** button.
+  - TalkBack users can also send the alert with the button's "Send emergency alert" action.
+- **Loading:** every page now waits with the same picture (the grandmother by the window), a short sentence and a
+  progress bar.
+- **Background:** the faint green circles are drawn behind every screen, through a shared `ElderaScaffold`.
+- **Request form:** the service types and companionship activities are square white tiles with green line icons
+  (Tabler). A chosen tile turns light green with a thick rim and a tick. The section speaker buttons use the same
+  green line icon.
+- **Tests:** 1 backend test for the preview (221 in total) and 1 Android test for the hold screen.
+
 ---
 
 ## C. Database changes (implemented in `database/init/01_schema.sql`, Sprint 1)
