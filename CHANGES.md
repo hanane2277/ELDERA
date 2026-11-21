@@ -566,6 +566,30 @@ All 48 manual test steps of `docs/testing/SPRINT1_TEST_GUIDE.md` passed. Two usa
 - **Version:** versionCode 11 / 1.0.1. It is signed with the same key as 1.0.0, so it installs over it.
 - **Checked on the emulator:** with the address set to `172.20.10.3` and no `adb reverse`, Test connection, Save
   (restart) and logging in all worked.
+### CR-43 · Online server (Railway): APK 1.0.2 works on any phone, anywhere (22 Nov 2026)
+- **Student's request:** send the APK by Telegram, install it, and it works, with no laptop or shared Wi-Fi.
+- **Deployment:** the backend and a MySQL 8 database run on **Railway** (project `eldera`, services `api` and `MySQL`)
+  at **https://api-production-9d0c289e.up.railway.app**, with HTTPS from Railway.
+  - The database has no public address. Only the API reaches it, over Railway's private network.
+  - Settings are Railway variables:
+    - `DB_*` point to the MySQL service;
+    - a new random `JWT_SECRET`;
+    - `NODE_ENV=production`;
+    - `FCM_SERVICE_ACCOUNT` empty, so phone push is off (see below).
+- **First start:** `npm start` now runs `scripts/init-db.js` first.
+  - On an empty database it builds every table and loads `backend/cloud/eldera-dump.sql`, a copy of the development
+    database with the demo accounts and data. The copy is not in Git.
+  - When the tables exist it does nothing, so local starts are unchanged.
+- **Deploy again after a change:** in `backend`, run `railway up --service api`.
+- **APK 1.0.2** (versionCode 12) is built with the online address. It can still be changed on the phone (CR-42).
+- **Checked:**
+  - `/api/health` answers "ok";
+  - the family member's login and overview work over the internet;
+  - on the emulator, a clean install of 1.0.2 with no `adb reverse` logged in and opened the dashboard.
+- **Limits:**
+  - Push notifications with the app closed (FCM) are off on the online server, because the Firebase key is not
+    uploaded. Notifications still arrive while the app is open (Socket.IO).
+  - Railway's free trial credit is limited. If it runs out, the server stops until a plan is chosen.
 
 ---
 
