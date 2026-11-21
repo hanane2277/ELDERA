@@ -40,6 +40,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -124,7 +125,14 @@ fun ElderaTextField(
             imeAction = imeAction,
             capitalization = capitalization,
         ),
-        shape = RoundedCornerShape(14.dp),
+        shape = RoundedCornerShape(18.dp),
+        // Soft filled fields (CR-33); the border stays visible so the field is easy to find.
+        colors = OutlinedTextFieldDefaults.colors(
+            unfocusedContainerColor = LocalElderaPalette.current.field,
+            focusedContainerColor = LocalElderaPalette.current.field,
+            unfocusedBorderColor = Color(0xFFDCE2D2),
+            focusedBorderColor = MaterialTheme.colorScheme.primary,
+        ),
     )
 }
 
@@ -138,12 +146,17 @@ fun PrimaryButton(
     containerColor: Color = MaterialTheme.colorScheme.primary,
     icon: ImageVector? = null,
 ) {
+    // The usual (primary) button gets the green gradient of the theme; coloured ones (SOS red, success green) stay solid.
+    val gradient = containerColor == MaterialTheme.colorScheme.primary && enabled
+    val shape = RoundedCornerShape(30.dp)
     Button(
         onClick = onClick,
         enabled = enabled && !loading,
-        modifier = modifier.fillMaxWidth().heightIn(min = 58.dp),
-        shape = RoundedCornerShape(16.dp),
-        colors = ButtonDefaults.buttonColors(containerColor = containerColor),
+        modifier = modifier.fillMaxWidth().heightIn(min = 58.dp)
+            .then(if (gradient) Modifier.background(LocalElderaPalette.current.buttonBrush, shape) else Modifier),
+        shape = shape,
+        colors = if (gradient) ButtonDefaults.buttonColors(containerColor = Color.Transparent, disabledContainerColor = Color.Transparent)
+            else ButtonDefaults.buttonColors(containerColor = containerColor),
     ) {
         if (loading) {
             CircularProgressIndicator(Modifier.size(26.dp), color = Color.White, strokeWidth = 3.dp)
@@ -191,6 +204,8 @@ fun ElderaTopBar(
     actions: @Composable () -> Unit = {},
 ) {
     TopAppBar(
+        // Same dark-to-bright green as the dashboard header (CR-33).
+        modifier = Modifier.background(LocalElderaPalette.current.headerBrush),
         title = { Text(title, style = MaterialTheme.typography.titleLarge) },
         navigationIcon = {
             if (onBack != null) {
@@ -199,7 +214,7 @@ fun ElderaTopBar(
         },
         actions = { actions() },
         colors = TopAppBarDefaults.topAppBarColors(
-            containerColor = LocalElderaPalette.current.headerStart,
+            containerColor = Color.Transparent,
             titleContentColor = LocalElderaPalette.current.onHeader,
             navigationIconContentColor = LocalElderaPalette.current.onHeader,
             actionIconContentColor = LocalElderaPalette.current.onHeader,

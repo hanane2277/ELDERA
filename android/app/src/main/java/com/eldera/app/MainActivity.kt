@@ -21,7 +21,8 @@ import com.eldera.app.util.rememberSpeaker
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        // White status-bar icons on the dark green header (CR-33).
+        enableEdgeToEdge(statusBarStyle = androidx.activity.SystemBarStyle.dark(android.graphics.Color.TRANSPARENT))
         handleOpen(intent)
         setContent {
             ElderaTheme {

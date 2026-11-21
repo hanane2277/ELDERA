@@ -352,6 +352,17 @@ All 48 manual test steps of `docs/testing/SPRINT1_TEST_GUIDE.md` passed. Two usa
 - Release builds stay HTTPS-only, with one exception: cleartext HTTP to `127.0.0.1` / `localhost`. This is the backend
   on the student's PC, reached through `adb reverse` during the demo. A cloud deployment would use HTTPS only.
 
+### CR-33 · Fresh green theme and new login layout (21 Nov 2026)
+- **Student's request:** use the green-and-white look of a reference design the student chose, with exactly its greens.
+  This replaces "Sage & Honey" (CR-21).
+- **Colours (taken from the picture):** headers go from deep olive **#304711** to lime **#8ABF3B**, white text on
+  the header. The background is white; cards and text fields are very light green-grey **#F1F3EE**.
+- **Buttons and top bars:** main buttons and top bars use the same dark-to-bright gradient. The coloured buttons
+  (SOS red, success green) stay solid so their meaning does not change. Status-bar icons are white.
+- **Login:** green header with ELDERA, a short line and the picture; "Welcome back" moved above the first field;
+  very faint light-green circles in the background; "Forgot your password?" on the right, above **Log In**.
+- Text contrast was kept: white is only used on the darker part of the gradient, and dark text sits on white or light cards.
+
 ---
 
 ## C. Database changes (implemented in `database/init/01_schema.sql`, Sprint 1)

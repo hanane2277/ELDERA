@@ -38,8 +38,13 @@ data class ElderaPalette(
     val headerEnd: Color,
     val onHeader: Color,           // dark text/icons on the pastel header (contrast >= 7:1)
     val tileTints: List<Color>,    // very pale "glass" tint of each picture tile
+    val field: Color = card,       // background of text fields
+    val decor: Color = primaryContainer, // very faint background circles (login)
 ) {
+    /** Header: dark at the top-left, light at the bottom-right. */
     val headerBrush: Brush get() = Brush.linearGradient(listOf(headerStart, headerEnd))
+    /** Main buttons: dark green to bright green, left to right (CR-33). */
+    val buttonBrush: Brush get() = Brush.horizontalGradient(listOf(headerStart, headerEnd))
 }
 
 // Very pale, low-saturation tile tints: easy on tired eyes; the 3D picture carries the meaning (CR-22).
@@ -77,10 +82,20 @@ object Palettes {
         headerStart = Color(0xFFDCE8D5), headerEnd = Color(0xFFF1EEDC), onHeader = Color(0xFF2E4A32),
         tileTints = glassTiles,
     )
+    /** CR-33 (21 Nov 2026): fresh green chosen by the student from a reference picture; deep olive to lime. */
+    val FreshGreen = ElderaPalette(
+        name = "D · Fresh Green",
+        primary = Color(0xFF4A631F), primaryContainer = Color(0xFFE8F4DC), secondary = Color(0xFF8ABF3B),
+        background = Color(0xFFFFFFFF), card = Color(0xFFF1F3EE),
+        textMain = Color(0xFF1E2A12), textMuted = Color(0xFF55604A),
+        headerStart = Color(0xFF304711), headerEnd = Color(0xFF8ABF3B), onHeader = Color.White,
+        tileTints = glassTiles,
+        field = Color(0xFFF1F3EE), decor = Color(0xFFE8F4DC),
+    )
 }
 
 /** The palette used by the app. */
-val ActivePalette: ElderaPalette = Palettes.SageHoney
+val ActivePalette: ElderaPalette = Palettes.FreshGreen
 
 val LocalElderaPalette = staticCompositionLocalOf { ActivePalette }
 
