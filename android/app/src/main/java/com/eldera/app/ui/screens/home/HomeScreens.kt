@@ -130,8 +130,8 @@ fun ElderlyHomeScreen(
             listOf(
                 TileSpec("Request Service", R.drawable.ic_line_stethoscope, "A caregiver comes home", "Request a service. A caregiver comes to help you at home.", onClick = onRequestService),
                 TileSpec("Companionship", R.drawable.ic_line_users, "Someone to keep you company", "Companionship. Someone comes to keep you company.", onClick = onCompanionship),
-                TileSpec("Medication", R.drawable.ic_line_pill, medicineSubtitle(live.nextDose), "Medication. Your medicine reminders.", onClick = onMedication),
-                TileSpec("Chat", R.drawable.ic_line_message_circle, chatSubtitle(live.unreadChats, "Talk to your caregiver and family"), "Chat. Talk to your caregiver and your family.", badge = live.unreadChats, onClick = onChat),
+                TileSpec("Medication", R.drawable.ic_line_pill, medicineSubtitle(live.nextDose), null, onClick = onMedication),
+                TileSpec("Chat", R.drawable.ic_line_message_circle, chatSubtitle(live.unreadChats, "Talk to your caregiver and family"), null, badge = live.unreadChats, onClick = onChat),
                 TileSpec("My Requests", R.drawable.ic_line_clipboard_list, "See what is happening", "My requests. See your requests and what is happening with them.", onClick = onMyRequests),
                 TileSpec("My Profile", R.drawable.ic_line_user_circle, "Your personal details", "My profile. Your personal details.", onClick = onProfile),
                 TileSpec("My Family", R.drawable.ic_line_heart_handshake, "Who can follow your care", "My family. Who can follow your care.", onClick = onFamily),
@@ -170,7 +170,7 @@ fun CaregiverHomeScreen(
                     TileSpec("Availability", R.drawable.ic_line_user_check, "Tell us when you can work", "Availability. Tell us when you can work.", onClick = onAvailability),
                     TileSpec("New Requests", R.drawable.ic_line_bell, "Requests waiting for you", "New requests from elderly people.", onClick = onOffers),
                     TileSpec("My Schedule", R.drawable.ic_line_calendar_event, "The requests you accepted", "My schedule. The requests you accepted.", onClick = onSchedule),
-                    TileSpec("Chat", R.drawable.ic_line_message_circle, chatSubtitle(live.unreadChats, "Elderly people and their families"), "Chat with elderly people and their families.", badge = live.unreadChats, onClick = onChat),
+                    TileSpec("Chat", R.drawable.ic_line_message_circle, chatSubtitle(live.unreadChats, "Elderly people and their families"), null, badge = live.unreadChats, onClick = onChat),
                 ),
                 readAloud = false, // caregivers can read; the speaker buttons are for elderly users (CR-23)
             )
@@ -275,8 +275,8 @@ fun FamilyHomeScreen(
                     val approved = linkState.approved
                     if (approved.size == 1) onOpenRelative(approved[0].person.userId, approved[0].person.name) else onLink()
                 },
-                TileSpec("Notifications", R.drawable.ic_line_bell, if (live.unread > 0) "${live.unread} new" else "Alerts and updates", "Notifications. Alerts and updates.", onClick = onNotifications),
-                TileSpec("Chat", R.drawable.ic_line_message_circle, chatSubtitle(live.unreadChats, "Your relative and their caregivers"), "Chat with your relative and their caregivers.", badge = live.unreadChats, onClick = onChat),
+                TileSpec("Notifications", R.drawable.ic_line_bell, if (live.unread > 0) "${live.unread} new" else "Alerts and updates", null, onClick = onNotifications),
+                TileSpec("Chat", R.drawable.ic_line_message_circle, chatSubtitle(live.unreadChats, "Your relative and their caregivers"), null, badge = live.unreadChats, onClick = onChat),
             ),
         )
     }

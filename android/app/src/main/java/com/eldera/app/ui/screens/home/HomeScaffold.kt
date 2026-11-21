@@ -93,7 +93,8 @@ fun HomeScaffold(
 
 /**
  * One dashboard action, shown as a design-A row (CR-35): a line [icon] in a light-green square, the [title] and a
- * short live [subtitle] ("Next: Metformin, 8:00 PM", "2 new messages"). [spoken] is read only when the speaker is tapped.
+ * short live [subtitle] ("Next: Metformin, 8:00 PM", "2 new messages"). The speaker reads [spoken] once, or the
+ * title and subtitle when [spoken] is null (rows whose subtitle changes).
  */
 data class TileSpec(
     val title: String,
@@ -109,7 +110,7 @@ data class TileSpec(
 fun TileGrid(tiles: List<TileSpec>, readAloud: Boolean = true) {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         tiles.forEach { t ->
-            ActionRow(t.title, t.icon, t.subtitle, listOfNotNull(t.spoken ?: t.title, t.subtitle).joinToString(". "), t.onClick, readAloud, t.badge)
+            ActionRow(t.title, t.icon, t.subtitle, t.spoken ?: listOfNotNull(t.title, t.subtitle).joinToString(". "), t.onClick, readAloud, t.badge)
         }
     }
 }
