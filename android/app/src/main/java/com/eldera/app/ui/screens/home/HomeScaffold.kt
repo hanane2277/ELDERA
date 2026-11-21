@@ -52,8 +52,8 @@ fun HomeScaffold(
     headerExtra: @Composable ColumnScope.() -> Unit = {},
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    androidx.compose.foundation.layout.Box(Modifier.fillMaxSize()) {
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+    // The header stays fixed at the top; only the content below it scrolls (CR-33).
+    Column(Modifier.fillMaxSize()) {
         Column(
             Modifier.fillMaxWidth()
                 .background(LocalElderaPalette.current.headerBrush, RoundedCornerShape(bottomStart = 28.dp, bottomEnd = 28.dp))
@@ -79,14 +79,11 @@ fun HomeScaffold(
             }
             headerExtra()
         }
-        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp), content = content)
-    }
-    // Strip behind the phone's status bar so scrolled content never slides under the clock/battery icons.
-    Spacer(
-        Modifier.fillMaxWidth()
-            .windowInsetsTopHeight(WindowInsets.statusBars)
-            .background(LocalElderaPalette.current.headerStart),
-    )
+        Column(
+            Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()).padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
+            content = content,
+        )
     }
 }
 

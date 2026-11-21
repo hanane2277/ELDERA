@@ -362,6 +362,10 @@ All 48 manual test steps of `docs/testing/SPRINT1_TEST_GUIDE.md` passed. Two usa
 - **Login:** green header with ELDERA, a short line and the picture; "Welcome back" moved above the first field;
   very faint light-green circles in the background; "Forgot your password?" on the right, above **Log In**.
 - Text contrast was kept: white is only used on the darker part of the gradient, and dark text sits on white or light cards.
+- The dashboard header stays fixed; only the content below it scrolls.
+- Every Material colour role is set, so no default Material purple appears: dialogs and menus are white, and selected
+  chips, tabs and pickers are light green. The Android system dialogs (e.g. the location permission) follow the
+  phone's own theme and cannot be styled by the app.
 
 ---
 

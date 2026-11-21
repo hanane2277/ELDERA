@@ -116,6 +116,25 @@ private fun colorSchemeFor(p: ElderaPalette) = lightColorScheme(
     onSurfaceVariant = p.textMuted,
     surfaceContainerHighest = p.card,
     outline = p.textMuted.copy(alpha = 0.6f),
+    // CR-33: no default Material purple anywhere (dialogs, menus, chips, pickers, tabs, badges).
+    surfaceContainerLowest = Color.White,
+    surfaceContainerLow = Color.White,
+    surfaceContainer = Color.White,
+    surfaceContainerHigh = Color.White,
+    surfaceBright = Color.White,
+    surfaceDim = p.card,
+    surfaceTint = Color.Transparent,
+    inverseSurface = p.textMain,
+    inverseOnSurface = Color.White,
+    inversePrimary = p.primaryContainer,
+    secondaryContainer = p.primaryContainer,
+    onSecondaryContainer = p.primary,
+    tertiary = p.primary,
+    onTertiary = Color.White,
+    tertiaryContainer = p.primaryContainer,
+    onTertiaryContainer = p.primary,
+    outlineVariant = Color(0xFFDCE2D2),
+    scrim = Color.Black,
 )
 
 // Senior-friendly type scale: nothing below 16sp (PSM 1 SDD interface rule).
