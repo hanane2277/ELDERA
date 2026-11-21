@@ -5,6 +5,7 @@ const monitoringRepository = require('../../repositories/monitoringRepository');
 const sosRepository = require('../../repositories/sosRepository');
 const notifier = require('../../notifications/notifier');
 const { latestMood } = require('../mood/mood.routes');
+const wellbeing = require('../wellbeing/wellbeing.service');
 const { errors } = require('../../utils/httpError');
 
 const UPDATE_DAYS = 14;
@@ -151,6 +152,8 @@ async function overview(family, elderlyId) {
     days: UPDATE_DAYS,
     // CR-35: the latest "How do you feel today?" answer (the phone decides whether it is today's).
     mood: await latestMood(elderlyId),
+    // CR-39: the wellbeing score with its reasons (explainable risk model).
+    wellbeing: await wellbeing.assess(elderlyId),
   };
 }
 

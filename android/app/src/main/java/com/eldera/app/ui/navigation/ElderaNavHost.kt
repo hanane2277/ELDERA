@@ -101,6 +101,9 @@ fun ElderaNavHost(navController: NavHostController = rememberNavController()) {
             "assignment", "request_update", "rating" ->
                 relatedId?.let { RequestDetailRoute(it, caregiverView = role == UserRole.CAREGIVER, readOnly = role == UserRole.FAMILY) } ?: NotificationsRoute
             "link_request" -> MyFamilyRoute
+            // CR-35 / CR-39: news about the relative opens their page (the name is loaded there).
+            "wellbeing", "no_news", "mood", "mood_alert" ->
+                if (role == UserRole.FAMILY && relatedId != null) FamilyDashboardRoute(relatedId, "Your relative") else NotificationsRoute
             "link_update" -> if (role == UserRole.FAMILY) LinkElderlyRoute else MyFamilyRoute
             else -> NotificationsRoute
         }

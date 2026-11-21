@@ -457,6 +457,48 @@ All 48 manual test steps of `docs/testing/SPRINT1_TEST_GUIDE.md` passed. Two usa
 - When the caregiver completes a service, the family notification now also says "You can now rate the service."
 - **Tests:** 1 backend test (222 in total).
 
+### CR-39 · Wellbeing insight (AI) and "no news" alert (22 Nov 2026)
+- **Why:** the project is "Smart Elderly Care using AI". Before this change, the only smart part was the caregiver
+  recommendation. The app already collects signals every day but only showed them.
+  - It now looks at them together, finds worrying patterns and tells the family.
+  - Most care apps only display data, so this sets ELDERA apart.
+- **Risk model (explainable):** a score from 0 to 100, with fixed weights like the recommendation algorithm.
+  - Every point can be traced to one factor:
+
+    | Factor | Weight | Value (0–1) |
+    |---|---|---|
+    | Mood | 30 | ("Not well" days + 0.3 × "Okay" days) in the last 3 days ÷ 3 |
+    | Medicines | 25 | missed doses ÷ due doses in the last 3 days |
+    | SOS | 15 | alerts in the last 7 days that were not cancelled ÷ 2 (a false alarm does not count) |
+    | App use | 15 | < 24 h since last use = 0, 24–48 h = 0.5, more = 1 |
+    | Health | 15 | blood pressure / sugar readings out of range ÷ readings, last 3 days (CR-40) |
+
+  - Levels: **low** below 30, **medium** 30–59, **high** 60 and above.
+  - Each non-zero factor gives a sentence for the family, for example 'Said "Not well" on 3 of the last 3 days' or
+    "Missed 2 of 6 medicine doses in the last 3 days".
+- **Alerts to the family:**
+  - At medium or high, approved family members get a notification (`wellbeing`): "Keep an eye on Zahra Ahmed"
+    (medium) or "Zahra Ahmed may need help" (high), with the reasons.
+  - Once a day. The same day again only if the level rises from medium to high.
+- **"No news" alert:**
+  - Rule: after 12:00 (`NO_NEWS_HOUR`), the elderly user has neither opened the app nor answered "How do you feel
+    today?" since midnight.
+  - The family is told once that day: "No news from Zahra Ahmed today … You may want to call."
+  - For someone who lives alone this matters as much as SOS: a person who has fallen may not be able to press SOS.
+- **How it runs:**
+  - A background job checks every elderly user with family every 15 minutes (`WELLBEING_CHECK_MINUTES`).
+  - A new mood answer is checked at once.
+  - The last use of the app is stored as `users.last_active_at`, updated at most every 5 minutes.
+  - Accounts with no record yet count as unknown, not as inactive.
+  - Alerts already sent are kept in the new table `wellbeing_alert`.
+  - Migration: `003_wellbeing.sql`.
+- **Family page:** a "Wellbeing" card shows the level, the score and the reasons. A bar per factor shows "what the
+  score is made of". Tapping a wellbeing, "no news" or mood notification opens the relative's page.
+- **Tests:** 12 backend tests:
+  - the model, with BVA on the level limits 29/30 and 59/60 and on 24 h of inactivity;
+  - the data, the alerts once a day and rising, the false alarm, the last-activity record;
+  - the "no news" limit at 12:00, and the background job.
+
 ---
 
 ## C. Database changes (implemented in `database/init/01_schema.sql`, Sprint 1)

@@ -56,6 +56,8 @@ router.post('/', validate(moodSchema), async (req, res) => {
       relatedId: req.user.user_id,
     });
   }
+  // CR-39: a new answer may change the wellbeing picture; check it now rather than waiting for the job.
+  await require('../wellbeing/wellbeing.service').checkOne(req.user.user_id);
   res.json({ message: 'Thank you. Your family can see how you feel today.', checkin: await moodOn(req.user.user_id, date) });
 });
 

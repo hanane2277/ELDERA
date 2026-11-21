@@ -28,8 +28,17 @@ const offerTimer = setInterval(() => {
     .catch((e) => console.error('Offer timeout job failed:', e.message));
 }, 60 * 1000);
 
+// CR-39: wellbeing insight and "no news" alerts for every elderly user with family.
+const wellbeing = require('./modules/wellbeing/wellbeing.service');
+const runWellbeing = () => wellbeing.runChecks()
+  .then((n) => { if (n) console.log(`Wellbeing check: ${n} alert(s) sent to families`); })
+  .catch((e) => console.error('Wellbeing check failed:', e.message));
+const wellbeingTimer = setInterval(runWellbeing, env.wellbeingCheckMinutes * 60 * 1000);
+setTimeout(runWellbeing, 10 * 1000);
+
 function shutdown() {
   clearInterval(offerTimer);
+  clearInterval(wellbeingTimer);
   io.close();
   server.close(() => pool.end().then(() => process.exit(0)));
 }

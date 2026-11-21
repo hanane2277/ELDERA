@@ -39,6 +39,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -309,7 +310,7 @@ fun FamilyDashboardScreen(
     LaunchedEffect(Unit) { live.collect { vm.load() } } // anything new about the relative: refresh
 
     ElderaScaffold(topBar = {
-        ElderaTopBar(name, onBack) { IconButton(onClick = vm::load) { Icon(Icons.Filled.Refresh, contentDescription = "Refresh") } }
+        ElderaTopBar(s.overview?.elderly?.name ?: name, onBack) { IconButton(onClick = vm::load) { Icon(Icons.Filled.Refresh, contentDescription = "Refresh") } }
     }) { padding ->
         val o = s.overview
         when {
@@ -352,6 +353,7 @@ fun FamilyDashboardScreen(
 
                 // ---- today
                 TodayMood(o.mood, o.elderly.name.substringBefore(' '))
+                o.wellbeing?.let { WellbeingCard(it, o.elderly.name.substringBefore(' ')) }
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     SummaryCard(
                         Modifier.weight(1f), R.drawable.ic_line_pill, "Medicines today",
@@ -386,6 +388,65 @@ fun FamilyDashboardScreen(
         }
     }
 }
+
+/**
+ * CR-39: the wellbeing score with its reasons. The bars show how many points each part gave, so the family can see
+ * why the app is (or is not) worried.
+ */
+@Composable
+private fun WellbeingCard(w: com.eldera.app.data.model.Wellbeing, firstName: String) {
+    val (label, color, icon) = when (w.level) {
+        "high" -> Triple("Needs attention", SosRed, R.drawable.ic_line_alert_triangle)
+        "medium" -> Triple("Keep an eye", WarningAmber, R.drawable.ic_line_heart_rate_monitor)
+        else -> Triple("Doing well", SuccessGreen, R.drawable.ic_line_heart_handshake)
+    }
+    Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp), colors = lineCardColors(), border = LineCardBorder) {
+        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                IconSquare(icon, 48.dp, tint = color, background = color.copy(alpha = 0.12f))
+                Spacer(Modifier.width(12.dp))
+                Column(Modifier.weight(1f)) {
+                    Text("Wellbeing", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(label, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = color)
+                }
+                Column(horizontalAlignment = Alignment.End) {
+                    Text("${w.score}", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = color)
+                    Text("risk / 100", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+            if (w.reasons.isEmpty()) {
+                Text("Nothing worrying in the last few days.", style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+            } else {
+                w.reasons.forEach { r ->
+                    Row(verticalAlignment = Alignment.Top) {
+                        Box(Modifier.padding(top = 8.dp).size(6.dp).background(color, CircleShape))
+                        Spacer(Modifier.width(8.dp))
+                        Text(r, style = MaterialTheme.typography.bodyMedium)
+                    }
+                }
+            }
+            // Why: every part of the score, as a bar of its maximum points.
+            Text("What the score is made of", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = 4.dp))
+            w.factors.forEach { f ->
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(FACTOR_LABELS[f.key] ?: f.key, style = MaterialTheme.typography.bodySmall, modifier = Modifier.width(96.dp))
+                    Box(Modifier.weight(1f).height(8.dp).background(MaterialTheme.colorScheme.primaryContainer, RoundedCornerShape(50))) {
+                        Box(Modifier.fillMaxWidth(f.value.toFloat().coerceIn(0f, 1f)).height(8.dp)
+                            .background(if (f.points > 0) color else Color.Transparent, RoundedCornerShape(50)))
+                    }
+                    Text("${f.points}/${f.weight}", style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.End,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.width(48.dp))
+                }
+            }
+            Text("ELDERA checks $firstName's answers, medicines, SOS alerts, app use and health readings, and tells you when the pattern is worrying.",
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}
+
+private val FACTOR_LABELS = mapOf("mood" to "Mood", "medicines" to "Medicines", "sos" to "SOS", "activity" to "App use", "vitals" to "Health")
 
 /** CR-35: how the relative said they feel today ("Not well" stands out in red). */
 @Composable

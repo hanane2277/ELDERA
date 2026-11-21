@@ -23,6 +23,7 @@ async function authenticate(req, res, next) {
   if (!user.is_active) throw errors.deactivated();
 
   req.user = user; // raw DB row
+  await require('../modules/wellbeing/wellbeing.service').touch(user); // CR-39: last use of the app
   next();
 }
 

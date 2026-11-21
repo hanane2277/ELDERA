@@ -30,6 +30,9 @@ const env = {
   resetCodeMinutes: Number(process.env.RESET_CODE_MINUTES || 15),
   // Sprint 2 (CR-02): an offer without an answer is forwarded to the next caregiver after this many minutes.
   offerTimeoutMinutes: Number(process.env.OFFER_TIMEOUT_MINUTES || 30),
+  // CR-39: how often the wellbeing check runs, and the hour (local time) after which a day with no news is reported.
+  wellbeingCheckMinutes: Number(process.env.WELLBEING_CHECK_MINUTES || 15),
+  noNewsHour: Number(process.env.NO_NEWS_HOUR || 12),
   // Firebase Cloud Messaging (CR-11). Path to the Firebase service-account JSON; empty = push switched off.
   fcm: {
     serviceAccountPath: process.env.FCM_SERVICE_ACCOUNT

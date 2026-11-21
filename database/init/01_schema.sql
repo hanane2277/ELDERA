@@ -28,6 +28,7 @@ CREATE TABLE users (
     medical_notes           TEXT          NULL,
     emergency_contact_name  VARCHAR(100)  NULL,
     emergency_contact_phone VARCHAR(20)   NULL,
+    last_active_at          DATETIME      NULL,               -- last use of the app (CR-39, "no news" alert)
     -- caregiver
     experience_years        TINYINT UNSIGNED NULL,
     specialization          VARCHAR(100)  NULL,
@@ -301,4 +302,24 @@ CREATE TABLE mood_checkin (
     PRIMARY KEY (checkin_id),
     UNIQUE KEY uq_mood_day (elderly_id, checkin_date),
     CONSTRAINT fk_mood_elderly FOREIGN KEY (elderly_id) REFERENCES users (user_id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ---------------------------------------------------------------------
+-- 14. wellbeing_alert  (CR-39: wellbeing insight and "no news" alerts sent to the family)
+--     One row per elderly user, kind and day, so the family is told once a day
+--     (again only if the level rises from medium to high).
+-- ---------------------------------------------------------------------
+CREATE TABLE wellbeing_alert (
+    alert_id     INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    elderly_id   INT UNSIGNED NOT NULL,
+    kind         ENUM('risk','no_news') NOT NULL,
+    alert_date   DATE         NOT NULL,                     -- the elderly user's local day
+    level        ENUM('medium','high') NULL,                -- risk alerts only
+    score        TINYINT UNSIGNED NULL,                     -- 0-100, risk alerts only
+    reasons      TEXT         NULL,
+    created_at   DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at   DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    PRIMARY KEY (alert_id),
+    UNIQUE KEY uq_wellbeing_day (elderly_id, kind, alert_date),
+    CONSTRAINT fk_wellbeing_elderly FOREIGN KEY (elderly_id) REFERENCES users (user_id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

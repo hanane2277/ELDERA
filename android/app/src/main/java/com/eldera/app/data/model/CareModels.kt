@@ -165,6 +165,23 @@ data class FamilyOverview(
     val days: Int = 14,
     /** CR-35: the latest "How do you feel today?" answer. */
     val mood: MoodCheckin? = null,
+    /** CR-39: the wellbeing score and why. */
+    val wellbeing: Wellbeing? = null,
+)
+
+// ---------------------------------------------------------------- CR-39 wellbeing insight
+
+/** One part of the score: [points] = [weight] x [value] (0..1). */
+@Serializable
+data class WellbeingFactor(val key: String, val weight: Int, val value: Double, val points: Int)
+
+/** [level] is low, medium or high; [reasons] are plain sentences for the family. */
+@Serializable
+data class Wellbeing(
+    val score: Int,
+    val level: String,
+    val factors: List<WellbeingFactor> = emptyList(),
+    val reasons: List<String> = emptyList(),
 )
 
 // ---------------------------------------------------------------- CR-35 daily mood check-in
