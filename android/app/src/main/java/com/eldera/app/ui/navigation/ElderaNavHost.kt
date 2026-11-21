@@ -68,6 +68,15 @@ fun ElderaNavHost(navController: NavHostController = rememberNavController()) {
         popUpTo(0) { inclusive = true }
     }
 
+    /**
+     * Back from a page. If nothing is left under it (e.g. the page was opened from a phone notification), go to the
+     * user's dashboard instead of leaving an empty white screen.
+     */
+    fun back() {
+        navController.popBackStack()
+        if (navController.currentBackStackEntry == null) container.sessionManager.currentUser.value?.let(::goHome) ?: goToLogin()
+    }
+
     // CR-29 fix: leaving a page (or putting the app in the background) stops anything being read aloud.
     val speaker = LocalSpeaker.current
     DisposableEffect(navController, speaker) {
@@ -95,7 +104,12 @@ fun ElderaNavHost(navController: NavHostController = rememberNavController()) {
             "link_update" -> if (role == UserRole.FAMILY) LinkElderlyRoute else MyFamilyRoute
             else -> NotificationsRoute
         }
-        navController.navigate(route)
+        // The dashboard must stay under the opened page, so Back returns to it.
+        val home = homeRouteFor(role)
+        if (runCatching { navController.getBackStackEntry(home) }.isFailure) {
+            navController.navigate(home) { popUpTo(0) { inclusive = true } }
+        }
+        navController.navigate(route) { launchSingleTop = true }
     }
 
     // Opened from a phone notification: go there once a user is logged in and a dashboard is shown.
@@ -140,13 +154,13 @@ fun ElderaNavHost(navController: NavHostController = rememberNavController()) {
         }
         composable<ForgotPasswordRoute> {
             ForgotPasswordScreen(
-                onBack = { navController.popBackStack() },
+                onBack = { back() },
                 onDone = { message -> goToLogin(message) }, // back to Login with "Your password has been changed"
             )
         }
         composable<RegisterRoute> {
             RegisterScreen(
-                onBack = { navController.popBackStack() },
+                onBack = { back() },
                 onRegistered = { message -> goToLogin(message) }, // UC001 step 5: back to the Login screen
             )
         }
@@ -201,7 +215,7 @@ fun ElderaNavHost(navController: NavHostController = rememberNavController()) {
             val route = entry.toRoute<NewRequestRoute>()
             NewRequestScreen(
                 companionship = route.companionship,
-                onBack = { navController.popBackStack() },
+                onBack = { back() },
                 // the form is replaced by the recommendations, so Back from there returns to the dashboard
                 onCreated = { id -> navController.navigate(RecommendationsRoute(id)) { popUpTo<NewRequestRoute> { inclusive = true } } },
             )
@@ -210,14 +224,14 @@ fun ElderaNavHost(navController: NavHostController = rememberNavController()) {
             val route = entry.toRoute<RecommendationsRoute>()
             RecommendationsScreen(
                 requestId = route.requestId,
-                onBack = { navController.popBackStack() },
+                onBack = { back() },
                 onDone = { id -> navController.navigate(RequestDetailRoute(id)) { popUpTo<RecommendationsRoute> { inclusive = true } } },
             )
         }
         composable<MyRequestsRoute> {
             RequestListScreen(
                 mode = RequestListMode.MY_REQUESTS,
-                onBack = { navController.popBackStack() },
+                onBack = { back() },
                 onOpen = { id -> navController.navigate(RequestDetailRoute(id)) },
                 onNew = { navController.navigate(NewRequestRoute(companionship = false)) },
             )
@@ -227,7 +241,7 @@ fun ElderaNavHost(navController: NavHostController = rememberNavController()) {
             RequestDetailScreen(
                 requestId = route.requestId,
                 caregiverView = route.caregiverView,
-                onBack = { navController.popBackStack() },
+                onBack = { back() },
                 onChooseCaregiver = { id -> navController.navigate(RecommendationsRoute(id)) },
                 onChat = { id -> navController.navigate(ChatRoute(id)) },
                 onMedicines = { id, name -> navController.navigate(MedicationsRoute(id, name)) },
@@ -237,15 +251,15 @@ fun ElderaNavHost(navController: NavHostController = rememberNavController()) {
 
         // Sprint 4: family linking (UC018 / UC024) and the family dashboard (UC008)
         composable<LinkElderlyRoute> {
-            LinkElderlyScreen(onBack = { navController.popBackStack() }, onOpenRelative = { id, name -> navController.navigate(FamilyDashboardRoute(id, name)) })
+            LinkElderlyScreen(onBack = { back() }, onOpenRelative = { id, name -> navController.navigate(FamilyDashboardRoute(id, name)) })
         }
-        composable<MyFamilyRoute> { MyFamilyScreen(onBack = { navController.popBackStack() }, onChat = { id -> navController.navigate(ChatRoute(id)) }) }
+        composable<MyFamilyRoute> { MyFamilyScreen(onBack = { back() }, onChat = { id -> navController.navigate(ChatRoute(id)) }) }
         composable<FamilyDashboardRoute> { e ->
             val route = e.toRoute<FamilyDashboardRoute>()
             FamilyDashboardScreen(
                 elderlyId = route.elderlyId,
                 name = route.name,
-                onBack = { navController.popBackStack() },
+                onBack = { back() },
                 onAlert = { id -> navController.navigate(SosAlertRoute(id)) },
                 onRequest = { id -> navController.navigate(RequestDetailRoute(id, readOnly = true)) },
                 onMedicines = { navController.navigate(MedicationsRoute(route.elderlyId, route.name)) },
@@ -254,55 +268,55 @@ fun ElderaNavHost(navController: NavHostController = rememberNavController()) {
         }
 
         // Sprint 3: SOS (UC003), medicines (UC023 / UC004), chat (UC011)
-        composable<SosRoute> { e -> SosScreen(raise = e.toRoute<SosRoute>().raise, onBack = { navController.popBackStack() }) }
-        composable<SosAlertRoute> { e -> SosAlertScreen(e.toRoute<SosAlertRoute>().alertId, onBack = { navController.popBackStack() }) }
+        composable<SosRoute> { e -> SosScreen(raise = e.toRoute<SosRoute>().raise, onBack = { back() }) }
+        composable<SosAlertRoute> { e -> SosAlertScreen(e.toRoute<SosAlertRoute>().alertId, onBack = { back() }) }
         composable<MedicationsRoute> { e ->
             val route = e.toRoute<MedicationsRoute>()
             MedicationListScreen(
                 elderlyId = route.elderlyId,
                 elderlyName = route.elderlyName,
-                onBack = { navController.popBackStack() },
+                onBack = { back() },
                 onAdd = { navController.navigate(MedicationFormRoute(elderlyId = route.elderlyId)) },
                 onEdit = { id -> navController.navigate(MedicationFormRoute(medicationId = id, elderlyId = route.elderlyId)) },
             )
         }
         composable<MedicationFormRoute> { e ->
             val route = e.toRoute<MedicationFormRoute>()
-            MedicationFormScreen(route.medicationId, route.elderlyId, onBack = { navController.popBackStack() }, onSaved = { navController.popBackStack() })
+            MedicationFormScreen(route.medicationId, route.elderlyId, onBack = { back() }, onSaved = { back() })
         }
-        composable<ChatContactsRoute> { ChatContactsScreen(onBack = { navController.popBackStack() }, onOpen = { id -> navController.navigate(ChatRoute(id)) }) }
-        composable<ChatRoute> { e -> ChatScreen(e.toRoute<ChatRoute>().userId, onBack = { navController.popBackStack() }) }
-        composable<AvailabilityRoute> { AvailabilityScreen(onBack = { navController.popBackStack() }) }
+        composable<ChatContactsRoute> { ChatContactsScreen(onBack = { back() }, onOpen = { id -> navController.navigate(ChatRoute(id)) }) }
+        composable<ChatRoute> { e -> ChatScreen(e.toRoute<ChatRoute>().userId, onBack = { back() }) }
+        composable<AvailabilityRoute> { AvailabilityScreen(onBack = { back() }) }
         composable<OffersRoute> {
-            RequestListScreen(RequestListMode.OFFERS, onBack = { navController.popBackStack() },
+            RequestListScreen(RequestListMode.OFFERS, onBack = { back() },
                 onOpen = { id -> navController.navigate(RequestDetailRoute(id, caregiverView = true)) })
         }
         composable<ScheduleRoute> {
-            RequestListScreen(RequestListMode.SCHEDULE, onBack = { navController.popBackStack() },
+            RequestListScreen(RequestListMode.SCHEDULE, onBack = { back() },
                 onOpen = { id -> navController.navigate(RequestDetailRoute(id, caregiverView = true)) })
         }
 
         // Profile (all roles)
         composable<ProfileRoute> {
             ProfileScreen(
-                onBack = { navController.popBackStack() },
+                onBack = { back() },
                 onEdit = { navController.navigate(EditProfileRoute) },
                 onChangePassword = { navController.navigate(ChangePasswordRoute) },
                 onLoggedOut = { goToLogin("You have been logged out.") },
             )
         }
         composable<EditProfileRoute> {
-            EditProfileScreen(onBack = { navController.popBackStack() }, onSaved = { navController.popBackStack() })
+            EditProfileScreen(onBack = { back() }, onSaved = { back() })
         }
-        composable<ChangePasswordRoute> { ChangePasswordScreen(onBack = { navController.popBackStack() }) }
-        composable<NotificationsRoute> { NotificationsScreen(onBack = { navController.popBackStack() }, onOpen = ::open) }
+        composable<ChangePasswordRoute> { ChangePasswordScreen(onBack = { back() }) }
+        composable<NotificationsRoute> { NotificationsScreen(onBack = { back() }, onOpen = ::open) }
 
         // Admin
         composable<AdminUserDetailRoute> { entry ->
             val route = entry.toRoute<AdminUserDetailRoute>()
             AdminUserDetailScreen(
                 userId = route.userId,
-                onBack = { navController.popBackStack() },
+                onBack = { back() },
                 onEdit = { id -> navController.navigate(AdminEditUserRoute(id)) },
             )
         }
@@ -310,7 +324,7 @@ fun ElderaNavHost(navController: NavHostController = rememberNavController()) {
             val route = entry.toRoute<AdminEditUserRoute>()
             EditProfileScreen(
                 adminTargetUserId = route.userId,
-                onBack = { navController.popBackStack() },
+                onBack = { back() },
                 // Re-open the details screen so it shows the saved data.
                 onSaved = {
                     navController.navigate(AdminUserDetailRoute(route.userId)) {
