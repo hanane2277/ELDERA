@@ -36,3 +36,8 @@ SOFTWARE.
 - `docs/branding/eldera_icon_art_window.png` (current app picture since CR-24): line illustration of an elderly woman
   by a window, created with Google Gemini for this project. Used for the launcher icon, Splash and Login screens.
   The first portrait above is no longer used in the app.
+
+## Tabler Icons (outline) — Paweł Kuna
+- Used for: the line icons of the dashboards (design A, CR-35) and the mood faces (`android/app/src/main/res/drawable/ic_line_*.xml`, converted from SVG).
+- Source: https://tabler.io/icons (npm `@tabler/icons` v3)
+- Licence: MIT — Copyright (c) 2020-2024 Paweł Kuna

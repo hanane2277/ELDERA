@@ -29,9 +29,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import com.eldera.app.ui.components.DashboardTile
+import com.eldera.app.ui.components.ActionRow
 import com.eldera.app.ui.components.InfoDialog
-import com.eldera.app.ui.components.PictureTile
+import com.eldera.app.ui.components.SoftCircles
 import com.eldera.app.ui.theme.LocalElderaPalette
 import java.time.LocalTime
 
@@ -79,40 +79,52 @@ fun HomeScaffold(
             }
             headerExtra()
         }
-        Column(
-            Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()).padding(20.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
-            content = content,
-        )
+        // Very faint circles behind the content, the same as on the login screen (CR-35).
+        androidx.compose.foundation.layout.Box(Modifier.fillMaxWidth().weight(1f)) {
+            SoftCircles(Modifier.matchParentSize())
+            Column(
+                Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp),
+                content = content,
+            )
+        }
     }
 }
 
 /**
- * One dashboard action. [pictures] are familiar 3D pictures (one, or two side by side) and [badge] an
- * optional small picture that makes the meaning clearer — so users who cannot read understand the tile
- * from the pictures alone (CR-22).
+ * One dashboard action, shown as a design-A row (CR-35): a line [icon] in a light-green square, the [title] and a
+ * short live [subtitle] ("Next: Metformin, 8:00 PM", "2 new messages"). [spoken] is read only when the speaker is tapped.
  */
 data class TileSpec(
     val title: String,
-    @param:androidx.annotation.DrawableRes val pictures: List<Int>,
-    @param:androidx.annotation.DrawableRes val badge: Int? = null,
-    /** Sentence read aloud on long press / speaker button (CR-23); defaults to the title. */
+    @param:androidx.annotation.DrawableRes val icon: Int,
+    val subtitle: String? = null,
     val spoken: String? = null,
+    val badge: Int = 0,
     val onClick: () -> Unit,
 )
 
-/** Two large picture tiles per row; each tile has its own colour so tiles are easy to tell apart. */
+/** The dashboard rows, one under the other. */
 @Composable
 fun TileGrid(tiles: List<TileSpec>, readAloud: Boolean = true) {
-    val colors = LocalElderaPalette.current.tileTints
-    tiles.chunked(2).forEachIndexed { rowIndex, row ->
-        Row(horizontalArrangement = Arrangement.spacedBy(18.dp)) {
-            row.forEachIndexed { i, t ->
-                PictureTile(t.title, t.pictures, t.badge, colors[(rowIndex * 2 + i) % colors.size], t.onClick, Modifier.weight(1f), spokenText = t.spoken ?: t.title, readAloud = readAloud)
-            }
-            if (row.size == 1) Spacer(Modifier.weight(1f))
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        tiles.forEach { t ->
+            ActionRow(t.title, t.icon, t.subtitle, listOfNotNull(t.spoken ?: t.title, t.subtitle).joinToString(". "), t.onClick, readAloud, t.badge)
         }
     }
+}
+
+/** "Next: Metformin, 8:00 PM" for the Medication row. */
+fun medicineSubtitle(next: com.eldera.app.ui.screens.care.TodayDose?): String = when {
+    next == null -> "Your medicine reminders"
+    next.status == com.eldera.app.ui.screens.care.DoseStatus.NOW -> "Now: ${next.medicine.name}"
+    else -> "Next: ${next.medicine.name}, ${com.eldera.app.ui.screens.care.displayTime(next.time)}"
+}
+
+fun chatSubtitle(unread: Int, otherwise: String): String = when (unread) {
+    0 -> otherwise
+    1 -> "1 new message"
+    else -> "$unread new messages"
 }
 
 /** Features planned for later sprints show a friendly message instead of doing nothing. */

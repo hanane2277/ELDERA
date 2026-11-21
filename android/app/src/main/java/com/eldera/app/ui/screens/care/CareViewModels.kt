@@ -133,13 +133,24 @@ class SosAlertViewModel(private val alertId: Int, private val repository: SosRep
 
 // ================================================================== dashboards: active alerts + unread count
 
-data class HomeLiveState(val alerts: List<SosAlert> = emptyList(), val unread: Int = 0)
+data class HomeLiveState(
+    val alerts: List<SosAlert> = emptyList(),
+    val unread: Int = 0,
+    /** CR-35 row subtitles: unread chat messages and the next medicine today ("Metformin, 8:00 PM"). */
+    val unreadChats: Int = 0,
+    val nextDose: TodayDose? = null,
+)
 
-/** Live part of every dashboard: active SOS alerts (UC003) and the unread notification badge (UC017). */
+/**
+ * Live part of every dashboard: active SOS alerts (UC003), the unread notification badge (UC017) and, for the
+ * design-A rows (CR-35), unread chats and the next medicine. [medication] is given for elderly users only.
+ */
 class HomeLiveViewModel(
     private val sos: SosRepository,
     private val profile: ProfileRepository,
     live: Flow<LiveNotification>,
+    private val chat: ChatRepository? = null,
+    private val medication: MedicationRepository? = null,
 ) : ViewModel() {
     private val _state = MutableStateFlow(HomeLiveState())
     val state: StateFlow<HomeLiveState> = _state
@@ -148,7 +159,7 @@ class HomeLiveViewModel(
         viewModelScope.launch {
             live.collect { n ->
                 if (n.notificationId != null) _state.update { it.copy(unread = it.unread + 1) }
-                if (n.type == "sos" || n.type == "sos_update") refresh()
+                if (n.type == "sos" || n.type == "sos_update" || n.type == "chat") refresh()
             }
         }
     }
@@ -157,6 +168,49 @@ class HomeLiveViewModel(
         viewModelScope.launch {
             (sos.active() as? ApiResult.Success)?.let { r -> _state.update { it.copy(alerts = r.data) } }
             (profile.unreadCount() as? ApiResult.Success)?.let { r -> _state.update { it.copy(unread = r.data) } }
+            (chat?.contacts() as? ApiResult.Success)?.let { r -> _state.update { it.copy(unreadChats = r.data.sumOf { c -> c.unread }) } }
+            medication?.let { repo ->
+                val meds = (repo.list(null) as? ApiResult.Success)?.data ?: return@let
+                val history = (repo.history(null, 1) as? ApiResult.Success)?.data.orEmpty()
+                _state.update { it.copy(nextDose = nextDose(MedicationListViewModel.todayDoses(meds, history))) }
+            }
+        }
+    }
+
+    companion object {
+        /** The dose to show on the Medication row: one ringing now, else the next one later today. */
+        fun nextDose(doses: List<TodayDose>): TodayDose? =
+            doses.firstOrNull { it.status == DoseStatus.NOW } ?: doses.firstOrNull { it.status == DoseStatus.LATER }
+    }
+}
+
+// ================================================================== CR-35 "How do you feel today?"
+
+data class MoodState(val mood: String? = null, val message: String? = null, val saving: Boolean = false)
+
+class MoodViewModel(
+    private val repository: com.eldera.app.data.repository.MoodRepository,
+    private val today: () -> String = { java.time.LocalDate.now().toString() },
+) : ViewModel() {
+    private val _state = MutableStateFlow(MoodState())
+    val state: StateFlow<MoodState> = _state
+
+    init { load() }
+
+    fun load() {
+        viewModelScope.launch {
+            (repository.today(today()) as? ApiResult.Success)?.let { r -> _state.update { it.copy(mood = r.data?.mood) } }
+        }
+    }
+
+    fun pick(mood: String) {
+        val before = _state.value.mood
+        _state.update { it.copy(mood = mood, saving = true, message = null) } // show the choice at once
+        viewModelScope.launch {
+            when (val r = repository.save(mood, today())) {
+                is ApiResult.Success -> _state.update { it.copy(saving = false, message = r.data.message) }
+                is ApiResult.Failure -> _state.update { it.copy(mood = before, saving = false, message = r.error.message) }
+            }
         }
     }
 }

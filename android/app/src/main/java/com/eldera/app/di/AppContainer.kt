@@ -93,6 +93,7 @@ class AppContainer(context: Context, baseUrl: String = BuildConfig.API_BASE_URL)
     val medicationRepository: MedicationRepository = MedicationRepositoryImpl(api, sessionManager, json)
     val chatRepository: ChatRepository = ChatRepositoryImpl(api, sessionManager, json)
     val familyRepository: FamilyRepository = FamilyRepositoryImpl(api, sessionManager, json)
+    val moodRepository: com.eldera.app.data.repository.MoodRepository = com.eldera.app.data.repository.MoodRepositoryImpl(api, sessionManager, json)
     val locationProvider = LocationProvider(appContext)
 
     // ---------------------------------------------------------------- Sprint 3: real time, notifications, reminders

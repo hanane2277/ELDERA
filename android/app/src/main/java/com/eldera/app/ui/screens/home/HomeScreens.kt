@@ -67,8 +67,11 @@ private fun homeViewModel(): HomeViewModel = elderaViewModel { HomeViewModel(it.
 
 /** Active SOS alerts and the unread badge, refreshed when the dashboard is shown and live (Sprint 3). */
 @Composable
-private fun homeLive(): HomeLiveViewModel {
-    val vm = elderaViewModel { HomeLiveViewModel(it.sosRepository, it.profileRepository, it.realtime.notifications) }
+private fun homeLive(forElderly: Boolean = false): HomeLiveViewModel {
+    val vm = elderaViewModel {
+        HomeLiveViewModel(it.sosRepository, it.profileRepository, it.realtime.notifications, it.chatRepository,
+            if (forElderly) it.medicationRepository else null)
+    }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { vm.refresh() }
     return vm
 }
@@ -89,7 +92,9 @@ fun ElderlyHomeScreen(
 ) {
     val vm = homeViewModel()
     val user by vm.user.collectAsStateWithLifecycle()
-    val live by homeLive().state.collectAsStateWithLifecycle()
+    val live by homeLive(forElderly = true).state.collectAsStateWithLifecycle()
+    val moodVm = elderaViewModel { com.eldera.app.ui.screens.care.MoodViewModel(it.moodRepository) }
+    val mood by moodVm.state.collectAsStateWithLifecycle()
     var confirmSos by remember { mutableStateOf(false) }
     val speaker = LocalSpeaker.current
     val u = user ?: return LoadingBox()
@@ -118,16 +123,18 @@ fun ElderlyHomeScreen(
                 }
             }
         }
+        // CR-35: one tap a day tells the family how the elderly user feels.
+        com.eldera.app.ui.components.MoodCard(mood.mood, mood.message, moodVm::pick)
         Text("Quick actions", style = MaterialTheme.typography.titleMedium)
         TileGrid(
             listOf(
-                TileSpec("Request Service", listOf(R.drawable.pic_health_worker), R.drawable.pic_house, "Request a service. A caregiver comes to help you at home.", onClick = onRequestService),
-                TileSpec("Companionship", listOf(R.drawable.pic_old_woman, R.drawable.pic_woman), R.drawable.pic_tea, "Companionship. Someone comes to keep you company.", onClick = onCompanionship),
-                TileSpec("Medication", listOf(R.drawable.pic_pill), R.drawable.pic_alarm, "Medication. Your medicine reminders.", onClick = onMedication),
-                TileSpec("Chat", listOf(R.drawable.pic_telephone), R.drawable.pic_speech, "Chat. Talk to your caregiver and your family.", onClick = onChat),
-                TileSpec("My Requests", listOf(R.drawable.pic_clipboard), R.drawable.pic_check, "My requests. See your requests and what is happening with them.", onClick = onMyRequests),
-                TileSpec("My Profile", listOf(R.drawable.pic_old_woman), spoken = "My profile. Your personal details.", onClick = onProfile),
-                TileSpec("My Family", listOf(R.drawable.pic_woman), R.drawable.pic_link, "My family. Who can follow your care.", onClick = onFamily),
+                TileSpec("Request Service", R.drawable.ic_line_stethoscope, "A caregiver comes home", "Request a service. A caregiver comes to help you at home.", onClick = onRequestService),
+                TileSpec("Companionship", R.drawable.ic_line_users, "Someone to keep you company", "Companionship. Someone comes to keep you company.", onClick = onCompanionship),
+                TileSpec("Medication", R.drawable.ic_line_pill, medicineSubtitle(live.nextDose), "Medication. Your medicine reminders.", onClick = onMedication),
+                TileSpec("Chat", R.drawable.ic_line_message_circle, chatSubtitle(live.unreadChats, "Talk to your caregiver and family"), "Chat. Talk to your caregiver and your family.", badge = live.unreadChats, onClick = onChat),
+                TileSpec("My Requests", R.drawable.ic_line_clipboard_list, "See what is happening", "My requests. See your requests and what is happening with them.", onClick = onMyRequests),
+                TileSpec("My Profile", R.drawable.ic_line_user_circle, "Your personal details", "My profile. Your personal details.", onClick = onProfile),
+                TileSpec("My Family", R.drawable.ic_line_heart_handshake, "Who can follow your care", "My family. Who can follow your care.", onClick = onFamily),
             ),
         )
     }
@@ -160,10 +167,10 @@ fun CaregiverHomeScreen(
             Text("Quick actions", style = MaterialTheme.typography.titleMedium)
             TileGrid(
                 listOf(
-                    TileSpec("Availability", listOf(R.drawable.pic_health_worker), R.drawable.pic_check, "Availability. Tell us when you can work.", onClick = onAvailability),
-                    TileSpec("New Requests", listOf(R.drawable.pic_bell), R.drawable.pic_old_woman, "New requests from elderly people.", onClick = onOffers),
-                    TileSpec("My Schedule", listOf(R.drawable.pic_calendar), R.drawable.pic_clipboard, "My schedule. The requests you accepted.", onClick = onSchedule),
-                    TileSpec("Chat", listOf(R.drawable.pic_telephone), R.drawable.pic_speech, "Chat with elderly people and their families.", onClick = onChat),
+                    TileSpec("Availability", R.drawable.ic_line_user_check, "Tell us when you can work", "Availability. Tell us when you can work.", onClick = onAvailability),
+                    TileSpec("New Requests", R.drawable.ic_line_bell, "Requests waiting for you", "New requests from elderly people.", onClick = onOffers),
+                    TileSpec("My Schedule", R.drawable.ic_line_calendar_event, "The requests you accepted", "My schedule. The requests you accepted.", onClick = onSchedule),
+                    TileSpec("Chat", R.drawable.ic_line_message_circle, chatSubtitle(live.unreadChats, "Elderly people and their families"), "Chat with elderly people and their families.", badge = live.unreadChats, onClick = onChat),
                 ),
                 readAloud = false, // caregivers can read; the speaker buttons are for elderly users (CR-23)
             )
@@ -262,14 +269,14 @@ fun FamilyHomeScreen(
         Text("Quick actions", style = MaterialTheme.typography.titleMedium)
         TileGrid(
             listOf(
-                TileSpec("Link Elderly", listOf(R.drawable.pic_old_woman), R.drawable.pic_link, "Link to your elderly relative.", onClick = onLink),
-                TileSpec("Monitoring", listOf(R.drawable.pic_beating_heart), R.drawable.pic_stethoscope, "Monitoring. See how your relative is doing.") {
+                TileSpec("Link Elderly", R.drawable.ic_line_link, "Follow your relative's care", "Link to your elderly relative.", onClick = onLink),
+                TileSpec("Monitoring", R.drawable.ic_line_heart_rate_monitor, "How your relative is doing", "Monitoring. See how your relative is doing.") {
                     // One relative: open their dashboard; otherwise choose from the list.
                     val approved = linkState.approved
                     if (approved.size == 1) onOpenRelative(approved[0].person.userId, approved[0].person.name) else onLink()
                 },
-                TileSpec("Notifications", listOf(R.drawable.pic_bell), spoken = "Notifications. Alerts and updates.", onClick = onNotifications),
-                TileSpec("Chat", listOf(R.drawable.pic_telephone), R.drawable.pic_speech, "Chat with your relative and their caregivers.", onClick = onChat),
+                TileSpec("Notifications", R.drawable.ic_line_bell, if (live.unread > 0) "${live.unread} new" else "Alerts and updates", "Notifications. Alerts and updates.", onClick = onNotifications),
+                TileSpec("Chat", R.drawable.ic_line_message_circle, chatSubtitle(live.unreadChats, "Your relative and their caregivers"), "Chat with your relative and their caregivers.", badge = live.unreadChats, onClick = onChat),
             ),
         )
     }

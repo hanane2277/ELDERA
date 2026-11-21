@@ -1,6 +1,5 @@
 package com.eldera.app.ui.screens.auth
 
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -25,7 +24,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -37,22 +35,9 @@ import com.eldera.app.ui.components.ElderaPortrait
 import com.eldera.app.ui.components.ElderaTextField
 import com.eldera.app.ui.components.MessageBanner
 import com.eldera.app.ui.components.PrimaryButton
+import com.eldera.app.ui.components.SoftCircles
 import com.eldera.app.ui.elderaViewModel
 import com.eldera.app.ui.theme.LocalElderaPalette
-
-/** Very faint decorative circles behind the login form (CR-33, from the student's reference design). */
-@Composable
-private fun SoftCircles(modifier: Modifier = Modifier) {
-    val tint = LocalElderaPalette.current.decor
-    Canvas(modifier) {
-        val w = size.width
-        val h = size.height
-        drawCircle(tint.copy(alpha = 0.55f), radius = w * 0.42f, center = Offset(w * 1.02f, h * 0.38f))
-        drawCircle(tint.copy(alpha = 0.45f), radius = w * 0.30f, center = Offset(-w * 0.06f, h * 0.62f))
-        drawCircle(tint.copy(alpha = 0.40f), radius = w * 0.20f, center = Offset(w * 0.78f, h * 0.92f))
-        drawCircle(tint.copy(alpha = 0.35f), radius = w * 0.10f, center = Offset(w * 0.18f, h * 0.30f))
-    }
-}
 
 @Composable
 fun LoginScreen(

@@ -163,4 +163,21 @@ data class FamilyOverview(
     val nextRequest: NextRequest? = null,
     val updates: List<ElderlyUpdate> = emptyList(),
     val days: Int = 14,
+    /** CR-35: the latest "How do you feel today?" answer. */
+    val mood: MoodCheckin? = null,
 )
+
+// ---------------------------------------------------------------- CR-35 daily mood check-in
+
+/** [mood] is good, okay or not_well; [date] is the elderly user's own day (yyyy-MM-dd). */
+@Serializable
+data class MoodCheckin(val mood: String, val date: String, val at: String? = null)
+
+@Serializable
+data class MoodTodayResponse(val checkin: MoodCheckin? = null)
+
+@Serializable
+data class MoodBody(val mood: String, val date: String)
+
+@Serializable
+data class MoodSaveResponse(val message: String, val checkin: MoodCheckin? = null)

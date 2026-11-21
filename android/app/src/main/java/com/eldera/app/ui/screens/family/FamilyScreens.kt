@@ -345,6 +345,7 @@ fun FamilyDashboardScreen(
                 }
 
                 // ---- today
+                TodayMood(o.mood, o.elderly.name.substringBefore(' '))
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     SummaryCard(
                         Modifier.weight(1f), R.drawable.pic_pill, "Medicines today",
@@ -375,6 +376,29 @@ fun FamilyDashboardScreen(
                         }
                     }
                 }
+            }
+        }
+    }
+}
+
+/** CR-35: how the relative said they feel today ("Not well" stands out in red). */
+@Composable
+private fun TodayMood(mood: com.eldera.app.data.model.MoodCheckin?, firstName: String) {
+    val today = mood?.takeIf { it.date == java.time.LocalDate.now().toString() }
+    val (icon, text, color) = when (today?.mood) {
+        "good" -> Triple(R.drawable.ic_line_mood_happy, "$firstName feels good today", MaterialTheme.colorScheme.primary)
+        "okay" -> Triple(R.drawable.ic_line_mood_empty, "$firstName feels okay today", MaterialTheme.colorScheme.primary)
+        "not_well" -> Triple(R.drawable.ic_line_mood_sad, "$firstName is not feeling well today", SosRed)
+        else -> Triple(R.drawable.ic_line_mood_empty, "$firstName has not said how they feel today", MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+    Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)) {
+        Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+            androidx.compose.material3.Icon(painterResource(icon), contentDescription = null, tint = color, modifier = Modifier.size(36.dp))
+            Spacer(Modifier.width(12.dp))
+            Column {
+                Text("How they feel", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(text, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = if (today?.mood == "not_well") SosRed else MaterialTheme.colorScheme.onSurface)
             }
         }
     }

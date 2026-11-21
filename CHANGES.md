@@ -376,6 +376,27 @@ All 48 manual test steps of `docs/testing/SPRINT1_TEST_GUIDE.md` passed. Two usa
 - **Still automatic:** the medicine reminder that rings over the lock screen. It is an alarm rather than a screen the
   user opens, so it reads the medicine once when it rings.
 
+### CR-35 · Dashboard design A and daily mood check-in (21 Nov 2026)
+- **Student's choice:** design **A, "Clean list"**, picked from several dashboard mock-ups. It replaces the
+  two-column picture tiles (CR-22) on the elderly, caregiver and family dashboards.
+  - Each action is a white row with a thin border: a line icon in a light-green square, the title, and one short line
+    of live information. Examples: "Next: Amlodipine, 8:00 PM" for the next medicine today, or "1 new message" for
+    unread chats, with a red number on the icon.
+  - Each row has a green speaker button (CR-34). The long press of the old tiles is gone.
+  - The line icons are from Tabler Icons (MIT, see `docs/branding/THIRD_PARTY_NOTICES.md`).
+  - The 3D pictures are still used inside the screens (request form, medicine times, SOS).
+- **Background circles:** the very faint circles of the login screen are also drawn behind the dashboard content.
+- **"How do you feel today?" (new, student's request):**
+  - A green card under the SOS card on the elderly dashboard with three faces: Good, Okay and Not well. The chosen
+    face turns white, and the answer can be changed the same day.
+  - The backend stores one answer per day (new table `mood_checkin`, `/api/moods`, migration
+    `002_mood_checkin.sql`). The day is the phone's own date.
+  - Linked family members get a notification when the answer is new or changed. "Not well" is sent as a
+    `mood_alert` with "You may want to call."
+  - The family dashboard shows today's answer; "Not well" is shown in red.
+- **Tests:** 3 backend API tests (220 in total) and 2 Android tests (the next-medicine line, and saving the mood with
+  rollback on failure).
+
 ---
 
 ## C. Database changes (implemented in `database/init/01_schema.sql`, Sprint 1)

@@ -181,6 +181,13 @@ interface ElderaApi {
     @GET("family/elderly/{id}/overview")
     suspend fun familyOverview(@Path("id") elderlyId: Int): com.eldera.app.data.model.FamilyOverview
 
+    // CR-35 daily mood check-in (elderly user)
+    @GET("moods/today")
+    suspend fun moodToday(@Query("date") date: String): com.eldera.app.data.model.MoodTodayResponse
+
+    @POST("moods")
+    suspend fun saveMood(@Body body: com.eldera.app.data.model.MoodBody): com.eldera.app.data.model.MoodSaveResponse
+
     // UC020 admin request monitoring (details: GET requests/{id})
     @GET("admin/requests")
     suspend fun adminRequests(

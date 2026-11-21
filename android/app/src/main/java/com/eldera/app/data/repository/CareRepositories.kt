@@ -116,3 +116,18 @@ class FamilyRepositoryImpl(private val api: ElderaApi, session: SessionManager, 
     override suspend fun remove(linkId: Int) = call { api.removeLink(linkId).message }
     override suspend fun overview(elderlyId: Int) = call { api.familyOverview(elderlyId) }
 }
+
+// ---------------------------------------------------------------- CR-35 daily mood check-in
+
+interface MoodRepository {
+    suspend fun today(date: String): ApiResult<com.eldera.app.data.model.MoodCheckin?>
+    suspend fun save(mood: String, date: String): ApiResult<com.eldera.app.data.model.MoodSaveResponse>
+}
+
+class MoodRepositoryImpl(private val api: ElderaApi, session: SessionManager, private val json: Json) : MoodRepository {
+    private val onEnded = sessionEndedHandler(session)
+    private suspend fun <T> call(block: suspend () -> T) = safeApiCall(json, onEnded, block)
+
+    override suspend fun today(date: String) = call { api.moodToday(date).checkin }
+    override suspend fun save(mood: String, date: String) = call { api.saveMood(com.eldera.app.data.model.MoodBody(mood, date)) }
+}

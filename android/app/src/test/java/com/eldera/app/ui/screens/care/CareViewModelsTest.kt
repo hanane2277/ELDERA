@@ -116,6 +116,34 @@ class CareViewModelsTest {
         assertEquals(listOf(DoseStatus.TAKEN, DoseStatus.EARLIER, DoseStatus.MISSED, DoseStatus.NOW, DoseStatus.LATER), today.map { it.status })
     }
 
+    @Test fun `CR-35 dashboard shows the dose ringing now, else the next one, else nothing`() {
+        val med = sampleMedication(times = listOf(31 to "08:00", 32 to "13:00", 33 to "20:00"))
+        val at = { h: Int, m: Int -> MedicationListViewModel.todayDoses(listOf(med), emptyList(), now = LocalTime.of(h, m)) }
+        assertEquals("13:00", HomeLiveViewModel.nextDose(at(13, 10))?.time) // still ringing
+        assertEquals("20:00", HomeLiveViewModel.nextDose(at(14, 0))?.time)
+        assertNull(HomeLiveViewModel.nextDose(at(21, 0)))
+    }
+
+    @Test fun `CR-35 mood is shown at once and saved, a failure puts the old answer back`() {
+        val repo = object : com.eldera.app.data.repository.MoodRepository {
+            var result: ApiResult<com.eldera.app.data.model.MoodSaveResponse> =
+                ApiResult.Success(com.eldera.app.data.model.MoodSaveResponse("Thank you."))
+            val saved = mutableListOf<Pair<String, String>>()
+            override suspend fun today(date: String) = ApiResult.Success(com.eldera.app.data.model.MoodCheckin("okay", date))
+            override suspend fun save(mood: String, date: String) = result.also { saved += mood to date }
+        }
+        val vm = MoodViewModel(repo) { "2026-11-21" }
+        assertEquals("okay", vm.state.value.mood)
+        vm.pick("good")
+        assertEquals("good" to "2026-11-21", repo.saved.single())
+        assertEquals("good", vm.state.value.mood)
+        assertEquals("Thank you.", vm.state.value.message)
+        repo.result = ApiResult.Failure(AppError.network)
+        vm.pick("not_well")
+        assertEquals("good", vm.state.value.mood)
+        assertEquals(AppError.network.message, vm.state.value.message)
+    }
+
     @Test fun `elderly list sets the phone reminders, delete reloads`() {
         val repo = FakeMedicationRepository()
         var scheduled = emptyList<Int>()
