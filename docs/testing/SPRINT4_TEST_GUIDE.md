@@ -65,5 +65,5 @@
 
 | # | دستور | نتیجه‌ی مورد انتظار | نتیجه |
 |---|---|---|---|
-| 5.1 | پوشه‌ی `backend` → `npm test` | `Tests: 217 passed` | ✅ Pass (اجرا شده توسط Claude) |
-| 5.2 | پوشه‌ی `android` → `.\gradlew.bat testDebugUnitTest` | `BUILD SUCCESSFUL` (۸۰ تست) | ✅ Pass (اجرا شده توسط Claude) |
+| 5.1 | پوشه‌ی `backend` → `npm test` | `Tests: 217 passed` | ✅ Pass (اجرا شده، تست خودکار) |
+| 5.2 | پوشه‌ی `android` → `.\gradlew.bat testDebugUnitTest` | `BUILD SUCCESSFUL` (۸۰ تست) | ✅ Pass (اجرا شده، تست خودکار) |

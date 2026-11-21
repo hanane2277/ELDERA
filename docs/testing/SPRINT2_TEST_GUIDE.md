@@ -127,7 +127,7 @@ STD (ستون Actual Result و Pass/Fail) و فصل ۵ استفاده می‌ش�
 
 | # | دستور | نتیجه‌ی مورد انتظار | نتیجه |
 |---|---|---|---|
-| 8.1 | پوشه‌ی `backend` → `npm test` | `Tests: 169 passed` | ✅ Pass (اجرا شده توسط Claude) |
-| 8.2 | پوشه‌ی `android` → `.\gradlew.bat testDebugUnitTest` | `BUILD SUCCESSFUL` (۶۱ تست) | ✅ Pass (اجرا شده توسط Claude) |
+| 8.1 | پوشه‌ی `backend` → `npm test` | `Tests: 169 passed` | ✅ Pass (اجرا شده، تست خودکار) |
+| 8.2 | پوشه‌ی `android` → `.\gradlew.bat testDebugUnitTest` | `BUILD SUCCESSFUL` (۶۱ تست) | ✅ Pass (اجرا شده، تست خودکار) |
 
 > **فرستادن خودکار بعد از ۳۰ دقیقه بی‌جواب** (CR-02) با تست خودکار بررسی شده (`30-minute timeout -> offer expires and goes to the next caregiver`)، چون صبر کردن ۳۰ دقیقه‌ای تو تست دستی عملی نیست.

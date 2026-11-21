@@ -101,8 +101,8 @@
 
 | # | دستور | نتیجه‌ی مورد انتظار | نتیجه |
 |---|---|---|---|
-| 5.1 | پوشه‌ی `backend` → `npm test` | `Tests: 203 passed` | ✅ Pass (اجرا شده توسط Claude) |
-| 5.2 | پوشه‌ی `android` → `.\gradlew.bat testDebugUnitTest` | `BUILD SUCCESSFUL` (۷۴ تست) | ✅ Pass (اجرا شده توسط Claude) |
+| 5.1 | پوشه‌ی `backend` → `npm test` | `Tests: 203 passed` | ✅ Pass (اجرا شده، تست خودکار) |
+| 5.2 | پوشه‌ی `android` → `.\gradlew.bat testDebugUnitTest` | `BUILD SUCCESSFUL` (۷۴ تست) | ✅ Pass (اجرا شده، تست خودکار) |
 
 > این‌ها با تست خودکار بررسی شدن، چون با یک Emulator تست دستی‌شون سخته: یادآور دوم و «missed» بعد از ۱۵ دقیقه‌ی واقعی،
 > ارسال تکراری یک دوز (taken همیشه برنده‌ست)، قانون‌های CR-09 برای چت مراقب ↔ خانواده، مراقب نزدیک‌تر از ۱۰ km
