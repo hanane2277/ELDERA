@@ -52,8 +52,8 @@ requests.post('/:id/cancel', elderly, id, async (req, res) => {
   res.json({ message: 'Your request was cancelled', request: await service.cancelRequest(req.user, req.params.id) });
 });
 
-// UC022 Rate Caregiver
-requests.post('/:id/rating', elderly, id, validate(ratingSchema), async (req, res) => {
+// UC022 Rate Caregiver (CR-38: the elderly user or an approved family member, once per request)
+requests.post('/:id/rating', authorize('elderly', 'family'), id, validate(ratingSchema), async (req, res) => {
   res.json({ message: 'Thank you for your rating', request: await service.rateCaregiver(req.user, req.params.id, req.body) });
 });
 

@@ -675,13 +675,15 @@ fun RequestDetailScreen(
                                 cg.phoneNumber?.let { InfoRow("Caregiver phone", it) }
                             }
                         }
-                        r.rating?.let { InfoRow("Your rating", "★".repeat(it.stars) + "☆".repeat(5 - it.stars) + (it.comment?.let { c -> "  “$c”" } ?: "")) }
+                        r.rating?.let { InfoRow("Rating", "★".repeat(it.stars) + "☆".repeat(5 - it.stars) + (it.comment?.let { c -> "  “$c”" } ?: "")) }
                     }
                 }
 
                 // ---- actions
                 if (readOnly) {
-                    Unit
+                    // CR-38: a family member may rate for their relative (the administrator only looks).
+                    val family = com.eldera.app.ui.appContainer().sessionManager.currentUser.collectAsStateWithLifecycle().value?.role == com.eldera.app.data.model.UserRole.FAMILY
+                    if (family && status == RequestStatus.COMPLETED && r.rating == null) PrimaryButton("Rate the caregiver", { rating = true })
                 } else if (!caregiverView) {
                     if (status == RequestStatus.PENDING) PrimaryButton("Choose a caregiver", { onChooseCaregiver(r.requestId) })
                     if (status == RequestStatus.COMPLETED && r.rating == null) PrimaryButton("Rate the caregiver", { rating = true })

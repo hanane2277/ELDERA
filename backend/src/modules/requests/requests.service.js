@@ -179,14 +179,24 @@ async function cancelRequest(user, requestId) {
   return toPublicRequest(await requestRepository.findById(requestId), user);
 }
 
-/** UC022: rate the caregiver of a completed request (once). */
+/**
+ * UC022: rate the caregiver of a completed request (once). CR-38: an approved family member may rate for their relative
+ * (some elderly users cannot); whoever rates first, the request has one rating.
+ */
 async function rateCaregiver(user, requestId, { stars, comment }) {
-  const row = await loadOwned(user, requestId);
+  let row;
+  if (user.user_type === 'family') {
+    row = await requestRepository.findById(requestId);
+    if (!row || !(await familyRepository.isApprovedFamily(user.user_id, row.elderly_id))) throw errors.notFound('Request not found');
+  } else {
+    row = await loadOwned(user, requestId);
+  }
   if (row.status !== 'completed') throw conflict('You can rate the caregiver after the service is completed');
-  if (row.rating_stars) throw new HttpError(409, 'ALREADY_RATED', 'You have already rated this service');
-  await ratingRepository.create({ requestId, elderlyId: user.user_id, caregiverId: row.caregiver_id, stars, comment });
+  if (row.rating_stars) throw new HttpError(409, 'ALREADY_RATED', 'This service has already been rated');
+  await ratingRepository.create({ requestId, elderlyId: row.elderly_id, caregiverId: row.caregiver_id, stars, comment });
   await ratingRepository.refreshCaregiverAverage(row.caregiver_id);
-  await notify(row.caregiver_id, 'rating', 'New rating', `${row.elderly_name} rated your service ${stars} out of 5.`, requestId);
+  const who = user.user_type === 'family' ? `${user.name} (${row.elderly_name}'s family)` : row.elderly_name;
+  await notify(row.caregiver_id, 'rating', 'New rating', `${who} rated your service ${stars} out of 5.`, requestId);
   return toPublicRequest(await requestRepository.findById(requestId), user);
 }
 
@@ -285,7 +295,7 @@ async function updateProgress(caregiver, requestId, action) {
   }
   const extra = action === 'complete' ? ' You can now rate the service.' : '';
   await notify(row.elderly_id, 'request_update', title, `${caregiver.name} ${verb} your ${what(row)} request.${extra}`, requestId);
-  await notifyFamily(row.elderly_id, title, `${caregiver.name} ${verb} the ${what(row)} for ${row.elderly_name}.`, requestId);
+  await notifyFamily(row.elderly_id, title, `${caregiver.name} ${verb} the ${what(row)} for ${row.elderly_name}.${extra}`, requestId);
   return toPublicRequest(await requestRepository.findById(requestId), caregiver);
 }
 

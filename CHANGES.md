@@ -444,6 +444,19 @@ All 48 manual test steps of `docs/testing/SPRINT1_TEST_GUIDE.md` passed. Two usa
   icons of the request form.
 - New Tabler line icons: star, briefcase, hourglass, alert-triangle.
 
+### CR-38 · Family members can rate the caregiver (21 Nov 2026)
+- **Before:** in UC022 only the elderly user could rate the caregiver after a completed service.
+- **Now:** an **approved family member** may also rate it, from the same request page ("Rate the caregiver", 1–5
+  stars and an optional comment). Some elderly users cannot rate themselves.
+- **Rules:**
+  - A request still has **one** rating, from whoever rates first. A second try gets "This service has already been
+    rated".
+  - A family member whose link is not accepted yet cannot rate (404). Caregivers cannot rate (403). The administrator
+    only looks.
+  - The caregiver's notification says who rated, e.g. "Sara Ahmed (Zahra Ahmed's family) rated your service 5 out of 5."
+- When the caregiver completes a service, the family notification now also says "You can now rate the service."
+- **Tests:** 1 backend test (222 in total).
+
 ---
 
 ## C. Database changes (implemented in `database/init/01_schema.sql`, Sprint 1)

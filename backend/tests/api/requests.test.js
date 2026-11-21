@@ -278,6 +278,26 @@ describe('UC013 cancel (CR-03), UC021 progress, UC022 rating', () => {
     expect((await post(`/${id}/rating`, elderly.token, { stars: 5 })).status).toBe(409);
   });
 
+  test('CR-38 an approved family member can rate instead; one rating per request; others cannot', async () => {
+    const { elderly, cg, id } = await assigned();
+    const family = await registerAndLogin('family');
+    const waiting = await registerAndLogin('family');
+    await pool.query("INSERT INTO family_link (family_id, elderly_id, relationship, status) VALUES (?, ?, 'Daughter', 'approved'), (?, ?, 'Son', 'pending')",
+      [family.user.userId, elderly.user.userId, waiting.user.userId, elderly.user.userId]);
+    await post(`/${id}/start`, cg.token);
+    await post(`/${id}/complete`, cg.token);
+    expect((await post(`/${id}/rating`, waiting.token, { stars: 1 })).status).toBe(404); // link not accepted
+    const res = await post(`/${id}/rating`, family.token, { stars: 5, comment: 'Mum was very happy' });
+    expect(res.status).toBe(200);
+    expect(res.body.request.rating).toEqual({ stars: 5, comment: 'Mum was very happy' });
+    const [[n]] = await pool.query("SELECT message FROM notification WHERE user_id = ? AND type = 'rating'", [cg.userId]);
+    expect(n.message).toBe(`${family.user.name} (${elderly.user.name}'s family) rated your service 5 out of 5.`);
+    const again = await post(`/${id}/rating`, elderly.token, { stars: 2 });
+    expect(again.status).toBe(409);
+    expect(again.body.error.message).toBe('This service has already been rated');
+    expect((await post(`/${id}/rating`, cg.token, { stars: 5 })).status).toBe(403);
+  });
+
   test.each([[0], [6], [3.5]])('rating of %p stars -> 400', async (stars) => {
     const { elderly, id } = await assigned();
     expect((await post(`/${id}/rating`, elderly.token, { stars })).status).toBe(400);
