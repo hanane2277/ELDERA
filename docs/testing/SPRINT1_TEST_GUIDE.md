@@ -114,9 +114,9 @@ STD (ستون Actual Result و Pass/Fail) و فصل ۵ استفاده می‌ش�
 
 | # | دستور | نتیجه‌ی مورد انتظار | نتیجه |
 |---|---|---|---|
-| 8.1 | `bash database/tests/run_db_tests.sh` (از پوشه‌ی ELDERA) | `30 passed, 0 failed` || ✅ Pass (اجرا شده توسط دانشجو و Claude) |
-| 8.2 | `cd backend && npm test` | `Tests: 78 passed` || ✅ Pass (اجرا شده توسط دانشجو و Claude) |
-| 8.3 | `cd android && ./gradlew testDebugUnitTest` | `BUILD SUCCESSFUL` (۲۹ تست) || ✅ Pass (اجرا شده توسط دانشجو و Claude) |
+| 8.1 | `bash database/tests/run_db_tests.sh` (از پوشه‌ی ELDERA) | `30 passed, 0 failed` || ✅ Pass (اجرا شده، تست خودکار) |
+| 8.2 | `cd backend && npm test` | `Tests: 78 passed` || ✅ Pass (اجرا شده، تست خودکار) |
+| 8.3 | `cd android && ./gradlew testDebugUnitTest` | `BUILD SUCCESSFUL` (۲۹ تست) || ✅ Pass (اجرا شده، تست خودکار) |
 
 
 ## ۹. ورود با شماره / username، Forgot Password و فیلدهای اجباری (CR-25، CR-26، CR-27) — ۱۹ نوامبر ۲۰۲۶
