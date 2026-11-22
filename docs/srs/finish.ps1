@@ -1,19 +1,21 @@
-# Opens the built document in Word, updates the table of contents and page numbers, saves it, and exports a PDF.
-# Word is shared with the user's own open documents, so it is closed only if nothing else is open.
-param([string]$docx,[string]$pdf)
+# Opens a built document in Word, updates the table of contents and page numbers, saves it, and exports a PDF.
+# The PDF is written under a new name first, so a PDF that is open in a viewer does not stop the export.
+param([string]$docx,[string]$log = "$env:TEMP\finish.log")
+"start $(Get-Date -f T)" | Out-File $log
 $w=New-Object -ComObject Word.Application
 $w.DisplayAlerts=0
-$d=$w.Documents.Open($docx)
 try {
+  $d=$w.Documents.Open($docx, $false, $false, $false); "opened $(Get-Date -f T)" | Out-File $log -Append
+  foreach($i in 0..3){ $s=$d.Styles.Item(-20 - $i); $s.Font.Name='Arial' }
   $d.Fields.Update() | Out-Null
-  foreach($t in $d.TablesOfContents){ $t.Update() }
+  foreach($t in $d.TablesOfContents){ $t.Update() }; "toc $(Get-Date -f T)" | Out-File $log -Append
   $d.Save()
-  if($pdf){
-    $tmp=Join-Path $env:TEMP ([IO.Path]::GetFileName($pdf))
-    $d.ExportAsFixedFormat($tmp,17)
-    Copy-Item $tmp $pdf -Force
-  }
-} finally {
+  $pdf = $docx -replace '\.docx$','.pdf'
+  $tmp = $docx -replace '\.docx$', ('-' + (Get-Date -f HHmmss) + '.pdf')
+  $d.ExportAsFixedFormat($tmp,17); "pdf $(Get-Date -f T)" | Out-File $log -Append
   $d.Close()
-  if($w.Documents.Count -eq 0){ $w.Quit() }
+  Move-Item $tmp $pdf -Force
+} finally {
+  $w.Quit()
 }
+"done $(Get-Date -f T)" | Out-File $log -Append

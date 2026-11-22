@@ -12,7 +12,7 @@ DIA = os.path.join(HERE, 'diagrams')
 NAME = 'Smart Elder Care Mobile Application'
 AUTHOR = 'Hanane Mohsen Molla Mirzaie'
 
-d = SrsDoc()
+d = SrsDoc(os.path.join(HERE, 'SRS-template.docx'))
 
 
 def pic(src):
@@ -20,49 +20,27 @@ def pic(src):
     return os.path.join(DIA, src) if src.startswith('png/') else media(src)
 
 
-# ===================================================================== cover (as PSM 1, Version 2.0)
-d.image(media('image79.png'), max_w=8.5, max_h=3)
-d.p('SECJ 4134: Software Engineering Project II (FYP2)', bold=True, align='center', size=12, after=0)
-d.p('2026/2027', align='center', after=40)
-d.p('Software Requirements Specification', bold=True, align='center', size=18, after=0)
-d.p('(SRS)', bold=True, align='center', size=18, after=60)
-d.p(f'<< {NAME} (ELDERA) >>', align='center', size=13, after=50)
-d.p('<<Version 2.0>>', align='center', size=12, after=80)
-d.p(f'Prepared by: << {AUTHOR} >>', align='center', size=13)
-
-# ===================================================================== revision page
-d.new_section()
-d.title('Revision Page')
-d.label('a.   Overview')
-d.p('This document is the Software Requirements Specification (SRS) Version 2.0 for the Smart Elder Care Mobile '
-    'Application (ELDERA). Version 1.0 was written in PSM 1 before development started. Version 2.0 follows the FYP2 SRS '
-    'template and updates the requirements to the system that was built, tested and released during PSM 2: the twenty '
-    'use cases of Version 1.0 refined during the four development Sprints, eight new use cases (UC021 to UC028), the updated '
-    'use case diagram, domain model and state machine diagrams, the redrawn sequence and activity diagrams, the external '
-    'interfaces and the non-functional requirements. Requirements that did not change are kept exactly as in Version 1.0. '
-    'Every change is listed in Appendix B.')
-d.label('b.   Target Audience')
-d.p(P1(1094))
-d.bullets([P1(n) for n in range(1095, 1099)])
-d.label('c.   Project Team Members')
-d.table([['Team Member', 'Role', 'Assigned Modules'],
-         [AUTHOR, 'Developer (individual project)', 'All modules (Section 3.2)'],
-         ['Mr. Sasan Sarbast', 'Project Supervisor', 'Review and guidance']], [5, 5, 6])
-d.label('d.   Version Control History')
+# ===================================================================== cover and revision page (the template's own pages, filled in)
+d.replace('Project Title', f'{NAME} (ELDERA)')
+d.replace('Version 1.0', 'Version 2.0')
+d.replace('Printing Date', '22 November 2026')
+d.replace('Department and Faculty', 'School of Computing, Faculty of Engineering, Universiti Teknologi Malaysia')
+d.replace('Describe the content of the current version.', [
+    'This document is the Software Requirements Specification (SRS) Version 2.0 for the Smart Elder Care Mobile Application '
+    '(ELDERA). It updates Version 1.0 (PSM 1) to the system built and tested in PSM 2, in the FYP2 SRS template: refined use cases '
+    'UC001-UC020, new use cases UC021-UC028, updated diagrams, interfaces and non-functional requirements. Requirements that did not '
+    'change are kept exactly as in Version 1.0; every change is listed in Appendix B.'])
+d.replace('State the targeted audience.', [P1(1094)] + ['•  ' + P1(n) for n in range(1095, 1099)])
+d.replace('List the team members and respective assigned module.',
+          [f'{AUTHOR} — Developer (individual project): all modules (Section 3.2).',
+           'Mr. Sasan Sarbast — Project Supervisor: review and guidance.'])
 v1 = T1(1102)[1]
-d.table([['Version', 'Primary Author(s)', 'Description of Version', 'Date Completed'],
-         [x[0] if len(x) == 1 else ' '.join(x) for x in v1],
-         ['2.0', AUTHOR, 'PSM 2 update in the FYP2 template: refined use cases UC001-UC020, new use cases UC021-UC028, '
-                         'updated diagrams, external interfaces and non-functional requirements (Appendix B)', '22/11/2026']],
-        [1.8, 3.6, 8.0, 2.6])
-
-d.page_break()
-d.title('Table of Contents')
+d.fill_table('Version', [[x[0] if len(x) == 1 else ' '.join(x) for x in v1],
+                         ['2.0', AUTHOR, 'PSM 2 update in the FYP2 template: use cases UC001-UC028, updated diagrams and requirements (Appendix B)',
+                          '22/11/2026']], widths=[1.8, 3.4, 7.6, 2.6])
 d.toc()
 
 # ===================================================================== 1. Introduction
-d.new_section()
-d.footer_page_numbers(2)
 d.h1('Introduction', newpage=False)
 d.p(P1(1123))
 d.h(2, '1.1 Purpose')

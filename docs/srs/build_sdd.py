@@ -13,7 +13,7 @@ DIA = os.path.join(HERE, 'diagrams', 'png')
 SHOTS = os.path.join(HERE, '..', 'screenshots')
 NAME = 'Smart Elder Care Mobile Application'
 AUTHOR = 'Hanane Mohsen Molla Mirzaie'
-d = SrsDoc()
+d = SrsDoc(os.path.join(HERE, 'SDD-template.docx'))
 fix = lambda s: s.replace('�', '—')
 
 
@@ -25,45 +25,27 @@ def pic(src):
     return os.path.join(HERE, 'diagrams', src) if src.startswith('png/') else media(src)
 
 
-# ===================================================================== cover
-d.image(media('image79.png'), max_w=8.5, max_h=3)
-d.p('SECJ 4134: Software Engineering Project II (FYP2)', bold=True, align='center', size=12, after=0)
-d.p('2026/2027', align='center', after=40)
-d.p('Software Design Specification', bold=True, align='center', size=18, after=0)
-d.p('(SDS)', bold=True, align='center', size=18, after=60)
-d.p(f'<< {NAME} (ELDERA) >>', align='center', size=13, after=50)
-d.p('<<Version 2.0>>', align='center', size=12, after=80)
-d.p(f'Prepared by: << {AUTHOR} >>', align='center', size=13)
-
-# ===================================================================== revision page
-d.new_section()
-d.title('Revision Page')
-d.label('a.   Overview')
-d.p('This document is the Software Design Specification (SDS) Version 2.0 for the Smart Elder Care Mobile Application (ELDERA). '
-    'Version 1.0 was written in PSM 1 before development. Version 2.0 follows the FYP2 SDD template and describes the design as it '
-    'was built and tested in PSM 2: the layered architecture and its components, the package, class and sequence diagrams of the '
-    'twelve modules, the database of sixteen tables with its data dictionary, the user interface with real screen images, and the '
-    'requirements matrix that traces every use case of SRS Version 2.0 to the design. Design decisions that did not change are kept as '
-    'in Version 1.0; the changes are listed in Appendix A.')
-d.label('b.   Target Audience')
-d.p('This SDS is intended for the following audiences:')
-d.bullets([P1(1718), P1(1719), P1(1720)])
-d.label('c.   Project Team Members')
-d.table([['Name', 'Role', 'Assigned Modules'], [AUTHOR, 'Developer / Designer', 'All modules (P001 to P012)'],
-         ['Mr. Sasan Sarbast', 'Project Supervisor', 'Review and guidance']], [5, 5, 6])
-d.label('d.   Version Control History')
-d.table([['Version', 'Primary Author(s)', 'Description of Version', 'Date Completed'],
-         ['1.0', AUTHOR, 'Initial Submission', '06/06/2026'],
-         ['2.0', AUTHOR, 'PSM 2 design in the FYP2 template: layered architecture, twelve module packages with class and sequence '
-                         'diagrams, sixteen-table database and data dictionary, screen images, requirements matrix', '22/11/2026']],
-        [1.8, 3.6, 8.0, 2.6])
-d.page_break()
-d.title('Table of Contents')
+# ===================================================================== cover and revision page (the template's own pages, filled in)
+d.replace('SCSJ3323', 'SECJ 4134: Software Engineering Project II (FYP2)', startswith=True)
+d.replace('Project Title', f'{NAME} (ELDERA)')
+d.replace('Version 1.0', 'Version 2.0')
+d.replace('Printing Date', '22 November 2026')
+d.replace('Department and Faculty', 'School of Computing, Faculty of Engineering, Universiti Teknologi Malaysia')
+d.replace('Prepared by:', f'Prepared by: {AUTHOR}', startswith=True)
+d.replace('Describe the content of the current version.', [
+    'This document is the Software Design Specification (SDS) Version 2.0 for the Smart Elder Care Mobile Application (ELDERA). '
+    'It updates Version 1.0 (PSM 1) to the design built and tested in PSM 2, in the FYP2 SDD template: architecture and components, '
+    'twelve module packages with class and sequence diagrams, the database and data dictionary, screen images and the requirements '
+    'matrix. Design decisions that did not change are kept as in Version 1.0; the changes are listed in Appendix A.'])
+d.replace('State the targeted audience.', ['This SDS is intended for the following audiences:'] + ['•  ' + P1(n) for n in (1718, 1719, 1720)])
+d.replace('List the team members and respective assigned module.',
+          [f'{AUTHOR} — Developer / Designer: all modules (P001 to P012).',
+           'Mr. Sasan Sarbast — Project Supervisor: review and guidance.'])
+d.fill_table('Version', [['1.0', AUTHOR, 'Initial Submission', '06/06/2026'],
+                         ['2.0', AUTHOR, 'PSM 2 design in the FYP2 template (Appendix A)', '22/11/2026']], widths=[1.8, 3.4, 7.6, 2.6])
 d.toc()
 
 # ===================================================================== 1. Introduction
-d.new_section()
-d.footer_page_numbers(2)
 d.h1('Introduction', newpage=False)
 d.h(2, '1.1 Purpose')
 d.p(P1(1717).replace('guide the implementation phase of the project', 'document the implementation completed in PSM 2'))
@@ -280,7 +262,7 @@ for t in sorted(T):
         key = 'PK' if c['pk'] else 'FK' if c['fk'] else 'UQ' if c['unique'] else ''
         typ = c['type'] if len(c['type']) < 34 else c['type'][:31] + '...)'
         rows.append([c['name'], typ.replace(',', ', '), 'Yes' if c['null'] else 'No', key, describe(t, c)])
-    d.table(rows, [3.6, 3.8, 1.1, 1.1, 6.4], size=8)
+    d.table(rows, [3.6, 3.8, 1.1, 1.1, 6.4], size=10)
 
 # ===================================================================== 5. User interface
 d.h1('User Interface Design')
@@ -320,7 +302,7 @@ codes = list(MODULES)
 d.table_caption('Use Case versus Package')
 order = sorted(UC)
 d.table([[''] + codes] + [[u] + ['X' if u in MODULES[c]['ucs'] else '' for c in codes] for u in order],
-        [1.6] + [1.2] * len(codes), size=8)
+        [1.6] + [1.2] * len(codes), size=9)
 d.table_caption('Use Case versus Sequence Diagram')
 sdmap, n = {}, 0
 for c in codes:
