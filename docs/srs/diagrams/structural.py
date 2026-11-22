@@ -28,20 +28,30 @@ def use_case_diagram():
              '022': 'Rate Caregiver', '023': 'Manage Medication', '024': 'Respond to Link\nRequest',
              '025': 'Record Daily Mood', '026': 'View Wellbeing\nInsight', '027': 'Record Health\nReading',
              '028': 'Reset Password'}
-    cols = {330: ['025', '003', '004', '005', '006', '012', '013', '024', '022', '018', '008', '026'],
-            590: ['001', '002', '028', '007', '014', '011', '017', '023', '027'],
-            850: ['015', '016', '009', '021', '010', '019', '020']}
-    W, H, GAP, TOP = 180, 52, 70, 80
-    pos = {}
-    for x, ucs in cols.items():
-        off = (12 - len(ucs)) * GAP / 2
-        for i, u in enumerate(ucs):
-            y = TOP + off + i * GAP
-            pos[u] = dg.vertex(x - W / 2, y, W, H, names[u].replace('\n', '<br>'), 'ellipse;whiteSpace=wrap;html=1;' + FONT)
+    # Shared use cases sit in a middle band; each actor's own use cases sit above or below that band,
+    # so every line reaches its use case without crossing another ellipse.
+    W, H, GAP = 180, 52, 68
+    band = 620
+    place = {}
+    for i, u in enumerate(['025', '003', '004', '005', '006', '012', '013', '024']):
+        place[u] = (330, 60 + i * GAP)
+    place['007'] = (600, 60 + 3.5 * GAP)
+    for i, u in enumerate(['001', '002', '028', '014', '017', '011', '023', '027']):
+        place[u] = (600, band + i * GAP)
+    for i, u in enumerate(['018', '008', '026', '022']):
+        place[u] = (330, band + 8 * GAP + 110 + i * GAP)
+    for i, u in enumerate(['015', '016', '009', '021']):
+        place[u] = (870, 60 + 4 * GAP + i * GAP)
+    for i, u in enumerate(['010', '019', '020']):
+        place[u] = (870, band + 8 * GAP + 110 + i * GAP)
+    pos = {u: dg.vertex(x - W / 2, y, W, H, names[u].replace(chr(10), '<br>'), 'ellipse;whiteSpace=wrap;html=1;' + FONT)
+           for u, (x, y) in place.items()}
+    bottom = band + 12 * GAP + 130
     dg.cells.insert(0, f'<mxCell id="sys" value="Smart Elder Care Mobile Application (ELDERA)" style="rounded=0;whiteSpace=wrap;html=1;'
-                       f'verticalAlign=top;fillColor=none;{FONT}fontSize=13;" vertex="1" parent="1"><mxGeometry x="210" y="30" '
-                       f'width="760" height="{TOP + 12 * GAP + 10}" as="geometry"/></mxCell>')
-    actors = {'Elderly User': (60, 260), 'Family Member': (60, 640), 'Caregiver': (1100, 230), 'Admin': (1100, 640)}
+                       f'verticalAlign=top;fillColor=none;{FONT}fontSize=13;" vertex="1" parent="1"><mxGeometry x="200" y="10" '
+                       f'width="800" height="{bottom}" as="geometry"/></mxCell>')
+    actors = {'Elderly User': (60, band - 60), 'Family Member': (60, band + 8 * GAP + 60),
+              'Caregiver': (1110, band - 60), 'Admin': (1110, band + 8 * GAP + 60)}
     aid = {k: dg.vertex(x, y, 34, 64, k, ACTOR) for k, (x, y) in actors.items()}
     assoc = {'Elderly User': ['001', '002', '003', '004', '005', '006', '011', '012', '013', '014', '017', '022', '023', '024', '025', '027', '028'],
              'Caregiver': ['001', '002', '009', '011', '014', '015', '016', '017', '021', '023', '027', '028'],
@@ -49,7 +59,8 @@ def use_case_diagram():
              'Admin': ['002', '010', '014', '017', '019', '020']}
     for a, ucs in assoc.items():
         for u in ucs:
-            dg.edge(aid[a], pos[u], style=ARROW)
+            side = 'entryX=0;entryY=0.5;' if a in ('Elderly User', 'Family Member') else 'entryX=1;entryY=0.5;'
+            dg.edge(aid[a], pos[u], style=ARROW + side)
     dg.edge(pos['005'], pos['007'], '&lt;&lt;include&gt;&gt;', DASH)
     dg.edge(pos['006'], pos['007'], '&lt;&lt;include&gt;&gt;', DASH)
     dg.edge(pos['028'], pos['002'], '&lt;&lt;extend&gt;&gt;', DASH)
@@ -88,28 +99,28 @@ def context_diagram():
 CLASSES = {
     'User': (['userID', 'name', 'username', 'email', 'passwordHash', 'phoneNumber', 'role', 'address', 'latitude', 'longitude',
               'isActive', 'lastActiveAt', 'createdAt'], 560, 0),
-    'Notification': (['notificationID', 'type', 'title', 'message', 'isRead', 'sentAt'], 0, 20),
-    'ChatMessage': (['messageID', 'content', 'sentAt', 'isRead'], 190, 20),
-    'DeviceToken': (['tokenID', 'fcmToken'], 930, 20),
-    'PasswordReset': (['resetID', 'codeHash', 'expiresAt', 'attempts', 'usedAt'], 1120, 20),
-    'FamilyMember': ([], 120, 380),
-    'FamilyLink': (['linkID', 'relationship', 'status', 'requestedAt', 'respondedAt'], 330, 360),
-    'ElderlyUser': (['medicalNotes', 'emergencyContactName', 'emergencyContactPhone'], 560, 380),
-    'Admin': (['adminPermissions'], 780, 380),
-    'Caregiver': (['experienceYears', 'specialization', 'isAvailable', 'approvalStatus', 'ratingAvg', 'ratingCount'], 990, 360),
-    'WellbeingAlert': (['alertID', 'kind', 'alertDate', 'level', 'score', 'reasons'], 0, 620),
-    'MoodCheckin': (['checkinID', 'checkinDate', 'mood'], 180, 620),
-    'HealthReading': (['readingID', 'type', 'systolic', 'diastolic', 'sugar', 'sugarContext', 'status', 'measuredAt'], 360, 620),
-    'SOSAlert': (['alertID', 'alertTime', 'latitude', 'longitude', 'address', 'status', 'resolvedAt', 'cancelledAt'], 540, 620),
+    'Notification': (['notificationID', 'type', 'title', 'message', 'isRead', 'sentAt'], 180, 0),
+    'ChatMessage': (['messageID', 'content', 'sentAt', 'isRead'], 180, 190),
+    'DeviceToken': (['tokenID', 'fcmToken'], 960, 0),
+    'PasswordReset': (['resetID', 'codeHash', 'expiresAt', 'attempts', 'usedAt'], 960, 120),
+    'FamilyMember': ([], 0, 440),
+    'FamilyLink': (['linkID', 'relationship', 'status', 'requestedAt', 'respondedAt'], 250, 420),
+    'ElderlyUser': (['medicalNotes', 'emergencyContactName', 'emergencyContactPhone'], 560, 440),
+    'Admin': (['adminPermissions'], 860, 440),
+    'Caregiver': (['experienceYears', 'specialization', 'isAvailable', 'approvalStatus', 'ratingAvg', 'ratingCount'], 1250, 420),
+    'WellbeingAlert': (['alertID', 'kind', 'alertDate', 'level', 'score', 'reasons'], 230, 720),
+    'MoodCheckin': (['checkinID', 'checkinDate', 'mood'], 440, 720),
+    'HealthReading': (['readingID', 'type', 'systolic', 'diastolic', 'sugar', 'sugarContext', 'status', 'measuredAt'], 640, 720),
+    'SOSAlert': (['alertID', 'alertTime', 'latitude', 'longitude', 'address', 'status', 'resolvedAt', 'cancelledAt'], 840, 720),
     'ServiceRequest': (['requestID', 'requestType', 'serviceCategory', 'activity', 'description', 'scheduledAt',
                         'durationMinutes', 'address', 'latitude', 'longitude', 'status', 'createdAt', 'startedAt',
-                        'completedAt', 'cancelledAt'], 760, 620),
+                        'completedAt', 'cancelledAt'], 1040, 980),
     'CaregiverRecommendation': (['recommendationID', 'score', 'rankPosition', 'distanceKm', 'offerStatus', 'offeredAt',
-                                 'respondedAt'], 990, 620),
-    'CaregiverRating': (['ratingID', 'stars', 'comment', 'createdAt'], 1190, 620),
-    'Medication': (['medicationID', 'name', 'dosage', 'instructions', 'isActive'], 180, 940),
-    'MedicationSchedule': (['scheduleID', 'timeOfDay'], 400, 940),
-    'MedicationLog': (['logID', 'scheduledFor', 'status', 'reminderCount', 'snoozeCount', 'acknowledgedAt'], 620, 940),
+                                 'respondedAt'], 1290, 1270),
+    'CaregiverRating': (['ratingID', 'stars', 'comment', 'createdAt'], 1520, 980),
+    'Medication': (['medicationID', 'name', 'dosage', 'instructions', 'isActive'], 0, 720),
+    'MedicationSchedule': (['scheduleID', 'timeOfDay'], 0, 1010),
+    'MedicationLog': (['logID', 'scheduledFor', 'status', 'reminderCount', 'snoozeCount', 'acknowledgedAt'], 240, 1010),
 }
 
 
@@ -135,14 +146,15 @@ def domain_model():
              ('FamilyMember', 'FamilyLink', 'requests', '1', '0..*'), ('ElderlyUser', 'FamilyLink', 'approves', '1', '0..*'),
              ('ElderlyUser', 'WellbeingAlert', 'is subject of', '1', '0..*'), ('ElderlyUser', 'MoodCheckin', 'answers', '1', '0..*'),
              ('ElderlyUser', 'HealthReading', 'has', '1', '0..*'), ('ElderlyUser', 'SOSAlert', 'triggers', '1', '0..*'),
-             ('ElderlyUser', 'ServiceRequest', 'submits', '1', '0..*'), ('Caregiver', 'ServiceRequest', 'is assigned', '0..1', '0..*'),
+             ('ElderlyUser', 'ServiceRequest', 'submits', '1', '0..*', 'edgeStyle=orthogonalEdgeStyle;exitX=1;exitY=0.9;entryX=0.1;entryY=0;', ((1060, 532),)), ('Caregiver', 'ServiceRequest', 'is assigned', '0..1', '0..*', 'entryX=0.8;entryY=0;'),
              ('ServiceRequest', 'CaregiverRecommendation', 'generates', '1', '0..5'),
              ('Caregiver', 'CaregiverRecommendation', 'is ranked in', '1', '0..*'),
              ('ServiceRequest', 'CaregiverRating', 'is rated by', '1', '0..1'), ('Caregiver', 'CaregiverRating', 'receives', '1', '0..*'),
              ('ElderlyUser', 'Medication', 'takes', '1', '0..*'), ('Medication', 'MedicationSchedule', 'has', '1', '1..6'),
              ('MedicationSchedule', 'MedicationLog', 'records', '1', '0..*')]
-    for a, b, label, m1, m2 in assoc:
-        e = dg.edge(ids[a], ids[b], label, LINE + 'labelBackgroundColor=#FFFFFF;')
+    for a, b, label, m1, m2, *extra in assoc:
+        style = LINE + 'labelBackgroundColor=#FFFFFF;' + (extra[0] if extra else '')
+        e = dg.edge(ids[a], ids[b], label, style, pts=extra[1] if len(extra) > 1 else ())
         _mult(dg, e, m1, -0.8)
         _mult(dg, e, m2, 0.8)
     out(dg, 'domain_model')

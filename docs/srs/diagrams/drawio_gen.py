@@ -3,7 +3,8 @@
 # The .drawio files can be opened and edited in draw.io; export_png() turns them into pictures.
 import html, os, subprocess
 
-DRAWIO = r'C:\Users\GPC\Tools\drawio\draw.io.exe'
+# draw.io Desktop from the Microsoft Store (the student's installation)
+DRAWIO = r'C:\Program Files\WindowsApps\draw.io.draw.ioDiagrams_32.7.4.0_x64__1zh33159kp73c\app\draw.io.exe'
 FONT = 'fontFamily=Helvetica;fontSize=11;'
 
 
@@ -38,6 +39,13 @@ class Diagram:
         return i
 
     def save(self, path):
+        # z-order: frames (no fill) at the back, then lines and their labels, then the shapes on top,
+        # so a line that passes behind a shape is hidden by the shape's white fill.
+        frames = [c for c in self.cells if 'vertex="1"' in c and 'fillColor=none' in c]
+        edges = [c for c in self.cells if 'edge="1"' in c]
+        labels = [c for c in self.cells if 'connectable="0"' in c]
+        shapes = [c for c in self.cells if c not in frames and c not in edges and c not in labels]
+        self.cells = frames + edges + shapes + labels
         xml = ('<mxfile host="drawio"><diagram name="Page-1" id="p1"><mxGraphModel dx="1000" dy="1000" grid="0" gridSize="10" '
                'guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" math="0" shadow="0">'
                '<root><mxCell id="0"/><mxCell id="1" parent="0"/>' + ''.join(self.cells) + '</root></mxGraphModel></diagram></mxfile>')
@@ -118,69 +126,88 @@ AW, AH, VG = 170, 44, 26  # action width/height, vertical gap
 
 
 def _measure(seq):
-    """Width (px) needed by a sequence of activity steps."""
+    """Width (px) needed by a sequence of activity steps (as laid out by _layout)."""
     w = AW
     for st in seq:
         if st[0] == 'if':
             yes, no = st[2], st[3]
-            w = max(w, _measure(yes) + _measure(no) + 60, text_w(st[1]) + 60)
+            dw = max(150, text_w(st[1]) + 50)
+            if not yes:
+                need = 2 * (max(dw, AW) / 2 + 30 + _measure(no))
+            elif not no:
+                need = 2 * (max(dw / 2, _measure(yes) / 2) + 40)
+            else:
+                need = _measure(yes) + _measure(no) + 60
+            w = max(w, need)
     return w
 
 
 def _layout(dg, seq, cx, y, prev):
     """Lay out steps centred on cx from y; prev = id of the node to connect from (or None).
     Returns (last node id or None if the branch ended, y after)."""
+    plabel = ''   # label of the next connecting edge (a decision outcome that continues straight down)
+
+    def link(n):
+        nonlocal plabel
+        if prev: dg.edge(prev, n, plabel, FLOW)
+        plabel = ''
+
     for st in seq:
         k = st[0]
         if k == 'act':
-            h = AH + 14 * max(0, st[1].count('\n'))
+            h = AH + 14 * max(0, st[1].count(chr(10)))
             n = dg.vertex(cx - AW / 2, y, AW, h, st[1], ACT)
-            if prev: dg.edge(prev, n, style=FLOW)
+            link(n)
             prev, y = n, y + h + VG
         elif k == 'start':
             n = dg.vertex(cx - 15, y, 30, 30, '', START)
             prev, y = n, y + 30 + VG
         elif k == 'end':
             n = dg.vertex(cx - 15, y, 30, 30, '', END)
-            if prev: dg.edge(prev, n, style=FLOW)
+            link(n)
             return None, y + 30 + VG
         elif k == 'if':
             cond, yes, no = st[1], st[2], st[3]
             ylab, nlab = (st[4] if len(st) > 4 else ('Yes', 'No'))
             dw = max(150, text_w(cond) + 50)
             dnode = dg.vertex(cx - dw / 2, y, dw, 36, cond, DEC)
-            if prev: dg.edge(prev, dnode, style=FLOW)
+            link(dnode)
             wy, wn = _measure(yes), _measure(no)
-            if not yes:   # only a "no" branch: yes continues straight down
+            yb = y + 36 + VG
+            if not yes:   # "yes" continues straight down; the "no" branch goes to the right
                 xn = cx + max(dw / 2, AW / 2) + wn / 2 + 30
-                yb = y + 36 + VG
                 last_no, yn_end = _first_edge(dg, dnode, no, xn, yb, nlab, side='right')
+                if last_no is None:          # the "no" branch ends: continue below it, no merge needed
+                    prev, plabel, y = dnode, ylab, max(yb, yn_end)
+                    continue
                 merge_y = max(yb, yn_end)
                 m = dg.vertex(cx - 18, merge_y, 36, 36, '', MERGE)
                 dg.edge(dnode, m, ylab, FLOW)
-                if last_no: dg.edge(last_no, m, style=FLOW + 'exitX=0.5;exitY=1;entryX=1;entryY=0.5;')
+                dg.edge(last_no, m, style=FLOW + 'exitX=0.5;exitY=1;entryX=1;entryY=0.5;')
                 prev, y = m, merge_y + 36 + VG
                 continue
-            xy = cx - (wn / 2 + 30) if no else cx
+            if not no:    # "yes" branch below; "no" goes round on the right to the merge
+                last_y, yy_end = _first_edge(dg, dnode, yes, cx, yb, ylab, side='down')
+                xr = cx + max(dw / 2, wy / 2) + 30
+                m = dg.vertex(cx - 18, yy_end, 36, 36, '', MERGE)
+                if last_y: dg.edge(last_y, m, style=FLOW)
+                dg.edge(dnode, m, nlab, FLOW + 'exitX=1;exitY=0.5;entryX=1;entryY=0.5;', pts=((xr, y + 18), (xr, yy_end + 18)))
+                prev, y = m, yy_end + 36 + VG
+                continue
+            xy = cx - (wn / 2 + 30)
             xn = cx + (wy / 2 + 30)
-            yb = y + 36 + VG
-            last_y, yy_end = _first_edge(dg, dnode, yes, xy, yb, ylab, side='left' if no else 'down')
-            last_n, yn_end = (None, yb)
-            if no:
-                last_n, yn_end = _first_edge(dg, dnode, no, xn, yb, nlab, side='right')
-            ends = [l for l in (last_y, last_n) if l]
-            if not ends:
+            last_y, yy_end = _first_edge(dg, dnode, yes, xy, yb, ylab, side='left')
+            last_n, yn_end = _first_edge(dg, dnode, no, xn, yb, nlab, side='right')
+            if not (last_y or last_n):
                 return None, max(yy_end, yn_end)
             merge_y = max(yy_end, yn_end)
-            if len(ends) == 1 and not no:
-                prev, y = ends[0], merge_y
+            if not (last_y and last_n):   # only one branch continues: no merge diamond
+                prev, y = last_y or last_n, merge_y
                 continue
             m = dg.vertex(cx - 18, merge_y, 36, 36, '', MERGE)
-            if last_y: dg.edge(last_y, m, style=FLOW + 'exitX=0.5;exitY=1;entryX=0;entryY=0.5;')
-            if last_n: dg.edge(last_n, m, style=FLOW + 'exitX=0.5;exitY=1;entryX=1;entryY=0.5;')
+            dg.edge(last_y, m, style=FLOW + 'exitX=0.5;exitY=1;entryX=0;entryY=0.5;')
+            dg.edge(last_n, m, style=FLOW + 'exitX=0.5;exitY=1;entryX=1;entryY=0.5;')
             prev, y = m, merge_y + 36 + VG
-        elif k == 'loop':   # ('loop', target_label) arrow back is drawn by caller; not used
-            pass
     return prev, y
 
 
