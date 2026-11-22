@@ -241,5 +241,27 @@ class SrsDoc:
             self._runs(c.paragraphs[0], f'[Diagram to be inserted: {os.path.basename(src)}]', italic=True)
         return self.figure_caption(caption)
 
+    def image_grid(self, items, cols=3, height_cm=9.5):
+        """Pictures side by side (e.g. phone screenshots), each with its own numbered figure caption."""
+        rows = [items[i:i + cols] for i in range(0, len(items), cols)]
+        width = 16.0 / cols
+        for row in rows:
+            t = self.d.add_table(rows=2, cols=cols)
+            t.alignment = WD_TABLE_ALIGNMENT.CENTER
+            for j, (path, caption) in enumerate(row):
+                im = Image.open(path); w, h = im.size
+                c = t.cell(0, j); c.width = Cm(width)
+                p = c.paragraphs[0]; p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+                p.add_run().add_picture(path, width=Cm(min(width - 0.4, height_cm * w / h)))
+                self.fig += 1
+                cp = t.cell(1, j).paragraphs[0]; cp.alignment = WD_ALIGN_PARAGRAPH.CENTER
+                self._runs(cp, f'Figure {self.h1n}.{self.fig}: {caption}', size=9)
+            for r in t.rows:
+                trpr = r._tr.get_or_add_trPr()
+                cs = OxmlElement('w:cantSplit'); cs.set(qn('w:val'), 'true'); trpr.append(cs)
+            for c in t.rows[0].cells:
+                for para in c.paragraphs: para.paragraph_format.keep_with_next = True
+            self.d.add_paragraph().paragraph_format.space_after = Pt(2)
+
     def save(self, path):
         self.d.save(path)
