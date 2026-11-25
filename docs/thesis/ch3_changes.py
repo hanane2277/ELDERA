@@ -76,7 +76,7 @@ CHANGES = [
      ['The final Sprint implemented the family monitoring dashboard and the administrator\'s request-monitoring features, integrated all '
       'modules, and carried out system-level functional testing and user acceptance testing with representative users. Defects identified '
       'during testing were added to the Sprint Backlog and resolved within the Sprint. Family linking was changed so that the elderly user '
-      'must approve each family member, and four further features were added at the request of the student\'s own review: a daily mood '
+      'must approve each family member, and after a review of the system four further features were added: a daily mood '
       'check-in, the rule-based wellbeing insight, an emergency text message when there is no internet, and blood pressure and blood '
       'sugar readings. The interface was also redesigned to be clearer for elderly users. The Sprint concluded with the deployment of the '
       'back end on a cloud platform, the installation of the complete application on physical Android devices, and the preparation of the '
