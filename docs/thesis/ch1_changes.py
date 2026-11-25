@@ -132,16 +132,17 @@ CHANGES = [
 ]
 
 
-def build(path):
+def build(path, title='Chapter 1', changes=None):
+    changes = changes or CHANGES
     d = Document()
     st = d.styles['Normal']; st.font.name = 'Arial'; st.font.size = Pt(11)
     for s in d.sections:
         s.left_margin = s.right_margin = Cm(2)
-    d.add_heading('Chapter 1 — changes for FYP2', 1)
-    d.add_paragraph('Everything in Chapter 1 that is NOT listed here stays exactly as in FYP1. Humanize the texts in the column '
+    d.add_heading(f'{title} — changes for FYP2', 1)
+    d.add_paragraph(f'Everything in {title} that is NOT listed here stays exactly as in FYP1. Humanize the texts in the column '
                     '"FYP2 text" for the rows marked YES (new writing). Rows marked "small edit" only change the tense or a number; '
                     'they can be kept as they are.')
-    for cid, where, kind, old, new, why, hum in CHANGES:
+    for cid, where, kind, old, new, why, hum in changes:
         d.add_heading(f'Change {cid} — {kind}', 2)
         t = d.add_table(rows=0, cols=2); t.style = 'Table Grid'; t.alignment = WD_TABLE_ALIGNMENT.CENTER
         def row(label, text, color=None, bold=False):

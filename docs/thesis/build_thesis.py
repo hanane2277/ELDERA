@@ -220,8 +220,84 @@ def chapter1(T):
            'system, and provides recommendations as to how to improve or enhance the developed system.')
 
 
+# ============================================================================ Chapter 2
+CH2 = {  # humanized texts from the student (5, 8 and 11 still to come)
+    1: 'PSM 2 then adds functionality to allow for health data entry, a daily emotion survey, a rule-based analysis of wellbeing and '
+       'an SMS text message function (for when there is no access to internet), so further enhancing both the family monitoring and '
+       'emergency response features of the proposed system.',
+    5: None,
+    6: 'The application’s user interface was designed using Jetpack Compose, a Google toolkit which allows native Android interfaces '
+       'to be developed using Kotlin. This facilitated the design of large, uniform and easily navigable interfaces suitable for older '
+       'people (Google, 2024).',
+    8: None,
+    9: 'This was also applied for the ‘wellbeing’ insight in PSM 2. Rather than a machine learning algorithm (which would require '
+       'significant data which is unavailable) the system uses a weighted sum of 5 elements – mood (30), medication (25), emergencies '
+       '(15), app engagement (15) and health metrics (15). A score is then calculated from 0-100 and for each of these components, one '
+       'simple sentence is displayed so that family members can continually identify the reasons for a person’s low, medium or high '
+       'risk rating. Being able to clearly comprehend and have confidence in an alert is particularly important within elderly care '
+       '(Pressman & Maxim, 2020).',
+    10: 'Alongside the RESTful API, two further technologies were implemented to provide real time communication. Socket.IO maintains an '
+        'open bi-directional link between the mobile app and servers, meaning that whilst a mobile device is active chat and notification '
+        'messages can be received instantly. If a person loses their network connection, the link will automatically re-connect '
+        '(Socket.IO, 2024). Firebase Cloud Messaging (FCM) is another Google free technology which enables Android mobiles to receive push '
+        'notifications even when the relevant app is not running (Firebase, 2023). Within the Smart Elder Care Mobile Application, all '
+        'notifications are stored in the database. These are then broadcasted simultaneously to both active and inactive mobiles using '
+        'Socket.IO and FCM respectively. This method was selected as it is essential that family members and/or carers receive urgent '
+        'notifications such as an emergency alert or medicine omission warning in a matter of seconds, irrespective of whether or not '
+        'they are running the app.',
+    11: None,
+}
+
+
+def chapter2(T):
+    for n, s in ((375, 'Reviewing both'), (377, 'This part presents'), (410, 'It appears from Table 2.1'), (414, 'Kotlin is a modern'),
+                 (416, 'Node.js is a free'), (421, 'Machine learning and rule-based'), (422, 'RESTful API and Client'),
+                 (423, 'Representational State'), (425, 'The security of'), (458, 'This chapter presented'),
+                 (1024, 'Google. (2023). Meet Android'), (1034, 'Pressman'), (1035, 'smartpatient')):
+        T.check(n, s)
+    assert all(CH2[k] for k in CH2), 'humanized texts missing: ' + str([k for k in CH2 if not CH2[k]])
+    T.append(375, CH2[1])                                                                   # 1
+    T.replace(377, 'will help to fill', 'helps to fill')                                    # 2
+    table = T.p(407)                                                                        # 3: five new rows of Table 2.1
+    proto = table.findall(q('tr'))[-1]
+    for row in ['Health Readings Tracking (blood pressure, blood sugar)|✓|✓|✗|✗|✓', 'Daily Mood Check-in|✗|Partial|✗|✗|✓',
+                'Wellbeing Early Warning for Family|✗|✗|✗|✗|✓', 'Emergency Alert without Internet (SMS)|✗|✗|✗|✗|✓',
+                'Read-Aloud and Picture-Based Screens|✗|✗|✗|✗|✓']:
+        tr = copy.deepcopy(proto)
+        for tc, val in zip(tr.findall(q('tc')), row.split('|')):
+            t = list(tc.iter(q('t')))[0]
+            t.text = val
+            if val not in ('✓', '✗'):                                                       # words: normal font, not the symbol font
+                rpr = t.getparent().find(q('rPr'))
+                if rpr is not None:
+                    t.getparent().remove(rpr)
+        table.append(tr)
+    T.replace(410, 'would include all of these functions and therefore could potentially provide',
+              'includes all of these functions and therefore can provide')                  # 4
+    T.append(410, CH2[5])                                                                   # 5
+    T.append(414, CH2[6])                                                                   # 6
+    T.replace(416, 'the system will continue to execute', 'the system continues to execute')  # 7
+    T.replace(421, 'to produce a total score.', 'to produce a total score. ' + CH2[8])      # 8
+    para9 = T.clone(421, CH2[9])                                                            # 9: new last paragraph of 2.5.4
+    spacing = T.p(431).find(q('pPr'))                                                       # 421 is no longer the last paragraph
+    T.p(421).replace(T.p(421).find(q('pPr')), copy.deepcopy(spacing))
+    T.p(421).addnext(para9)
+    T.p(423).addnext(T.clone(423, CH2[10]))                                                 # 10: new section 2.5.6
+    T.p(423).addnext(T.clone(422, 'Real-Time Communication and Push Notifications'))
+    T.replace(425, 'stored user credentials in the database.', 'stored user credentials in the database. ' + CH2[11])  # 11
+    T.replace(458, 'including Kotlin, Node.js, MySQL, a rule-based AI system, RESTful API architecture, and JWT security',
+              'including Kotlin with Jetpack Compose, Node.js, MySQL, rule-based AI, RESTful API architecture, real-time communication '
+              'with Socket.IO and Firebase Cloud Messaging, and JWT security')               # 12
+    T.p(1024).addnext(T.clone(1024, 'Google. (2024). Jetpack Compose. Google LLC. https://developer.android.com/compose'))  # 13
+    T.p(1034).addnext(T.clone(1034, 'Provos, N., & Mazières, D. (1999). A future-adaptable password scheme. Proceedings of the '
+                                    '1999 USENIX Annual Technical Conference, FREENIX Track, 81–91.'))
+    T.p(1035).addnext(T.clone(1035, 'Socket.IO. (2024). Socket.IO documentation. https://socket.io/docs/v4'))
+
+
 if __name__ == '__main__':
     T = Thesis()
     chapter1(T)
+    if '--with-ch2' in sys.argv:
+        chapter2(T)
     T.save(sys.argv[1])
     print('saved', sys.argv[1])
