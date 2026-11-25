@@ -221,15 +221,20 @@ def chapter1(T):
 
 
 # ============================================================================ Chapter 2
-CH2 = {  # humanized texts from the student (5, 8 and 11 still to come)
+CH2 = {  # humanized texts from the student (8 and 11 kept as written, approved 25 Nov 2026)
     1: 'PSM 2 then adds functionality to allow for health data entry, a daily emotion survey, a rule-based analysis of wellbeing and '
        'an SMS text message function (for when there is no access to internet), so further enhancing both the family monitoring and '
        'emergency response features of the proposed system.',
-    5: None,
+    5: 'The new system also includes extra functionality which none of the existing systems combine. This encompasses a ‘wellbeing’ '
+       'function that warns the family early, based on an individual’s mood, medication and health. It can also send out text alerts '
+       'in situations without access to the internet. Finally, it has voice output so that those who have poor reading ability can '
+       'still access information.',
     6: 'The application’s user interface was designed using Jetpack Compose, a Google toolkit which allows native Android interfaces '
        'to be developed using Kotlin. This facilitated the design of large, uniform and easily navigable interfaces suitable for older '
        'people (Google, 2024).',
-    8: None,
+    8: 'During implementation, availability was changed from a weighted factor into a filter, because only caregivers who are '
+       'available and within 10 km of the elderly user are considered, and the remaining weights were adjusted to proximity (42.86%), '
+       'rating (35.71%) and experience (21.43%).',
     9: 'This was also applied for the ‘wellbeing’ insight in PSM 2. Rather than a machine learning algorithm (which would require '
        'significant data which is unavailable) the system uses a weighted sum of 5 elements – mood (30), medication (25), emergencies '
        '(15), app engagement (15) and health metrics (15). A score is then calculated from 0-100 and for each of these components, one '
@@ -245,7 +250,8 @@ CH2 = {  # humanized texts from the student (5, 8 and 11 still to come)
         'Socket.IO and FCM respectively. This method was selected as it is essential that family members and/or carers receive urgent '
         'notifications such as an emergency alert or medicine omission warning in a matter of seconds, irrespective of whether or not '
         'they are running the app.',
-    11: None,
+    11: 'In the implemented system, passwords are hashed with the bcrypt algorithm (Provos & Mazières, 1999), and the number of login '
+        'attempts from one network is limited to prevent password guessing.',
 }
 
 
@@ -297,7 +303,6 @@ def chapter2(T):
 if __name__ == '__main__':
     T = Thesis()
     chapter1(T)
-    if '--with-ch2' in sys.argv:
-        chapter2(T)
+    chapter2(T)
     T.save(sys.argv[1])
     print('saved', sys.argv[1])
