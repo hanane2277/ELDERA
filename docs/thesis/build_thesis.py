@@ -300,6 +300,126 @@ def chapter2(T):
     T.p(1035).addnext(T.clone(1035, 'Socket.IO. (2024). Socket.IO documentation. https://socket.io/docs/v4'))
 
 
+# ============================================================================ Chapter 3
+CH3 = {  # humanized texts from the student (meaning fixes noted in the conversation of 26 Nov 2026)
+    4: 'In practice, all the Sprint Reviews involved a trial of the increment on an Android phone. Design modifications that had to be '
+       'made were documented as change requests (see Chapter 5).',
+    5: None, 6: None, 7: None,
+    8: 'In the last sprint the family and administrator functionality was developed. Integration of system modules then took place. '
+       'System and user acceptance testing was also completed with typical users. Issues found were then recorded in the Sprint Backlog '
+       'and rectified in the sprint. Elderly people are now required to approve family connections. Following a system review, additional '
+       'functionality was introduced which included: a daily ‘feelings’ questionnaire, a rule-based analysis of well-being, sending an SMS '
+       'if there is no Internet connection and recording blood pressure and glucose readings. The interface has been re-designed to make '
+       'it more suitable for the elderly. The system back-end was deployed on a cloud platform. The full application was installed on '
+       'Android phones. Finally, the PSM 2 report was prepared.',
+    10: [('Docker Desktop',
+          'The Docker Desktop application can execute code within ‘containers’. Using a single instruction this means the identical '
+          'environment can be produced on any computer (Docker, 2024). Within the Smart Elder Care Mobile Application, the MySQL database '
+          'was contained within a Docker container, as defined by one configuration file. As a result, the database, including its tables '
+          'and initial admin user, could be re-created within a matter of seconds. Furthermore, an additional database instance was '
+          'utilised for automated testing.'),
+         ('Git',
+          'Git is a version control application which allows users to analyse and store all updates to source code (Chacon & Straub, '
+          '2014). All project code and documentation was stored in a Git repository. Each element of work undertaken was then committed '
+          'to this with a brief commentary. This made it possible to monitor development across Sprints and also revert to previous '
+          'versions where required.'),
+         ('Jest and Supertest',
+          'Jest is a JavaScript testing application and Supertest is a library which allows HTTP requests to be sent to a Node.js server '
+          'within a test (Jest, 2024). These were employed to devise automated tests for each of the back end’s RESTful APIs. As these '
+          'tests are executed on an independent test database, they can be conducted following any modifications to confirm that '
+          'everything that worked before still works correctly.'),
+         ('Railway',
+          'Railway is a cloud service which hosts both web and database applications online (Railway, 2024). At the end of PSM 2, the back '
+          'end and MySQL database of the Smart Elder Care Mobile Application were hosted on Railway. Thus, the Smart Elder Care Mobile '
+          'Application can be installed on any Android based phone and accessed from anywhere without the requirement for an underlying '
+          'computer.')],
+}
+CH3_NEW_SENTENCE = {  # the FYP1 sentence after which the humanized new sentence of changes 5 to 7 goes
+    5: 'and the initial database implementation.',
+    6: 'and the handling of caregiver responses to requests.',
+    7: 'the medication reminder system, and the notification system.',
+}
+
+
+def _cells(tr, values):
+    for tc, val in zip(tr.findall(q('tc')), values):
+        ts = list(tc.iter(q('t')))
+        ts[0].text = val
+        for t in ts[1:]:
+            t.text = ''
+
+
+def chapter3(T):
+    for n, s in ((486, 'Scrum allows for iterative'), (491, 'The development of the Smart'), (492, 'Unlike a sequential'),
+                 (496, 'The first development Sprint'), (498, 'The second Sprint'), (500, 'The third Sprint'), (503, 'The final Sprint'),
+                 (508, 'In the case of the Smart'), (527, 'draw.io'), (528, 'The free online'), (529, 'All system design'),
+                 (543, 'This chapter has introduced'), (1012, 'CareZone'), (1016, 'Dahl'), (1026, 'Jemerov'), (1035, 'smartpatient')):
+        T.check(n, s)
+    missing = [k for k, v in CH3.items() if not v]
+    assert not missing, f'humanized texts missing: {missing}'
+    T.replace(486, 'This will be especially useful', 'This was especially useful')                                         # 1
+    T.replace(486, 'Each module will have its own set of sprints to allow for independent review',
+              'Each module was built within a Sprint, which allowed independent review')
+    T.replace(491, 'PSM 2 will consist of four development Sprints, each lasting approximately three weeks, in which the application '
+                   'will be implemented incrementally.',
+              'PSM 2 consisted of four development Sprints, in which the application was implemented incrementally.')       # 2
+    T.replace(492, 'each development Sprint will deliver', 'each development Sprint delivered')                              # 3
+    T.replace(492, 'the increment will be demonstrated in a Sprint Review and the process will be improved',
+              'the increment was demonstrated in a Sprint Review and the process was improved')
+    T.append(492, CH3[4])                                                                                                    # 4
+    T.set_text(T.p(496), 'The first development Sprint delivered the foundation of the application. It implemented user registration '
+                         'and authentication with role-based access control, profile management for the four user roles (elderly user, '
+                         'caregiver, family member, and administrator), caregiver approval, and the initial database implementation. '
+                         + CH3[5] + ' At the end of this Sprint, a working increment that allows users to register, log in, and manage '
+                         'their profiles was demonstrated and reviewed.')                                                    # 5
+    T.set_text(T.p(498), 'The second Sprint implemented the core care-related features of the system. These include service request '
+                         'management, the companionship request feature, the rule-based AI caregiver recommendation system that ranks '
+                         'available caregivers by location, rating, and experience, and the handling of caregiver responses to '
+                         'requests. ' + CH3[6] + ' The increment produced in this Sprint enables an elderly user to submit a request '
+                         'and receive a ranked list of recommended caregivers.')                                             # 6
+    T.set_text(T.p(500), 'The third Sprint delivered the communication and safety features of the application. These include the '
+                         'messaging function between users, the emergency SOS alert system, the medication reminder system, and the '
+                         'notification system. ' + CH3[7] + ' The Sprint Review at the end of this iteration demonstrated real-time '
+                         'communication between users, as well as emergency alerts sent to caregivers and family members.')  # 7
+    T.set_text(T.p(503), CH3[8])                                                                                             # 8
+    T.replace(508, 'four development Sprints, to be carried out during PSM 2', 'four development Sprints, carried out during PSM 2')  # 9
+    T.replace(508, 'the user stories that will deliver', 'the user stories that delivered')
+    # 10: four new subsections after 3.5.5 draw.io; 529 was the last paragraph of the section (Para4lines)
+    anchor = T.p(529)
+    for title, body in CH3[10]:
+        h = T.clone(527, title)
+        p = T.clone(529, body)
+        anchor.addnext(h); h.addnext(p); anchor = p
+    # 11: new row of Table 3.1
+    t31 = T.p(534); tr = copy.deepcopy(t31.findall(q('tr'))[-1]); t31.append(tr)
+    _cells(tr, ['7', 'Android Emulator', 'Android 17 (API Level 37) system image',
+                'To test the application on a virtual Android device when a physical device is not connected'])
+    # 12: versions used, and 13: new rows of Table 3.2
+    t32 = T.p(539)
+    versions = {'Kotlin': 'Version 2.4', 'Node.js': 'Version 24 LTS', 'Express.js': 'Version 5', 'MySQL': 'Version 8.4 LTS',
+                'Android SDK': 'API Level 26 (minimum) to 37 (target)', 'Java Development Kit (JDK)': 'Version 21'}
+    for tr in t32.findall(q('tr')):
+        tcs = tr.findall(q('tc'))
+        name = ''.join(t.text or '' for t in tcs[1].iter(q('t'))).strip()
+        if name in versions:
+            ts = list(tcs[2].iter(q('t'))); ts[0].text = versions.pop(name)
+            for t in ts[1:]: t.text = ''
+    assert not versions, versions
+    proto = t32.findall(q('tr'))[-1]
+    for row in (['13', 'Docker Desktop', 'Latest stable version', 'Runs the MySQL database in a container for development and testing'],
+                ['14', 'Git', 'Latest stable version', 'Version control for the source code and documents'],
+                ['15', 'Jest and Supertest', 'Jest 29, Supertest 7', 'Automated testing of the back-end RESTful API'],
+                ['16', 'Socket.IO', 'Version 4', 'Real-time chat and notifications between the server and the mobile application'],
+                ['17', 'Firebase Cloud Messaging', 'Firebase BoM 35', 'Push notifications to Android devices']):
+        tr = copy.deepcopy(proto); t32.append(tr); _cells(tr, row)
+    T.replace(543, 'four development Sprints to be carried out during PSM 2', 'four development Sprints carried out during PSM 2')  # 14
+    # 15: references in alphabetical order
+    T.p(1012).addnext(T.clone(1012, 'Chacon, S., & Straub, B. (2014). Pro Git (2nd ed.). Apress. https://git-scm.com/book'))
+    T.p(1016).addnext(T.clone(1016, 'Docker. (2024). Docker Desktop documentation. Docker Inc. https://docs.docker.com/desktop'))
+    T.p(1026).addnext(T.clone(1026, 'Jest. (2024). Jest: Delightful JavaScript testing. Meta Open Source. https://jestjs.io'))
+    T.p(1035).addprevious(T.clone(1035, 'Railway. (2024). Railway documentation. Railway Corporation. https://docs.railway.com'))
+
+
 if __name__ == '__main__':
     T = Thesis()
     chapter1(T)
