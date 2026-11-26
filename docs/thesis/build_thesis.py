@@ -304,7 +304,12 @@ def chapter2(T):
 CH3 = {  # humanized texts from the student (meaning fixes noted in the conversation of 26 Nov 2026)
     4: 'In practice, all the Sprint Reviews involved a trial of the increment on an Android phone. Design modifications that had to be '
        'made were documented as change requests (see Chapter 5).',
-    5: None, 6: None, 7: None,
+    5: 'During this Sprint, logging in with a phone number or username and a password reset by email were also added, because many '
+       'elderly users do not remember an email address.',
+    6: 'In addition, a declined request is now passed automatically to the next recommended caregiver, the caregiver can start and '
+       'complete a service, and the elderly user can rate the caregiver afterwards.',
+    7: 'The medication reminders were built to ring on the phone even without internet, and users can now add and change the medicines '
+       'themselves.',
     8: 'In the last sprint the family and administrator functionality was developed. Integration of system modules then took place. '
        'System and user acceptance testing was also completed with typical users. Issues found were then recorded in the Sprint Backlog '
        'and rectified in the sprint. Elderly people are now required to approve family connections. Following a system review, additional '
@@ -424,5 +429,6 @@ if __name__ == '__main__':
     T = Thesis()
     chapter1(T)
     chapter2(T)
+    chapter3(T)
     T.save(sys.argv[1])
     print('saved', sys.argv[1])
