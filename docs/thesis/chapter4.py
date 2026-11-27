@@ -20,6 +20,57 @@ TEXT_W, MAX_H = 5200000, 8000000          # EMU: text width of the thesis page, 
 # Humanized texts from the student (None = not received yet; build with --draft to use the drafts below).
 CH4 = {k: None for k in ('1', '2', '3A', '3B', '3C', '3D', '3E', '5', '7', '8', '9', '10', '11', '13', '18', '19', '20', '23')}
 
+# Humanized by the student on 27 Nov 2026; only the NEW parts are used (FYP1 sentences stay). Meaning fixes are marked "fix".
+CH4.update({
+    '1': 'During PSM 1, initial versions were developed for the application requirements and design. Following this, these were further '
+         'developed throughout the 4 Sprints of PSM 2. This development is documented in Version 2.0 of both the Software Requirements '
+         'Specification (SRS) and the Software Design Description (SDD).',                       # fix: "relates to" -> "is documented in"
+    '3A': 'Eligible care workers are those that are free and within a 10km radius of the elderly user. They are ranked according to '
+          'distance from the elderly user, as well as their rating and level of experience.',  # fix: "the person" -> "the elderly user"
+    '3B': 'If the selected care worker refuses a request, or does not reply within 30 minutes, the request is then automatically presented '
+          'to the next care worker in line. Care workers can log both the beginning and end of a care session. Elderly users and/or family '
+          'members can then rate the care worker.',                                              # fix: "People" -> "Elderly users"
+    '3C': 'This is achieved by pressing and holding the SOS button for 3 seconds.',               # fix: press-and-hold
+    '3D': 'Where there is no internet access, the app will still text (SMS) the emergency contact containing information regarding the location.',
+    '3E': 'Elderly users, family members and/or care workers can edit a person’s medication list and the times at which they should '
+          'take it. Even without internet access, a phone will still sound a reminder.',        # fix: "People" -> "Elderly users"
+    '5': 'Additional functionality was introduced in PSM 2. Approval must be gained from an elderly person prior to a family member '
+         'viewing their information. An elderly user is able to enter how they are feeling on a daily basis (Good, Okay or Not well). The '
+         'family are informed if an elderly person has entered ‘Not well’. Users (either elderly, family or carer) can also log an '
+         'elderly person’s blood pressure and blood glucose levels. Family members are alerted when these values are not within the '
+         'correct range. Using this information, a rule based wellbeing score is generated between 0 and 100 and for each item contributing '
+         'to the score a simple explanation is given. The family are informed if the wellbeing score is classed as Medium or High. If an '
+         'elderly person has neither opened the app nor responded to the mood query by 12:00 then a ‘no news’ alert is issued.',
+         # fix: "health score" -> "wellbeing score"; "not accessed or responded" -> "neither opened the app nor responded"
+    '7': 'In PSM 2, pictograms were also displayed for each function. The main screens can be read aloud by the application and the text '
+         'has been made so that it complies with the WCAG 2.1 AA contrast ratio.',                # fix: not "screen readers"
+    '11': 'Throughout PSM 2 the design was adjusted so that it corresponded to the implemented system. Further, eight additional use cases '
+          '(UC021-UC028) were developed. Eleven sequence diagrams and ten activity diagrams were also re-drawn. In addition to this, the '
+          'architecture, database and navigation diagrams were amended in accordance with SRS Version 2.0 and SDD Version 2.0.',
+    '13': 'In addition to the use cases above, 8 additional use cases have been defined for PSM 2. Caregivers can update the progress of a '
+          'service (UC021). Older people and families can provide feedback on a caregiver having had a service provided (UC022). '
+          'Medication can also be handled (UC023). Older people can accept family connections (UC024) and can also log their mood (UC025). '
+          'Family can access information regarding an older person’s well-being (UC026). Health data can be entered (UC027). Users can '
+          'also reset their lost password (UC028).',
+          # fix: not only "administrator" use cases; "update a service" -> "update the progress of a service"; "change" -> "reset"
+    '18': '(PSM 2) Improvements have been made to the architecture. The Android app uses the MVVM design and has a repository for each '
+          'feature. The server is also separated into routes, services and repositories. Within this, the rule driven model for the '
+          'wellbeing functionality and planned processes (such as the missed medication and ‘no news’ alerts) are implemented. Chat '
+          'and notification information can be sent and received in real time between the server and app via the Socket.IO service. Reset '
+          'codes for passwords are emailed through to users by the Brevo email service. Both the server and database have been hosted on '
+          'the Railway cloud platform.',                                                          # fix: "out-of-date" -> "missed" medication
+    '19': 'During PSM 2 the database grew from seven entities to 16 tables. The medicine alert has been further broken down into three '
+          'tables; medicine, daily reminder times and dose log. Family relationships are now in their own table which documents the older '
+          'person’s consent. Additional tables have also been included for carer ratings, device notification tokens, password change '
+          'codes, responses to a mood questionnaire, health data and well being alerts. The original User table containing details of user '
+          'type has also been retained. Below is the amended entity relationship diagram.',
+          # fix: not "introduced 16 tables"; "appointment times and dosing"; "assessment scores"; "access keys"
+    '23': 'These are the prototype screens. Following PSM 1, during PSM 2 the interface was again improved so that it is easier to use. It '
+          'uses a green and white colour theme. Line icons are shown and there is an image representing each option. Furthermore, there '
+          'are buttons which allow text to be spoken out loud. Finally there is also an SOS button that is held for 3 seconds. Screens of '
+          'the actual implemented application can be seen in Chapter 5.',                       # fix: "a 3 second SOS button"
+})
+
 DRAFT = {
     '1': 'The requirements and the design were first produced during PSM 1 and were then updated during the four PSM 2 Sprints. The '
          'updated parts follow Version 2.0 of the Software Requirements Specification (SRS) and of the Software Design Description (SDD).',
@@ -29,7 +80,7 @@ DRAFT = {
     '3B': 'If the chosen caregiver declines the request or does not answer within 30 minutes, the request is offered automatically to '
           'the next caregiver in the list. The caregiver marks the start and the end of the service, and the elderly user or a family '
           'member can then rate the caregiver.',
-    '3C': 'by holding the SOS button for three seconds',
+    '3C': 'This is done by holding the SOS button for three seconds.',
     '3D': 'If there is no internet connection, the application sends a text message (SMS) with the location to the emergency contact instead.',
     '3E': 'The elderly user, a linked family member or the assigned caregiver can add and change the medicines and their daily reminder '
           'times, and the reminders ring on the phone even without internet.',
@@ -254,7 +305,7 @@ def chapter4(T, draft=False):
                'Elderly users shall have the capability to enter service requests and companion requests. When a request is entered, the '
                'system produces a list of eligible caregivers via a rule-based artificial intelligence (AI) algorithm. ' + X['3A'] +
                ' Elderly users then have the option to choose one of the suggested caregivers. ' + X['3B'] + ' At any point in time, '
-               'elderly users may activate an emergency SOS alert ' + X['3C'].rstrip('.') + '. Upon activation of the SOS alert, the system '
+               'elderly users may activate an emergency SOS alert. ' + X['3C'] + ' Upon activation of the SOS alert, the system '
                'immediately issues emergency alerts to the designated caregivers and linked family members, while recording the date and '
                'time and geographic location of the alert. ' + X['3D'] + ' Medication reminders are provided by the system, which '
                'automatically sends reminders based upon an elderly user\'s pre-defined medication regimen. ' + X['3E'] + ' Should an '
