@@ -1,6 +1,5 @@
-# Draws the two PSM 2 Gantt charts of Appendix A from docs/planning/ELDERA_PSM2_Gantt.xlsx:
+# Draws the PSM 2 Gantt chart (plan) of Appendix A from docs/planning/ELDERA_PSM2_Gantt.xlsx:
 #   sheet 1: the formal PSM 2 plan (four Sprints, 1 Oct - 10 Dec 2026)
-#   ACTUAL: the schedule that was actually followed, taken from the dates of the Git commits (git log)
 #   python gantt.py <output folder>
 import os, sys, datetime as dt
 import matplotlib
@@ -16,23 +15,6 @@ COLORS = {'SPRINT 1': '#2a78d6', 'SPRINT 2': '#1baf7a', 'SPRINT 3': '#eb6834', '
 
 
 D = lambda m, d: dt.datetime(2026, m, d)
-ACTUAL = [  # (no, activity, group, start, end) from `git log --date=short`
-    ('0.1', 'Project setup, MySQL schema v2 and database tests', 'SETUP', D(11, 18), D(11, 18)),
-    ('1.1', 'Back end: registration, login, JWT, RBAC, profile, admin', 'SPRINT 1', D(11, 18), D(11, 18)),
-    ('1.2', 'Android app, manual test, design changes (CR-19 to CR-27)', 'SPRINT 1', D(11, 18), D(11, 19)),
-    ('2.1', 'Requests, AI recommendation, forwarding, progress, rating', 'SPRINT 2', D(11, 20), D(11, 20)),
-    ('3.1', 'Notifications, SOS, medication reminders, chat', 'SPRINT 3', D(11, 20), D(11, 20)),
-    ('4.1', 'Family linking, family dashboard, admin monitoring, APK 1.0.0', 'SPRINT 4', D(11, 20), D(11, 20)),
-    ('4.2', 'Redesign, mood check-in, press-and-hold SOS, family rating', 'SPRINT 4', D(11, 21), D(11, 21)),
-    ('4.3', 'Wellbeing insight, offline SOS SMS, health readings', 'SPRINT 4', D(11, 21), D(11, 21)),
-    ('4.4', 'Cloud deployment (Railway) and APK 1.0.4', 'SPRINT 4', D(11, 21), D(11, 21)),
-    ('4.5', 'EP/BVA black-box tests and UAT plan', 'SPRINT 4', D(11, 22), D(11, 22)),
-    ('4.6', 'User acceptance testing sessions', 'SPRINT 4', D(11, 26), D(11, 27)),
-    ('5.1', 'Code and app screenshots', 'DOCUMENTATION', D(11, 19), D(11, 22)),
-    ('5.2', 'SRS v2.0 and SDD v2.0', 'DOCUMENTATION', D(11, 22), D(11, 22)),
-    ('5.3', 'Thesis Chapters 1 to 4', 'DOCUMENTATION', D(11, 23), D(11, 27)),
-    ('5.4', 'Thesis Chapters 5 and 6, STD v2.0, short paper', 'DOCUMENTATION', D(11, 27), D(11, 27)),
-]
 
 
 def rows(ws):
@@ -82,5 +64,4 @@ if __name__ == '__main__':
     fit = lambda d: b0 + dt.timedelta(days=round((d - a0).days * (b1 - b0).days / (a1 - a0).days))
     plan = [(no, act, g, fit(s), fit(e)) for no, act, g, s, e in rows(wb.worksheets[0])]
     draw(plan, 'PSM 2 plan: four Scrum Sprints, 10 October - 9 December 2026', os.path.join(out, 'gantt_psm2_plan.png'))
-    draw(ACTUAL, 'PSM 2 schedule actually followed (from the Git commit dates)', os.path.join(out, 'gantt_psm2_actual.png'))
     print('saved')
