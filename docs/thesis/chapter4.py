@@ -13,7 +13,7 @@ PNG = os.path.join(HERE, '..', 'srs', 'diagrams', 'png')
 W = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main'
 R = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships'
 A = 'http://schemas.openxmlformats.org/drawingml/2006/main'
-WP = 'http://schemas.openxmlformats.org/wordprocessingml/2006/drawing'
+WP = 'http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing'
 q = lambda t: f'{{{W}}}{t}'
 TEXT_W, MAX_H = 5200000, 8000000          # EMU: text width of the thesis page, highest picture with room for the caption
 
@@ -350,7 +350,12 @@ def chapter4(T, draft=False):
     # 18: architecture
     T.replace(846, 'using Kotlin in Android Studio', 'using Kotlin and Jetpack Compose in Android Studio')
     T.replace(846, 'it will manage', 'it manages'); append(846, X['18'])
-    set_picture(T, T.p(846), 'sdd_architecture')
+    # The FYP1 picture floated inside this paragraph; with the longer text it would cover the words, so the new picture
+    # stands in its own paragraph between the text and the caption, like the other figures.
+    for r in T.p(846).findall(q('r')):
+        if r.find(q('drawing')) is not None:
+            T.p(846).remove(r)
+    T.p(848).addprevious(set_picture(T, clone(T, T.p(687)), 'sdd_architecture'))
     # 19: ERD
     T.p(852).addnext(T.clone(852, X['19']))
     set_picture(T, T.p(854), 'sdd_erd')
@@ -374,6 +379,12 @@ def chapter4(T, draft=False):
     for tr in rows[2:]:
         tbl.remove(tr)
     cell_lines(T, rows[0].findall(q('tc'))[0], ['Table']); cell_lines(T, rows[0].findall(q('tc'))[1], ['Description'])
+    for r in rows[0].iter(q('r')):                     # header words bold, as in the other data dictionary tables
+        rpr = r.find(q('rPr'))
+        if rpr is None:
+            rpr = etree.SubElement(r, q('rPr')); r.insert(0, rpr)
+        pos = sum(1 for c in rpr if c.tag in (q('rStyle'), q('rFonts')))   # w:b comes right after rStyle/rFonts
+        rpr.insert(pos, etree.Element(q('bCs'))); rpr.insert(pos, etree.Element(q('b')))
     proto = rows[1]
     for k, (name, desc) in enumerate(DB_TABLES):
         tr = proto if k == 0 else copy.deepcopy(proto)
