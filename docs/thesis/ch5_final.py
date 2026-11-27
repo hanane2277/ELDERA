@@ -154,14 +154,15 @@ H5 = {
            'test cases can be found in the STD.',
            # fix: EP tests one member of each class (a correct password and a password without a digit are two classes)
     'P25': 'User acceptance testing (UAT) involved trialling the system with typical users from the three user categories: elderly users, '
-           'family members and caregivers. The release version of the application was installed on each participant’s own phone, and '
+           'family members and caregivers. The release version of the application was installed on an Android phone for each participant '
+           '(their own phone where possible), and '
            'the participants then created their own account and completed realistic scenarios without help, such as requesting a '
            'service, adding a medicine, sending and cancelling an SOS alert, linking to a relative and reviewing the wellbeing score. Each '
            'scenario was recorded as completed independently, completed with a hint, or not completed. Having completed the scenarios, '
            'the participants answered a questionnaire comprising the ten questions of the System Usability Scale (SUS) and four further '
            'ELDERA-specific questions. Acceptance was deemed successful if 80 % or more of the scenarios were completed independently and '
            'if the average SUS score was 68 or above, which reflects the average usability of software products.',
-           # fix: the student installed the APK on the phones (UAT plan), the participants did not download it themselves
+           # fix: the student installed the APK (UAT plan); some participants have iPhones, so not always their own phone
     'P28': 'This chapter described the development and testing of the Smart Elder Care Mobile Application. The application was developed '
            'for Android with Kotlin and Jetpack Compose. A multi-layered back-end was constructed using Node.js and Express.js, whilst data '
            'was stored in a MySQL database, and the system was hosted on a cloud platform. Key functionality, including the two rule-based '
