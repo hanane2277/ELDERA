@@ -120,3 +120,17 @@ def chapter6(T):
     brk = T.clone(1010, ''); r = etree.SubElement(brk, q('r')); b = etree.SubElement(r, q('br')); b.set(q('type'), 'page')
     T.p(1011).addprevious(brk)
     print('Chapter 6: done')
+
+
+def review_fixes(T):
+    """FYP1 errors found in the final check of Chapters 1-6 (27 Nov 2026)."""
+    # Objective 1: no interviews were carried out, only the survey (CHANGES.md E6)
+    T.replace(306, 'through surveys and interviews regarding', 'through a survey regarding')
+    # PSM 1 was Sprint 0 (Chapter 3); FYP1 Chapter 4 called the survey "Sprint 1" and the design "Sprint 2" (CHANGES.md E5)
+    T.replace(555, 'thirty participants during Sprint 1,', 'thirty participants during PSM 1 (Sprint 0),')
+    T.replace(556, 'the application during Sprint 1 of the Scrum development process.',
+              'the application during PSM 1 (Sprint 0) of the Scrum development process.')
+    T.replace(567, 'were developed during Sprint 2 of the Scrum methodology.',
+              'were developed during PSM 1 (Sprint 0) of the Scrum methodology.')
+    # tense left over in Chapter 4
+    T.replace(558, 'They will have visibility', 'They have visibility')
