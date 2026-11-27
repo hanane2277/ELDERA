@@ -112,6 +112,8 @@ class Thesis:
                     out.writestr(item, etree.tostring(self.rels, xml_declaration=True, encoding='UTF-8', standalone=True))
                 elif item.filename == 'word/document.xml':
                     out.writestr(item, etree.tostring(self.doc, xml_declaration=True, encoding='UTF-8', standalone=True))
+                elif item.filename == 'word/styles.xml' and hasattr(self, 'styles'):
+                    out.writestr(item, etree.tostring(self.styles, xml_declaration=True, encoding='UTF-8', standalone=True))
                 elif item.filename == 'word/numbering.xml':
                     out.writestr(item, etree.tostring(self.num, xml_declaration=True, encoding='UTF-8', standalone=True))
                 else:
@@ -432,7 +434,7 @@ def chapter3(T):
 
 from chapter4 import chapter4  # noqa: E402
 from chapter5 import chapter5  # noqa: E402
-from chapter6 import chapter6, review_fixes  # noqa: E402
+from chapter6 import chapter6, review_fixes, format_fixes  # noqa: E402
 
 
 if __name__ == '__main__':
@@ -444,5 +446,6 @@ if __name__ == '__main__':
     chapter5(T)
     chapter6(T)
     review_fixes(T)
+    format_fixes(T)
     T.save(sys.argv[1])
     print('saved', sys.argv[1])

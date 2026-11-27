@@ -2,6 +2,7 @@
 # Humanized texts from the student (27 Nov 2026), with meaning fixes marked "fix". Changes 1, 3, 4 and 13 were not humanized,
 # so the texts of ch6_changes.py are kept (as agreed for Chapter 4); changes 2 and 7 were small edits.
 import copy
+import re
 from lxml import etree
 from chapter4 import q
 
@@ -134,3 +135,68 @@ def review_fixes(T):
               'were developed during PSM 1 (Sprint 0) of the Scrum methodology.')
     # tense left over in Chapter 4
     T.replace(558, 'They will have visibility', 'They have visibility')
+
+
+def format_fixes(T):
+    """Layout found in the full check against the UTM template (27 Nov 2026)."""
+    WPD = '{http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing}'
+    AD = '{http://schemas.openxmlformats.org/drawingml/2006/main}'
+    text_w = 5220000                                    # EMU: 14.5 cm, the text width of the thesis page
+    # 1. FYP1 pictures wider than the text column are scaled down to the margin (aspect ratio kept)
+    for e in T.el[:1011]:
+        for ext in e.iter(WPD + 'extent'):
+            cx, cy = int(ext.get('cx')), int(ext.get('cy'))
+            if cx > text_w:
+                k = text_w / cx
+                drawing = ext.getparent()
+                for x in [ext] + [a for a in drawing.iter(AD + 'ext') if a.get('cx') == str(cx)]:
+                    x.set('cx', str(text_w)); x.set('cy', str(int(cy * k)))
+    # 2. two spaces inside FYP1 captions and the Chapter 6 summary
+    for t in T.p(1008).iter(q('t')):
+        if t.text and t.text.endswith('  '):
+            t.text = t.text.rstrip(' ') + ' '
+    for n in (401, 703, 839, 1049):
+        ts = [t for t in T.p(n).iter(q('t')) if t.text]
+        for k, t in enumerate(ts):
+            t.text = re.sub(' {2,}', ' ', t.text)
+            if k and ts[k - 1].text.endswith(' ') and t.text.startswith(' '):
+                t.text = t.text.lstrip(' ')
+        assert '  ' not in T.text(T.p(n)), T.text(T.p(n))
+    # 3. Section 4.5 used the plain Normal style; its sentences now use Para2lines and its role titles Heading 3,
+    #    like the rest of the thesis (and like Section 5.4)
+    para = T.p(895).find(q('pPr'))                     # a Para2lines paragraph of the same section
+    head = T.p(554).find(q('pPr'))                     # a Heading 3
+    for n in (896, 949, 955, 959):
+        e = T.p(n)
+        if e.find(q('pPr')) is None:
+            e.insert(0, copy.deepcopy(head))
+        else:
+            e.replace(e.find(q('pPr')), copy.deepcopy(head))
+        for r in e.findall(q('r')):
+            rpr = r.find(q('rPr'))
+            if rpr is not None:
+                r.remove(rpr)
+    for n in (897, 901, 909, 916, 921, 926, 931, 934, 937, 940, 945, 950, 956, 960):
+        e = T.p(n)
+        assert T.text(e).startswith('Figure'), (n, T.text(e)[:30])
+        if e.find(q('pPr')) is None:
+            e.insert(0, copy.deepcopy(para))
+        else:
+            e.replace(e.find(q('pPr')), copy.deepcopy(para))
+        for r in e.findall(q('r')):
+            rpr = r.find(q('rPr'))
+            if rpr is not None:
+                r.remove(rpr)
+    # 4. the UTM template's Caption style is bold
+    if not hasattr(T, 'styles'):
+        T.styles = etree.fromstring(T.z.read('word/styles.xml'))
+    cap = next(s for s in T.styles.iter(q('style')) if s.get(q('styleId')) == 'Caption')
+    rpr = cap.find(q('rPr'))
+    if rpr is None:
+        rpr = etree.SubElement(cap, q('rPr'))
+    for tag in ('bCs', 'b'):
+        old = rpr.find(q(tag))
+        if old is not None:
+            rpr.remove(old)
+    pos = sum(1 for c in rpr if c.tag in (q('rStyle'), q('rFonts')))
+    rpr.insert(pos, etree.Element(q('bCs'))); rpr.insert(pos, etree.Element(q('b')))
