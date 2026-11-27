@@ -432,6 +432,7 @@ def chapter3(T):
 
 from chapter4 import chapter4  # noqa: E402
 from chapter5 import chapter5  # noqa: E402
+from chapter6 import chapter6  # noqa: E402
 
 
 if __name__ == '__main__':
@@ -441,5 +442,6 @@ if __name__ == '__main__':
     chapter3(T)
     chapter4(T, draft='--draft' in sys.argv)
     chapter5(T)
+    chapter6(T)
     T.save(sys.argv[1])
     print('saved', sys.argv[1])
