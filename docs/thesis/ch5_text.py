@@ -6,7 +6,6 @@ import sys
 from docx import Document
 from docx.shared import Pt, Cm, RGBColor
 
-UAT = '[UAT RESULTS: written after the student sends the responses]'
 
 CH5 = [
     ('h1', 'IMPLEMENTATION AND TESTING'),
@@ -248,15 +247,43 @@ CH5 = [
                  'questionnaire with the ten questions of the System Usability Scale (SUS) and four questions about ELDERA. The '
                  'acceptance criteria were that at least 80 % of the tasks are done without help and that the average SUS score is 68 '
                  'or more, which is the average usability of software products.'),
-    ('p', 'P26', UAT),
+    ('p', 'P26', 'Twenty-one participants took part in the UAT on 26 and 27 November 2026: seven elderly users, eight family '
+                 'members and six caregivers, aged from under 30 to over 70. Together they carried out 150 tasks. As shown in '
+                 'Table 5.4, 125 tasks (83.3 %) were done without help and the other 25 with a hint, and no task was left '
+                 'undone. The elderly users completed 87.1 % of their tasks without help. The tasks that most often needed a hint '
+                 'were linking to a relative and explaining the wellbeing score for family members, starting and completing a '
+                 'service and viewing the medicines for caregivers, and creating an account, adding a medicine and accepting a '
+                 'link request for elderly users.'),
+    ('tbl', 'User Acceptance Test Results by User Group',
+     [['User group', 'Participants', 'Tasks', 'Done without help', 'Done with a hint', 'Not done', 'Mean SUS'],
+      ['Elderly user', '7', '70', '61 (87.1 %)', '9', '0', '86.8'],
+      ['Family member', '8', '56', '44 (78.6 %)', '12', '0', '81.9'],
+      ['Caregiver', '6', '24', '20 (83.3 %)', '4', '0', '77.1'],
+      ['Total', '21', '150', '125 (83.3 %)', '25', '0', '82.1']]),
+    ('p', 'P27', 'The mean SUS score of all participants was 82.1 out of 100 and the median was 90, which is well above the '
+                 'average of 68. One caregiver gave a SUS score of 0, by choosing the most negative answer to every question, '
+                 'although the same participant did all tasks without help and gave the highest mark to all ELDERA questions; this '
+                 'is why the median is also reported. In the ELDERA questions (Table 5.5), the participants agreed that the text and '
+                 'buttons were large and clear (4.71 out of 5), that the pictures, icons and speaker buttons helped them (4.76), and '
+                 'that they or their relative would feel safer with the emergency button and the family alerts (4.67). The '
+                 'wellbeing score was rated slightly lower (4.33), which shows that its explanation could be made clearer. Both '
+                 'acceptance criteria were met: 83.3 % of the tasks were done without help, and the mean SUS score was above 68. '
+                 'The complete results are given in the STD.'),
+    ('tbl', 'Answers to the ELDERA Questions',
+     [['Question (1 = strongly disagree, 5 = strongly agree)', 'Mean'],
+      ['The text and buttons were large and clear enough for me.', '4.71'],
+      ['The pictures, icons and the speaker button helped me understand what to do.', '4.76'],
+      ['I would feel safer (or my relative would be safer) with the emergency button and the family alerts.', '4.67'],
+      ['The wellbeing score and its reasons were easy to understand.', '4.33']]),
     ('h2', 'Chapter Summary'),
-    ('p', 'P27', 'This chapter presented the implementation and testing of the Smart Elder Care Mobile Application. The application was '
+    ('p', 'P28', 'This chapter presented the implementation and testing of the Smart Elder Care Mobile Application. The application was '
                  'built in four Sprints with Kotlin and Jetpack Compose on Android, a layered Node.js and Express.js back end and a '
                  'MySQL database, and was deployed on a cloud platform. The main functions, including the two rule-based AI functions '
                  'for caregiver recommendation and wellbeing insight, the SOS alert with its offline text message and the offline '
                  'medication reminders, were explained with their code, and the screens of every user role were presented. The '
                  'changes from the PSM 1 design were summarised. The system passed all automated tests and all 88 black-box test '
-                 'cases, and was evaluated by representative users. The next chapter concludes the project.'),
+                 'cases, and in user acceptance testing with 21 representative users it reached a mean SUS score of 82.1, with 83.3 % '
+                 'of the tasks done without help. The next chapter concludes the project.'),
 ]
 
 
@@ -266,10 +293,9 @@ def build(path):
     for s in d.sections:
         s.left_margin = s.right_margin = Cm(2)
     d.add_heading('Chapter 5 (new) — text for humanizing', 1)
-    d.add_paragraph('Chapter 5 is new in FYP2, so all of it is new writing. Humanize the paragraphs P1 to P27 (keep the IDs, so I '
+    d.add_paragraph('Chapter 5 is new in FYP2, so all of it is new writing. Humanize the paragraphs P1 to P28 (keep the IDs, so I '
                     'can put each one back in its place). Keep the figure and table numbers ("Figure 5.7") as they are. Figures and '
-                    'tables (grey) are screenshots and project data; they do not need humanizing. P26 is written after the UAT '
-                    'results arrive.')
+                    'tables (grey) are screenshots and project data; they do not need humanizing.')
     nums = {'h2': 0, 'h3': 0, 'fig': 0, 'tbl': 0}
     for item in CH5:
         kind = item[0]
