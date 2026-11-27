@@ -103,9 +103,14 @@ class Thesis:
         return new_id
 
     def save(self, path):
+        media = getattr(self, 'media', {})
         with zipfile.ZipFile(path, 'w', zipfile.ZIP_DEFLATED) as out:
+            for name, data in media.items():
+                out.writestr(name, data)
             for item in self.z.infolist():
-                if item.filename == 'word/document.xml':
+                if item.filename == 'word/_rels/document.xml.rels' and media:
+                    out.writestr(item, etree.tostring(self.rels, xml_declaration=True, encoding='UTF-8', standalone=True))
+                elif item.filename == 'word/document.xml':
                     out.writestr(item, etree.tostring(self.doc, xml_declaration=True, encoding='UTF-8', standalone=True))
                 elif item.filename == 'word/numbering.xml':
                     out.writestr(item, etree.tostring(self.num, xml_declaration=True, encoding='UTF-8', standalone=True))
@@ -425,10 +430,14 @@ def chapter3(T):
     T.p(1035).addprevious(T.clone(1035, 'Railway. (2024). Railway documentation. Railway Corporation. https://docs.railway.com'))
 
 
+from chapter4 import chapter4  # noqa: E402
+
+
 if __name__ == '__main__':
     T = Thesis()
     chapter1(T)
     chapter2(T)
     chapter3(T)
+    chapter4(T, draft='--draft' in sys.argv)
     T.save(sys.argv[1])
     print('saved', sys.argv[1])
