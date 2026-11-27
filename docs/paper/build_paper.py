@@ -1,6 +1,6 @@
 # Builds the FYP2 short paper on the university's template (IEEE conference style, A4, two columns).
 # The template's own styles number the headings (I, A), tables (TABLE I), figures (Fig. 1) and references ([1]).
-#   python build_paper.py <template.docx (the .doc saved as .docx)> <output.docx>
+#   python build_paper.py <template.docx (the .doc saved as .docx)> <output.docx> [paper_text | paper_text_v2]
 import copy, os, sys
 import matplotlib
 matplotlib.use('Agg')
@@ -10,7 +10,8 @@ from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 from docx.shared import Cm, Pt
-import paper_text as P
+import importlib
+P = importlib.import_module(sys.argv[3] if len(sys.argv) > 3 else 'paper_text')   # paper_text_v2 = the student's style
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DIAGRAMS = os.path.join(HERE, '..', 'srs', 'diagrams', 'png')
