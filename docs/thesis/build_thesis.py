@@ -435,6 +435,7 @@ def chapter3(T):
 from chapter4 import chapter4  # noqa: E402
 from chapter5 import chapter5  # noqa: E402
 from chapter6 import chapter6, review_fixes, format_fixes  # noqa: E402
+from frontmatter import front_and_appendices  # noqa: E402
 
 
 if __name__ == '__main__':
@@ -447,5 +448,6 @@ if __name__ == '__main__':
     chapter6(T)
     review_fixes(T)
     format_fixes(T)
+    front_and_appendices(T, combined='--combined' in sys.argv)
     T.save(sys.argv[1])
     print('saved', sys.argv[1])
