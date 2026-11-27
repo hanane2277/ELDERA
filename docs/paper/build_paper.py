@@ -70,6 +70,16 @@ def build(template, out):
         t.text = text; t.set('{http://www.w3.org/XML/1998/namespace}space', 'preserve')
     set_par(els[1], P.TITLE)
     set_par(els[4], P.AUTHOR)
+    # page headers: the template's placeholders (Author Name, Vol. XXX, pp-pp) are filled in
+    for sec in d.sections:
+        for h, text in ((sec.header, '	' + P.RUNNING_HEAD + '	'), (sec.first_page_header, P.FIRST_HEAD)):
+            if h.is_linked_to_previous:
+                continue
+            for para in h.paragraphs:
+                if para.runs and ('Author Name' in para.text or 'Innovative Computing' in para.text):
+                    para.runs[0].text = text
+                    for r in para.runs[1:]:
+                        r.text = ''
     for e, text in zip((els[5], els[6], els[7]), P.AFFILIATION):
         set_par(e, text)
     set_par(els[11], P.ABSTRACT, keep_runs=3)

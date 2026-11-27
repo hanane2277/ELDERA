@@ -1,6 +1,8 @@
 # Text of the FYP2 short paper (IEEE conference style, 8 pages). Built on the template by build_paper.py.
 TITLE = 'Design and Implementation of a Smart Elder Care Mobile Application with Rule-Based AI Caregiver Recommendation and Wellbeing Insight'
-AUTHOR = 'Hanane Mohsen Molla Mirzaie'
+AUTHOR = 'Hanane Mohsen Molla Mirzaie, Sasan Sarbast'
+RUNNING_HEAD = 'H. M. Molla Mirzaie and S. Sarbast / IJIC (2026)'
+FIRST_HEAD = 'International Journal of Innovative Computing (2026)'
 AFFILIATION = ['Dept. of Software Engineering', 'Qaiwan International University', 'Sulaymaniyah, Iraq']
 
 ABSTRACT = ('Older adults who live alone or with little family support face daily risks: an emergency may not be reported in time, '
