@@ -285,6 +285,8 @@ def chapter4(T, draft=False):
                  (852, 'The ERD is essentially'), (859, 'The data dictionary provides'), (888, 'Table 4.27 presents'), (890, 'Table'),
                  (894, 'The interface design'), (967, 'Figure 4.57'), (980, 'This chapter presented')):
         T.check(n, s)
+    for k in ('2', '8', '9', '10', '20'):          # the student kept these as written (27 Nov 2026)
+        CH4[k] = CH4[k] or DRAFT[k]
     missing = [k for k, v in CH4.items() if not v]
     if missing and not draft:
         raise SystemExit(f'Chapter 4: humanized texts missing {missing} (use --draft for a test build)')
