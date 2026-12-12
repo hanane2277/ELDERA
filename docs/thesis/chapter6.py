@@ -27,7 +27,10 @@ CH6 = {
           'against actual clinical results.',                                           # fix: "wellbeing intelligence", "maximum values"
     '9': 'Whilst most services can only be accessed via an internet connection, the medication reminders and the emergency SMS can also '
          'be used without one. Therefore, individuals living in more rural or remote locations may still experience issues accessing '
-         'certain services if they suffer from poor or inconsistent internet connectivity.',
+         'certain services if they suffer from poor or inconsistent internet connectivity. Furthermore, when there is neither '
+         'internet access nor mobile network service, no alert can leave the phone; in this case the application hands the text '
+         'message to the phone\u2019s messaging service and shows "Text message sent", but it does not yet confirm that the message '
+         'was actually delivered.',
     '10': 'This system also lacks links to medical devices. Users have to enter blood pressure and blood glucose levels by hand, and so '
           'the system is unable to track an older person’s physical health in real time. Furthermore, it is designed for domestic '
           'rather than diagnostic purposes. Therefore, it may be restricted in terms of its functionality as an all-encompassing older '

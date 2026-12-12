@@ -322,3 +322,48 @@ def build(path):
 if __name__ == '__main__':
     build(sys.argv[1])
     print('saved', sys.argv[1])
+
+
+# ---------------------------------------------------------------- 5.6.4 Non-functional testing (supervisor's review, Dec 2026)
+def _nfr_rows():
+    import os
+    t = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'testing')
+    rows = [['Test', 'Requirement', 'Measured result', 'Result']]
+    def table(name):
+        p = os.path.join(t, name)
+        if not os.path.exists(p):
+            return []
+        return [[c.strip() for c in l.strip().strip('|').split('|')] for l in open(p, encoding='utf-8')
+                if l.startswith('| ') and not l.startswith('| ID') and not l.startswith('| Used for')]
+    for r in table('NFR_RESULTS.md'):
+        if r[0] != 'NFR-TC07':
+            rows.append([r[0], r[1], r[3], r[4]])
+    con = table('CONTRAST_RESULTS.md')
+    if con:
+        ok = sum(1 for r in con if r[-1] == 'Pass')
+        rows.append(['NFR-TC04', 'WCAG 2.1 AA colour contrast', f'{ok} of {len(con)} colour pairs meet the ratio',
+                     'Pass' if ok == len(con) else 'Partly'])
+    av = os.path.join(t, 'AVAILABILITY_RESULTS.md')
+    if os.path.exists(av):
+        line = next(l for l in open(av, encoding='utf-8') if l.startswith('**Result')).replace('**', '')
+        rows.append(['NFR-TC05', 'Availability of at least 95 %', line.split('(')[1].split(')')[0] + ' over the observed period',
+                     'Pass' if float(line.split('availability ')[1].split(' %')[0]) >= 95 else 'Fail'])
+    rows.append(['NFR-TC06', 'Android 8.0 and later', 'Run on Android 17 and on the UAT phones', 'Partly'])
+    for r in table('NFR_RESULTS.md'):
+        if r[0] == 'NFR-TC07':
+            rows.append([r[0], 'Protected health information', r[3], r[4]])
+    return rows
+
+
+_i = next(k for k, it in enumerate(CH5) if it[0] == 'h2' and it[1] == 'Chapter Summary')
+CH5[_i:_i] = [
+    ('h3', 'Non-Functional Testing'),
+    ('p', 'P27b', 'The non-functional requirements of the SRS were also tested by measurement, as shown in Table 5.6. A script ran '
+                  'the real back end with Socket.IO and MySQL on the development laptop to measure the response time of the main '
+                  'functions, the time an SOS alert needs to reach a connected family member, the behaviour with many users at '
+                  'the same time and the refusal of access to protected health information. The colour contrast was computed from '
+                  'the theme of the application, and the availability of the online server was measured by calling it at a fixed '
+                  'interval. White text on the light end of the header gradient does not reach the WCAG contrast ratio, and the '
+                  'availability measurement covers only a short period; both are reported in the STD.'),
+    ('tbl', 'Results of the Non-Functional Requirement Tests', _nfr_rows()),
+]

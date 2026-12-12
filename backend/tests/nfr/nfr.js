@@ -76,7 +76,7 @@ const stats = (t) => ({ n: t.length, mean: t.reduce((a, b) => a + b, 0) / t.leng
     lat.push(performance.now() - t0);
     if (r.status !== 201) throw new Error(`SOS HTTP ${r.status}`);
     const act = await (await fetch(`${base}/api/sos/active`, { headers: { authorization: `Bearer ${elderly.token}` } })).json();
-    const alertId = (act.alert || act).alertId;
+    const alertId = (act.alerts && act.alerts[0] ? act.alerts[0] : (act.alert || act)).alertId;
     if (!alertId) throw new Error(`no active alert: ${JSON.stringify(act).slice(0, 200)}`);
     const cancelled = new Promise((res) => fam.once('notification', res));
     await call('POST', `/api/sos/${alertId}/cancel`, elderly.token);
@@ -108,7 +108,7 @@ const stats = (t) => ({ n: t.length, mean: t.reduce((a, b) => a + b, 0) / t.leng
   const checks = [
     ['Family member without an approved link opens the relative\'s page', await call('GET', `/api/family/elderly/${elderly.user.userId}/overview`, stranger.token), 404],
     ['Caregiver without a request opens the elderly user\'s medicines', await call('GET', `/api/medications?elderlyId=${elderly.user.userId}`, loner.token), 403],
-    ['Caregiver without a request opens the elderly user\'s health readings', await call('GET', `/api/vitals?elderlyId=${elderly.user.userId}`, loner.token), 403],
+    ['Caregiver without a request opens the elderly user\'s health readings', await call('GET', `/api/vitals/readings?elderlyId=${elderly.user.userId}`, loner.token), 403],
     ['Elderly user calls an administrator function', await call('GET', '/api/admin/users', elderly.token), 403],
     ['Request without a login token', await call('GET', '/api/users/me', null), 401],
   ];

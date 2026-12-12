@@ -171,6 +171,55 @@ for mi, (mod, purpose, ucs) in enumerate(SRS_MODULES, 1):
             d.table([['Test Case ID', 'Input data', 'Expected result', 'Actual result', 'Pass / Fail']] +
                     [[r[0], f'{r[2]}: {r[3]}', r[4], r[5], r[6]] for r in bb], [2.0, 7.2, 2.4, 2.4, 2.0], size=9)
 
+# ---------------------------------------------------------------- 2.x Non-functional requirement tests (supervisor's review)
+def _md_rows(name):
+    path = os.path.join(TESTING, name)
+    if not os.path.exists(path):
+        return None, []
+    text = open(path, encoding='utf-8').read()
+    rows = [[c.strip().replace('<br>', '; ') for c in l.strip().strip('|').split('|')] for l in text.splitlines()
+            if l.startswith('| ') and not l.startswith('| ID') and not l.startswith('| Used for')]
+    return text, rows
+
+
+nfr_text, nfr = _md_rows('NFR_RESULTS.md')
+con_text, con = _md_rows('CONTRAST_RESULTS.md')
+av_path = os.path.join(TESTING, 'AVAILABILITY_RESULTS.md')
+av_text = open(av_path, encoding='utf-8').read() if os.path.exists(av_path) else ''
+d.h(2, 'Test of the Non-Functional Requirements')
+d.p('The non-functional requirements of SRS Version 2.0 (Sections 3.3 to 3.6) were tested by measurement. Response time, SOS '
+    'delivery time, concurrent use and access control were measured by a script (backend/tests/nfr/nfr.js) that runs the real '
+    'back end with Socket.IO and MySQL on the development laptop; colour contrast was computed from the theme file of the '
+    'application; and availability was measured by calling the online server at a fixed interval. The test environment and '
+    'the method of each test are given in the table.')
+rows = [['Test ID', 'Requirement', 'Measurement method and measured result', 'Pass / Fail']]
+by_id = {r[0]: r for r in nfr}
+for tid in ('NFR-TC01', 'NFR-TC02', 'NFR-TC03'):
+    if tid in by_id:
+        r = by_id[tid]; rows.append([tid, r[1], r[2] + '. ' + r[3], r[4]])
+if con:
+    passed = sum(1 for r in con if r[-1] == 'Pass')
+    fails = [f"{r[0]} ({r[3]}, required {r[4]})" for r in con if r[-1] == 'Fail']
+    rows.append(['NFR-TC04', 'Text colours meet the WCAG 2.1 AA contrast ratio',
+                 f'Contrast of {len(con)} text and background colour pairs computed from the theme file: {passed} meet WCAG 2.1 AA'
+                 + (f'; not met: {"; ".join(fails)}' if fails else ''), 'Pass' if not fails else 'Fail (partly)'])
+if av_text:
+    line = next((l for l in av_text.splitlines() if l.startswith('**Result')), '').replace('**', '')
+    meth = next((l for l in av_text.splitlines() if l.startswith('Measured by')), '')
+    pct = float(line.split('availability ')[1].split(' %')[0]) if 'availability ' in line else 0
+    rows.append(['NFR-TC05', 'Availability of at least 95 %', f'{meth.replace("`", "")} {line} Only this period was observed.',
+                 'Pass (for the observed period)' if pct >= 95 else 'Fail'])
+rows.append(['NFR-TC06', 'Works on Android 8.0 (API 26) and later',
+             'The application is built with minimum API 26 and target API 37. It was run on the Android 17 (API 37) emulator for all '
+             'functional tests and on the Android phones used in the user acceptance test. '
+             'Devices with each Android version from 8.0 to 16 were not tested individually.', 'Partly verified'])
+if 'NFR-TC07' in by_id:
+    r = by_id['NFR-TC07']; rows.append(['NFR-TC07', r[1], r[2] + '. ' + r[3], r[4]])
+d.table_caption('Non-Functional Requirement Tests')
+d.table(rows, [2.2, 3.8, 8.0, 2.0], size=9)
+if not nfr:
+    d.p('NFR-TC01 to NFR-TC03 and NFR-TC07 could not be run because the test database was not available when this version was built.', italic=True)
+
 # ---------------------------------------------------------------- 3. Test approach analysis
 d.h1('Test Approach Analysis')
 d.p('The test cases were designed in three levels. First, automated unit and integration tests were written together with the code '
@@ -199,7 +248,10 @@ d.p('All 261 back-end tests, all 86 Android tests, all 56 functional test cases 
     'for example a medicine dose time with milliseconds that was not found again, and inputs that the PSM 1 design had left '
     'undefined, such as the request time window and the reading limits, were turned into explicit rules with boundary tests. The '
     'limits of the approach are that the Android screens were checked by hand on the emulator rather than by automated interface '
-    'tests, and that the push notifications and text messages depend on external services that were tested on the emulator only.')
+    'tests, and that the push notifications and text messages depend on external services that were tested on the emulator only. '
+    'One case is a known limitation rather than a passed test: when there is neither internet access nor mobile network service, '
+    'no alert can leave the phone. The application then hands the text message to the phone\'s messaging service and shows "Text '
+    'message sent" without confirming delivery; this is recorded as a limitation in Chapter 6 of the thesis and as future work.')
 
 # ---------------------------------------------------------------- 4. Additional material
 d.h1('Additional Material')
