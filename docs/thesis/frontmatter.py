@@ -87,12 +87,11 @@ def prompt_rows():
 def front_and_appendices(T, combined=False):
     skip = os.environ.get('FM_SKIP', '').split(',')
     if 'start' in skip: return
-    for n, s in ((32, 'JUNE 2026'), (53, 'I would like to dedicate'), (56, 'In preparing this thesis'), (59, 'This project addresses'),
+    for n, s in ((53, 'I would like to dedicate'), (56, 'In preparing this thesis'), (59, 'This project addresses'),
                  (61, 'Projek ini menangani'), (1045, 'Appendix A'), (1049, 'Figure'), (1061, 'Figure'), (1067, 'Appendix B'),
                  (2414, 'Appendix E'), (2417, 'List of Prompts Used'), (2421, 'Throughout the development')):
         T.check(n, s)
     # dates and small errors on the first pages
-    T.replace(32, 'JUNE 2026', 'DECEMBER 2026')
     T.replace(53, 'my Success', 'my success')
     for n in (53, 56):
         for t in T.p(n).iter(q('t')):

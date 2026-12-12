@@ -343,15 +343,25 @@ def chapter4(T, draft=False):
         u = f'UC{i:03d}'
         tbl = next(e for e in T.el[574:675] if e.tag == q('tbl') and T.text(e.findall(q('tr'))[0]).replace('Use Case ID', '').strip() == u)
         uc_tbl[u] = tbl
-    for u in REWRITTEN:
+    # supervisor's review (12 Dec 2026): every table is filled from SRS Version 2.0, so actors, names and flows are the same
+    # as in the SRS and every step of a flow is on its own line
+    for u in uc_tbl:
         fill_uc(T, uc_tbl[u], u)
     for u, (a, b) in DESC_FIX.items():
         d = uc_rows(uc_tbl[u])['description']
         txt = ''.join(t.text or '' for t in d.iter(q('t')))
         assert a in txt, (u, a)
         cell_lines(T, d, [txt.replace(a, b).strip()])
-    for u in EXTRA_LINES:
-        add_lines(T, uc_tbl[u], u)
+    for u, tbl in uc_tbl.items():                     # caption and the sentence before the table use the SRS name
+        cap = tbl.getnext()
+        while cap is not None and not (cap.tag == q('p') and T.text(cap).replace('\u200e', '').strip().startswith('Table')):
+            cap = cap.getnext()
+        caption_tail(cap, f'Use Case Description \u2014 {u}: {UC[u]["name"]}')
+        intro = tbl.getprevious()
+        while intro is not None and not T.text(intro).strip():
+            intro = intro.getprevious()
+        if f'({u})' in T.text(intro):
+            T.set_text(intro, re.sub(r'for the .+? use case \(' + u + r'\)', f'for the {UC[u]["name"]} use case ({u})', T.text(intro)))
 
     # 15: new Tables 4.21 to 4.28 after Table 4.20
     anchor = T.p(675)
@@ -385,6 +395,7 @@ def chapter4(T, draft=False):
                   set_picture(T, clone(T, T.p(752)), u.lower() + '_sd'),
                   caption_tail(clone(T, T.p(754)), f'Sequence Diagram SD{i:03d} — {UC[u]["name"]}')):
             anchor.addnext(e); anchor = e
+    sd_last_caption = anchor
 
     # 17: activity diagrams
     ad_pic = {'UC001': 769, 'UC002': 773, 'UC003': 777, 'UC004': 780, 'UC005': 783, 'UC006': 786, 'UC007': 789, 'UC008': 792,
@@ -468,6 +479,38 @@ def chapter4(T, draft=False):
               'data dictionary covering seven entities, which grew to sixteen tables in the implemented database.')
     T.replace(980, 'The following chapter presents the conclusion of this project.',
               'The following chapter presents the implementation and testing of the application.')
+
+    # Use case names in the diagram captions and sentences as in the use case diagram and SRS (supervisor's review)
+    names = [(r'Trigger SOS Alert', 'Trigger SOS'), (r'Approve Caregiver(?!s)', 'Approve Caregivers'), (r'Set availability', 'Set Availability'),
+             (r'Monitor Request(?!s)', 'Monitor Requests')]
+    seg_all = list(T.body)
+    for e in seg_all[seg_all.index(first):seg_all.index(last)]:
+        if e.tag != q('p'):
+            continue
+        for t in e.iter(q('t')):
+            if t.text:
+                for a, b in names:
+                    t.text = re.sub(a, b, t.text)
+    # Table: the sequence diagram numbers of this chapter and of SDD Version 2.0 (they are numbered differently)
+    from sdd_model import MODULES as SDD_MODULES
+    sdd, k = {}, 0
+    for code, m in SDD_MODULES.items():
+        for u in m['ucs']:
+            k += 1; sdd[u] = f'SD{k:03d}'
+    thesis_sd = {'UC001': 'SD001', 'UC002': 'SD001'}
+    for i in range(3, 21):
+        thesis_sd[f'UC{i:03d}'] = f'SD{i - 1:03d}'
+    for i, u in enumerate(sorted(NEW_UC_DESC), 20):
+        thesis_sd[u] = f'SD{i:03d}'
+    from chapter5 import table as make_table
+    xref = make_table(T, T.p(889), [['Use case', 'Name', 'Sequence diagram in this chapter', 'Sequence diagram in SDD Version 2.0']] +
+                      [[u, UC[u]['name'], thesis_sd[u], sdd[u]] for u in sorted(UC)])
+    xcap = caption_tail(clone(T, T.p(890)), 'Sequence Diagram Identifiers in this Chapter and in SDD Version 2.0')
+    xintro = T.clone(751, 'The sequence diagrams of this chapter keep the numbers of Version 1.0, while SDD Version 2.0 numbers them '
+                          'module by module. Table 4.xx gives both numbers for every use case.')
+    anchor = sd_last_caption
+    for e in (xintro, xref, xcap):
+        anchor.addnext(e); anchor = e
 
     # Renumbering: every "Figure 4.N" / "Table 4.N" sentence names the next caption of its kind.
     body = list(T.body)

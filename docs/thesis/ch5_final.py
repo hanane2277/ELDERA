@@ -15,7 +15,8 @@ H5 = {
           '37) and real Android mobile devices. The back-end was coded in JavaScript and used Node.js 24 along with Express 5 within '
           'Visual Studio Code. During the project, the MySQL 8.4 database was also contained within a Docker container. Consequently, by '
           'employing just one command it was possible to re-create the identical database, including all of the tables and the initial '
-          'admin user. Figures 5.1 to 5.3 depict this development environment.',
+          'admin user. Figure 5.1 shows Android Studio with the project and the emulator, Figure 5.2 shows the MySQL database '
+          'running in Docker Desktop, and Figure 5.3 shows the back-end server started and connected to the database.',
     'P3': 'At the end of Sprint 4, the back-end and database were deployed on the Railway cloud. An APK (version 1.0.4) file for the '
           'Android mobile application was then produced as a signed release. This APK communicates with the online server. '
           'Consequently, this application can be successfully installed on any Android device (minimum Android 8.0) and accessed from '

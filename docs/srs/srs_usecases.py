@@ -212,7 +212,7 @@ USE_CASES['UC012'] = from_psm1('UC012', 'Elderly User')
 
 USE_CASES['UC013'] = dict(
     id='UC013', name='Cancel Request', actors='Elderly User', cr='CR-03',
-    story='As an elderly user, I want to cancel a request, So that I am not charged for a service I no longer need.',
+    story='As an elderly user, I want to cancel a service or companionship request that has not started yet, So that I can withdraw a request for help that I no longer need.',
     pre='The elderly user is logged in and has at least one service or companionship request that has not started yet (Pending, Recommended or Assigned).',
     post='The selected request is successfully cancelled and its status is updated to Cancelled.',
     nf=['The elderly user opens the request history screen.',

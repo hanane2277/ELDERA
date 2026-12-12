@@ -128,7 +128,7 @@ d.p(P1(1784).replace('four major subsystems', 'four major subsystems, shown in F
 d.p(P1(1785) + ' Real-time chat messages and notifications also use a Socket.IO (WebSocket) connection over the same HTTPS address.')
 d.figure(dia('sdd_component_model'), 'Component Model', max_h=13)
 d.h(2, '2.3 Use Case Diagram')
-d.p(P1(1770).replace('medication reminders, chat, and profile management', 'medication, health readings, the mood check-in, chat, rating and profile management')
+d.p(P1(1770).replace('All actors must register and log into the system before accessing any features.', 'Elderly users, caregivers and family members must register and log in before accessing any features; administrator accounts are created by the system developer directly in the database, so administrators only log in.').replace('medication reminders, chat, and profile management', 'medication, health readings, the mood check-in, chat, rating and profile management')
     .replace('monitor their elderly relatives, receive notifications', 'link to and monitor their elderly relatives, see the wellbeing insight, receive notifications'))
 d.figure(os.path.join(HERE, 'diagrams', 'png', 'use_case_diagram.png'), f'Use Case Diagram of {NAME}', max_h=20)
 

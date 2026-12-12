@@ -1,0 +1,96 @@
+# Corrections from the supervisor's review (12 Dec 2026), applied after all chapters are built (called from build_thesis.py).
+# FYP1 paragraph numbers (T.p(n)) are those of the FYP1 thesis file, as in the other chapter modules.
+import copy
+from lxml import etree
+from chapter4 import q, clone
+
+WPD = 'http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing'
+wp = lambda t: f'{{{WPD}}}{t}'
+
+
+def anchor_to_inline(anchor):
+    """A floating picture (wp:anchor) becomes an inline picture with the same size and image."""
+    inline = etree.Element(wp('inline'), distT='0', distB='0', distL='0', distR='0')
+    for tag in ('extent', 'effectExtent', 'docPr', 'cNvGraphicFramePr'):
+        e = anchor.find(wp(tag))
+        if e is not None:
+            inline.append(copy.deepcopy(e))
+    inline.append(copy.deepcopy(anchor.find('{http://schemas.openxmlformats.org/drawingml/2006/main}graphic')))
+    anchor.getparent().replace(anchor, inline)
+
+
+def picture_paragraph(T, src_par, proto_par):
+    """Moves the drawing run(s) of src_par into a new centred paragraph (copy of proto_par's formatting)."""
+    par = clone(T, proto_par)
+    for r in par.findall(q('r')):
+        par.remove(r)
+    for r in [r for r in src_par.findall(q('r')) if r.find(q('drawing')) is not None]:
+        src_par.remove(r); par.append(r)
+    for a in list(par.iter(wp('anchor'))):
+        anchor_to_inline(a)
+    return par
+
+
+def supervisor_fixes(T):
+    for n, s in ((306, 'To elicit system requirements'), (309, 'To test and evaluate'), (434, 'The results of the survey'),
+                 (508, 'In the case of the Smart'), (509, 'Figure'), (512, 'The Gantt charts'), (854, ''), (855, 'Figure')):
+        T.check(n, s)
+    # 1. Title page date: "JUNE" sits in a content control, " 2026" outside it
+    for t in T.p(32).iter(q('t')):
+        if t.text == 'JUNE':
+            t.text = 'DECEMBER'
+    assert T.text(T.p(32)).strip() == 'DECEMBER 2026', T.text(T.p(32))
+
+    # 2. Project objectives restart at (i): the Problem Statement list (Chapter 1) shares their list definition
+    new_id = T.new_list(21)
+    for n in (306, 307, 308, 309):
+        T.p(n).find('.//' + q('numId')).set(q('val'), new_id)
+
+    # 3. Chapter titles inside the Heading 1 paragraph (as in Chapter 1), so the table of contents shows them
+    body = list(T.body)
+    for i, e in enumerate(body):
+        if e.tag != q('p'):
+            continue
+        st = e.find(q('pPr') + '/' + q('pStyle'))
+        if st is None or st.get(q('val')) != 'Heading1' or T.text(e).strip():
+            continue
+        title = next((x for x in body[i + 1:i + 4] if x.tag == q('p') and T.text(x).strip()), None)
+        if title is None:
+            continue
+        run = copy.deepcopy(next(r for r in T.p(291).iter(q('r')) if r.find(q('t')) is not None and (r.find(q('t')).text or '').strip()))
+        for t in list(run.iter(q('t')))[1:]:
+            t.getparent().remove(t)
+        run.find(q('t')).text = T.text(title).strip()
+        e.append(run)
+        T.body.remove(title)
+
+    # 4. WBS and ERD: inline pictures above their captions instead of floating beside headings
+    T.p(509).addprevious(picture_paragraph(T, T.p(508), T.p(687)))
+    for a in list(T.p(854).iter(wp('anchor'))):
+        anchor_to_inline(a)
+    jc = T.p(854).find(q('pPr') + '/' + q('jc'))
+    if jc is None:
+        jc = etree.SubElement(T.p(854).find(q('pPr')), q('jc'))
+    jc.set(q('val'), 'center')
+
+    # 5. Figure references in the text (supervisor's comments)
+    T.p(508).addnext(T.clone(508, 'Figure 3.1 illustrates the Work Breakdown Structure of the ELDERA project, organized according to '
+                                  'Sprint 0 and the four development Sprints.'))
+    T.replace(434, 'and Figures 2.8 and 2.9 show respondents\' previous use of, and satisfaction with, digital elderly care '
+                   'applications.', 'Figure 2.8 shows respondents\' previous use of digital elderly care applications, and Figure 2.9 '
+                                    'shows how satisfied they were with the applications they had used.')
+    T.append(512, 'The PSM 1 Gantt chart and the PSM 2 Gantt chart are shown in Figure 6.1 and Figure 6.2 in Appendix A.')
+    admin_accounts(T)
+    print('Supervisor fixes: done')
+
+
+def admin_accounts(T):
+    """Supervisor's review: state clearly how administrator accounts are created (same sentence as SRS and SDD)."""
+    T.check(573, 'Twenty')
+    T.replace(556, 'All user types \u2014 elderly users, caregivers, family members and administrators \u2014 shall have the ability to register and log onto the application',
+              'Elderly users, caregivers and family members shall have the ability to register, and all user types \u2014 including '
+              'administrators, whose accounts are created by the system developer directly in the database \u2014 shall be able to log onto the application')
+    T.replace(573, 'All actors needed to register and log into the system prior to being able to utilize any of the system\'s functionality.',
+              'Elderly users, caregivers and family members needed to register and log into the system prior to being able to utilize any of '
+              'the system\'s functionality, whereas administrator accounts are created by the system developer directly in the database, '
+              'so administrators only log in.')

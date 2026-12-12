@@ -207,6 +207,10 @@ d.p('The major functions of the Smart Elder Care Mobile Application are summaris
 d.table_caption(f'Description of Module and Functions for {NAME}')
 mod_rows = [[r[0][0], r[1][0], r[2][0]] for r in T1(1226)]
 i7 = next(i for i, r in enumerate(mod_rows) if 'UC007' in r[1])
+i1 = next(i for i, r in enumerate(mod_rows) if 'UC001' in r[1])   # supervisor's review: administrators do not register
+mod_rows[i1][2] = ('Allows elderly users, caregivers and family members to create a new account by providing their personal details '
+                   'and selecting their user role. Administrator accounts are not created by registration: they are created by the '
+                   'system developer directly in the database, and administrators only log in (UC002)')
 mod_rows[i7][2] += ' (proximity, rating and experience within 10 km; availability is a filter)'
 mod_rows += [['Service Request Module', 'UC022 — Rate Caregiver', 'Allows elderly users and family members to rate the caregiver with 1 to 5 stars after a completed service'],
              ['Caregiver Management Module', 'UC021 — Update Service Progress', 'Allows caregivers to start and complete an assigned service'],
