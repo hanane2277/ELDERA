@@ -4,7 +4,10 @@
 import html, os, subprocess
 
 # draw.io Desktop from the Microsoft Store (the student's installation)
-DRAWIO = r'C:\Program Files\WindowsApps\draw.io.draw.ioDiagrams_32.7.4.0_x64__1zh33159kp73c\app\draw.io.exe'
+# the Store version of draw.io changes its folder name on every update, so the newest installed one is used
+# draw.io from the Microsoft Store cannot be started by its path (access denied), so it is started through its
+# Store entry (shell:AppsFolder) and the script waits for the exported file.
+DRAWIO_AUMID = 'draw.io.draw.ioDiagrams_1zh33159kp73c!draw.io.draw.ioDiagrams'
 FONT = 'fontFamily=Helvetica;fontSize=11;'
 
 
@@ -53,10 +56,20 @@ class Diagram:
         open(path, 'w', encoding='utf-8').write(xml)
 
 
-def export_png(src, dst, scale=2):
+def export_png(src, dst, scale=2, timeout=90):
+    import time
     os.makedirs(os.path.dirname(dst), exist_ok=True)
-    subprocess.run([DRAWIO, '-x', '-f', 'png', '-s', str(scale), '-b', '12', '-o', dst, src], check=True,
-                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    if os.path.exists(dst):
+        os.remove(dst)
+    args = f'-x -f png -s {scale} -b 12 -o "{os.path.abspath(dst)}" "{os.path.abspath(src)}"'
+    subprocess.run(['powershell', '-NoProfile', '-Command',
+                    f"Start-Process 'shell:AppsFolder\\{DRAWIO_AUMID}' -ArgumentList '{args}'"], check=True)
+    t0 = time.time()
+    while not (os.path.exists(dst) and os.path.getsize(dst) > 0):
+        if time.time() - t0 > timeout:
+            raise TimeoutError(dst)
+        time.sleep(1)
+    time.sleep(1)
 
 
 # ------------------------------------------------------------------ text width estimate

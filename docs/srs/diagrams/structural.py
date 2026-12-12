@@ -36,9 +36,9 @@ def use_case_diagram():
     for i, u in enumerate(['025', '003', '004', '005', '006', '012', '013', '024']):
         place[u] = (330, 60 + i * GAP)
     place['007'] = (600, 60 + 3.5 * GAP)
-    for i, u in enumerate(['001', '002', '028', '014', '017', '011', '023', '027']):
+    for i, u in enumerate(['001', '002', '028', '014', '017', '011', '023', '027', '022']):   # shared column (022 moved here: fewer crossings)
         place[u] = (600, band + i * GAP)
-    for i, u in enumerate(['018', '008', '026', '022']):
+    for i, u in enumerate(['018', '008', '026']):
         place[u] = (330, band + 8 * GAP + 110 + i * GAP)
     for i, u in enumerate(['015', '016', '009', '021']):
         place[u] = (870, 60 + 4 * GAP + i * GAP)
@@ -60,7 +60,7 @@ def use_case_diagram():
     for a, ucs in assoc.items():
         for u in ucs:
             side = 'entryX=0;entryY=0.5;' if a in ('Elderly User', 'Family Member') else 'entryX=1;entryY=0.5;'
-            dg.edge(aid[a], pos[u], style=ARROW + side)
+            dg.edge(aid[a], pos[u], style=LINE + side)          # UML association: no arrowhead
     dg.edge(pos['005'], pos['007'], '&lt;&lt;include&gt;&gt;', DASH)
     dg.edge(pos['006'], pos['007'], '&lt;&lt;include&gt;&gt;', DASH)
     dg.edge(pos['028'], pos['002'], '&lt;&lt;extend&gt;&gt;', DASH)
