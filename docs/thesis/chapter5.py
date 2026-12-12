@@ -85,7 +85,7 @@ def chapter5(T):
                  (556, 'The functional capabilities'), (687, ''), (688, 'Figure'), (889, 'Column Name'), (890, 'Table'),
                  (980, 'This chapter presented'), (987, ''), (988, ''), (989, 'CONCLUSION')):
         T.check(n, s)
-    missing = [i[1] for i in CH5 if i[0] == 'p' and i[1] not in H5 and i[1] not in ('P26', 'P27')]
+    missing = [i[1] for i in CH5 if i[0] == 'p' and i[1] not in H5 and i[1] not in ('P26', 'P27', 'P27b')]
     assert not missing, f'Chapter 5 texts missing: {missing}'
     out = [clone(T, T.p(n)) for n in (544, 545, 546)]
     title = clone(T, T.p(547)); T.set_text(title, CH5[0][1])
