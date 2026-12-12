@@ -11,11 +11,10 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 IMG = os.path.join(HERE, 'img')
 LOG = os.path.join(HERE, '..', 'PROMPTS_LOG.md')
 
-ABSTRACT = (
-    'This project addresses the growing challenges of elderly care, particularly loneliness, lack of continuous support, and limited '
-    'accessibility to caregiving services, as many elderly individuals in modern society are left without sufficient emotional and '
-    'physical support due to the busy lifestyles and geographical distance of their family members, while existing solutions remain '
-    'fragmented and fail to provide an integrated platform that connects elderly users, caregivers, and family members. To overcome '
+ABSTRACT = (  # opening shortened on the supervisor's advice (12 Dec 2026): emotional wording removed
+    'This project addresses the challenges of elderly care, particularly the lack of continuous support and limited access to '
+    'caregiving services, while existing solutions remain fragmented and fail to provide an integrated platform that connects elderly '
+    'users, caregivers, and family members. To overcome '
     'these challenges, this project developed ELDERA, a smart elderly care mobile application that provides a unified platform for '
     'service requests, communication, emergency assistance, medication management and family monitoring. The system was implemented '
     'as a native Android application using Kotlin and Jetpack Compose, supported by a Node.js and Express.js back end and a MySQL '
@@ -31,11 +30,9 @@ ABSTRACT = (
     'better communication between elderly users, caregivers, and family members.')
 
 ABSTRAK = (
-    'Projek ini menangani cabaran yang semakin meningkat dalam penjagaan warga emas, terutamanya isu kesunyian, kekurangan sokongan '
-    'berterusan, dan akses terhad kepada perkhidmatan penjagaan, memandangkan ramai warga emas dalam masyarakat moden tidak mendapat '
-    'sokongan emosi dan fizikal yang mencukupi disebabkan gaya hidup sibuk serta jarak geografi ahli keluarga mereka, manakala '
-    'penyelesaian sedia ada masih bersifat terpisah dan gagal menyediakan platform bersepadu yang menghubungkan pengguna warga emas, '
-    'penjaga, dan ahli keluarga. Bagi mengatasi cabaran ini, projek ini telah membangunkan ELDERA, iaitu aplikasi mudah alih penjagaan '
+    'Projek ini menangani cabaran dalam penjagaan warga emas, terutamanya kekurangan sokongan berterusan dan akses terhad kepada '
+    'perkhidmatan penjagaan, manakala penyelesaian sedia ada masih bersifat terpisah dan gagal menyediakan platform bersepadu yang '
+    'menghubungkan pengguna warga emas, penjaga, dan ahli keluarga. Bagi mengatasi cabaran ini, projek ini telah membangunkan ELDERA, iaitu aplikasi mudah alih penjagaan '
     'warga emas pintar yang menyediakan platform bersepadu untuk permintaan perkhidmatan, komunikasi, bantuan kecemasan, pengurusan '
     'ubat dan pemantauan oleh keluarga. Sistem ini dibangunkan sebagai aplikasi Android natif menggunakan Kotlin dan Jetpack Compose, '
     'disokong oleh backend Node.js dan Express.js serta pangkalan data MySQL yang ditempatkan pada platform awan. Sistem ini '
