@@ -7,7 +7,9 @@ $w.DisplayAlerts=0
 try {
   $d=$w.Documents.Open($docx, $false, $false, $false); "opened $(Get-Date -f T)" | Out-File $log -Append
   foreach($i in 0..3){ $s=$d.Styles.Item(-20 - $i); $s.Font.Name='Arial' }
-  $d.Fields.Update() | Out-Null
+  # Word (Dec 2026) asks before updating fields that read external files (INCLUDEPICTURE 67, LINK 56, INCLUDETEXT 68),
+  # which blocks a hidden Word; those fields are left as they are and every other field is updated.
+  foreach($f in $d.Fields){ if (@(56, 67, 68) -notcontains $f.Type) { $f.Update() | Out-Null } }
   foreach($t in $d.TablesOfContents){ $t.Update() }; "toc $(Get-Date -f T)" | Out-File $log -Append
   $d.Save()
   $pdf = $docx -replace '\.docx$','.pdf'
