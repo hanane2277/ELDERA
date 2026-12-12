@@ -18,7 +18,9 @@ CH6 = {
     '6': 'Furthermore, the system successfully passed 261 automated back-end, 86 Android and 88 black-box tests. Within user acceptance '
          'testing, 83.3 % of tasks were successfully performed independently by 21 older people, their families and carers. No task '
          'was left undone and the mean System Usability Scale score obtained was 82.1, which is higher than the average score of 68. '
-         'Thus, Objective #4 has been successfully met.',                              # fix: "No tasks were missed"
+         'Thus, Objective #4 has been successfully met. The effectiveness of the system was evaluated through task success, '
+         'usability and the participants\u2019 answers about feeling safer; its long-term effect on the quality of elderly care could not be '
+         'measured within the project and is part of the future work.',                              # fix: "No tasks were missed"
     '8a': 'This uses a rule-based AI approach. It is given a set of parameters relating to each caregiver (their rating, experience and '
           'location), together with an availability parameter that filters the results.',   # fix: "area of work" -> location
     '8b': 'Similarly, the wellbeing insight has also had its weights and limits defined as rules. This has not, however, been validated '
@@ -35,7 +37,8 @@ CH6 = {
            # fix: the limitation itself was missing
     '11b': 'Limitation 7 – Extent of User Acceptance Testing. 21 users took part in the testing over a two-day period in one '
            'geographical area. Further research with a greater number of users would be necessary to assess continued app usage, '
-           'together with the reliability of the wellbeing notifications.',
+           'together with the reliability of the wellbeing notifications. In addition, no administrator took part in the testing, so '
+           'the usability of the administrator panel was not evaluated with users.',
     '12': 'The system should also be adapted to further languages (for example, Kurdish and Arabic), enabling more elderly people to '
           'engage with it in their preferred language. In addition, an iOS version should be developed to support iPhone users. '
           'Furthermore, enabling elderly people to communicate with family members or caregivers through video will add a more personal '

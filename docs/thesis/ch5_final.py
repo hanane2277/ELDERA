@@ -50,7 +50,10 @@ H5 = {
           'treated as having an average rating, and experience is counted up to a maximum of 20 years. Thirdly, caregivers are placed in '
           'order of their scores. Where there is a tie, priority is given to the higher rated and then to the closer caregiver. Lastly, '
           'the top 5 caregivers are provided to the elderly person. For instance, a caregiver 2 km away, with a 4.5 star rating and 8 '
-          'years of experience, would achieve a score of 75.',
+          'years of experience, would achieve a score of 75. The weights were not learned from data, because no data existed before '
+          'the system was used; they were set in the PSM 1 design, with proximity weighted highest because a care visit or an '
+          'emergency depends on how quickly the caregiver can arrive, followed by the rating given by other users and the years of '
+          'experience. They can be checked and adjusted once real usage data is available.',
           # fix: "role-based" -> "rule-based"; "available"; availability became a filter; new caregivers; "care provider" -> "caregiver"
     'P8': 'Being able to save the ranked list of caregivers enabled requests to be forwarded automatically (Figure 5.8). If the chosen '
           'caregiver refuses a request, or fails to respond within 30 minutes, the request is automatically offered to the next '
@@ -86,7 +89,9 @@ H5 = {
            'High (60 or more). Furthermore, as each part of the score comes from one kind of data, the model produces a simple statement '
            'for each factor that adds points, for example "Said Not well on 2 of the last 3 days". This means that family members can '
            'recognise why an elevated score has been reached. Due to the lack of data for training, and so that family members can '
-           'understand and be confident in the alert, a machine learning model was not applied.',
+           'understand and be confident in the alert, a machine learning model was not applied. The wellbeing score is an early '
+           'warning for the family and not a medical or clinical diagnosis; its weights and limits were set by rules for home use and '
+           'have not been validated against clinical outcomes.',
            # fix: "health insights" -> wellbeing insight; "uncollected medication" -> missed doses; "sensor results" -> health readings
     'P13': 'Every 15 minutes a server process computes the wellbeing score for each elderly person (Figure 5.16). If it is Medium or '
            'High, the approved family members are alerted and informed of the contributing factors. This occurs at most once per day; on '
@@ -173,4 +178,5 @@ H5 = {
            'tests. It was also trialled by 21 typical users, reaching a mean SUS score of 82.1, with 83.3 % of the tasks completed without '
            'help. The next chapter concludes the project.',
            # fix: "offline text message and medication reminder based SOS alert" (two separate features); UAT result; last sentence
+    'P27': 'The mean SUS score of all participants was 82.1 out of 100 and the median was 90, which is well above the average of 68. One caregiver gave a SUS score of 0, by choosing the most negative answer to every question, although the same participant did all tasks without help and gave the highest mark to all ELDERA questions; this is why the median is also reported. In the ELDERA questions (Table 5.5), the participants agreed that the text and buttons were large and clear (4.71 out of 5), that the pictures, icons and speaker buttons helped them (4.76), and that they or their relative would feel safer with the emergency button and the family alerts (4.67). The wellbeing score was rated slightly lower (4.33), which shows that its explanation could be made clearer. Both acceptance criteria were met: 83.3 % of the tasks were done without help, and the mean SUS score was above 68. The complete results are given in the STD. One participant of the elderly user group (P16) was aged 45-59, younger than the 60 years used for elderly users in the SRS, and took part as a representative of that group. Without P16, 82.9 % of the tasks were completed without help, the mean SUS score was 81.2 and the elderly group completed 86.7 % of its tasks without help, so both acceptance criteria are still met. No administrator took part in the UAT; the administrator functions were tested by the functional and black-box tests only, and their usability was not evaluated with users.',  # my UAT text + the supervisor's review (P16, no administrator in the UAT)
 }

@@ -243,7 +243,8 @@ class SrsDoc:
     def uc_table(self, uc):
         rows = [['Use Case ID', uc['id']], ['Use Case Name', uc['name']], ['Actor(s)', uc['actors']],
                 ['Description (User Story)', uc['story']],
-                ['Acceptance Criteria(s)', [f"Precondition: {uc['pre']}", f"Postcondition: {uc['post']}"]],
+                ['Pre-condition(s)', uc['pre']], ['Post-condition(s)', uc['post']],
+                ['Acceptance Criteria(s)', [f'AC{i:02d}. {s}' for i, s in enumerate(uc.get('ac', []), 1)] or ['-']],
                 ['Normal Flow(s) - NF', [f'{i}. {s}' for i, s in enumerate(uc['nf'], 1)]],
                 ['Alternative Flow(s) - AF', [f'AF{i}. {s}' for i, s in enumerate(uc['af'], 1)] or ['None.']],
                 ['Exception Flow(s) - EF', [f'EF{i}. {s}' for i, s in enumerate(uc['ef'], 1)] or ['None.']]]

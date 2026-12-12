@@ -81,6 +81,10 @@ def supervisor_fixes(T):
                                     'shows how satisfied they were with the applications they had used.')
     T.append(512, 'The PSM 1 Gantt chart and the PSM 2 Gantt chart are shown in Figure 6.1 and Figure 6.2 in Appendix A.')
     admin_accounts(T)
+    # Ch3: where the evidence of the Sprint Reviews is kept (supervisor's review)
+    T.append(492, 'The records of every Sprint Review, namely the step-by-step test guide with the result of each step and the change '
+                  'requests that followed, were kept in the project repository. Every use case of SRS Version 2.0 carries its user '
+                  'story and acceptance criteria and is traced to its test cases in the STD (Appendix A of the STD).')
     print('Supervisor fixes: done')
 
 

@@ -397,6 +397,11 @@ USE_CASES['UC028'] = dict(
         'If more than 5 codes are requested for the account within one hour, the system asks the user to try again later.',
         'If the email cannot be sent, the system displays an error message asking the user to try again later.'])
 
+# Acceptance criteria (supervisor's review): verifiable conditions, traced to the STD test cases
+from srs_acceptance import AC as _AC  # noqa: E402
+for _u, _uc in USE_CASES.items():
+    _uc['ac'] = _AC[_u]
+
 # Diagrams: which use cases keep their PSM 1 pictures and which are redrawn for Version 2.0.
 REDRAW_SD = {'UC001', 'UC002', 'UC003', 'UC004', 'UC005', 'UC006', 'UC007', 'UC008', 'UC009', 'UC013', 'UC018'}
 REDRAW_AD = {'UC001', 'UC002', 'UC003', 'UC004', 'UC005', 'UC006', 'UC007', 'UC008', 'UC009', 'UC018'}

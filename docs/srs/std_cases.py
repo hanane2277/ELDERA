@@ -32,8 +32,8 @@ CASES = {
         e1=[JEST.format('sos.test.js', 'SOS with GPS -> 201, assigned caregiver, nearby caregiver and approved family are told'),
             EMU.format('s3-app-sos-sent')],
         t2='Send an SOS alert without internet (EF1)',
-        d2=['Phone in airplane mode with mobile network for SMS', 'Emergency contact phone: 07709876543'],
-        s2=[('Turn off the internet and hold the SOS button for 3 seconds', 'The application cannot reach the server'),
+        d2=['Wi-Fi disabled', 'Mobile data disabled', 'Cellular (SMS) service available', 'Valid emergency contact phone: 07709876543'],
+        s2=[('Disable Wi-Fi and mobile data (cellular service stays on) and hold the SOS button for 3 seconds', 'The application cannot reach the server'),
             ('Wait for the result', 'A text message with the name, place and map link is sent to the emergency contact; "Text message sent" and a call button are shown')],
         e2=[EMU.format('cr40-app-offline-sms')]),
     'UC004': dict(

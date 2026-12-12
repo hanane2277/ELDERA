@@ -161,9 +161,12 @@ for mi, (mod, purpose, ucs) in enumerate(SRS_MODULES, 1):
                      ['Prerequisites', uc['pre']],
                      ['Test Data', data],
                      ['Test Steps and Expected Results', [f'{i}. {s} → {e}' for i, (s, e) in enumerate(steps, 1)]],
+                     ['Acceptance Criteria Tested', f'{u}-AC0{k}: {uc["ac"][k - 1]}'],
                      ['Actual Result', ['As expected.'] + [full_title(e) for e in ev]],
                      ['Pass / Fail', 'Pass']], [4.2, 11.8], header=False, size=10, first_col_bold=True)
         if bb:
+            d.p(f'The black-box test cases of {tc}_03 check the input rules named in the acceptance criteria of {u} '
+                f'(SRS Version 2.0, Section 3.2).')
             d.table_caption(f'{tc}_03: Black-box test cases of {u} (EP and BVA)')
             d.table([['Test Case ID', 'Input data', 'Expected result', 'Actual result', 'Pass / Fail']] +
                     [[r[0], f'{r[2]}: {r[3]}', r[4], r[5], r[6]] for r in bb], [2.0, 7.2, 2.4, 2.4, 2.0], size=9)
