@@ -81,6 +81,7 @@ def supervisor_fixes(T):
                                     'shows how satisfied they were with the applications they had used.')
     T.append(512, 'The PSM 1 Gantt chart and the PSM 2 Gantt chart are shown in Figure 6.1 and Figure 6.2 in Appendix A.')
     admin_accounts(T)
+    declarations(T)
     # Ch3: where the evidence of the Sprint Reviews is kept (supervisor's review)
     T.append(492, 'The records of every Sprint Review, namely the step-by-step test guide with the result of each step and the change '
                   'requests that followed, were kept in the project repository. Every use case of SRS Version 2.0 carries its user '
@@ -98,3 +99,21 @@ def admin_accounts(T):
               'Elderly users, caregivers and family members needed to register and log into the system prior to being able to utilize any of '
               'the system\'s functionality, whereas administrator accounts are created by the system developer directly in the database, '
               'so administrators only log in.')
+
+
+DATE = '12 DECEMBER 2026'
+
+
+def declarations(T):
+    """Student's matric number (QIU231SECJ005, as on the PSZ form) and the PSM 2 dates on the declaration pages."""
+    T.check(2418, 'Prepared by:')
+    T.replace(2418, 'QIU230005', 'QIU231SECJ005')
+    for t in T.p(10).iter(q('t')):                        # PSZ 19:16 form (the text boxes appear twice in the file)
+        if t.text == 'Date:  13 JUNE 2026':
+            t.text = f'Date:  {DATE}'
+        elif t.text == 'Date:   ':
+            t.text = f'Date:  {DATE}'
+    ts = list(T.p(18).iter(q('t')))                        # supervisor's declaration: "Date : ____"
+    i = next(k for k, t in enumerate(ts) if t.text == 'Date')
+    ts[i + 2].text = f' {DATE.title()}'
+    T.replace(44, '6 June 2026', DATE.title())            # student's declaration
