@@ -111,6 +111,8 @@ def declarations(T):
     for t in T.p(10).iter(q('t')):                        # PSZ 19:16 form (the text boxes appear twice in the file)
         if t.text == 'Date:  13 JUNE 2026':
             t.text = f'Date:  {DATE}'
+        if t.text == ' 2025/2026 - 2':                     # PSM 2 is in the first semester of 2026/2027
+            t.text = ' 2026/2027 - 1'
         elif t.text == 'Date:   ':
             t.text = f'Date:  {DATE}'
     ts = list(T.p(18).iter(q('t')))                        # supervisor's declaration: "Date : ____"
