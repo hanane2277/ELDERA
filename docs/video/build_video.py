@@ -62,6 +62,37 @@ def font(size, bold=False):
     return ImageFont.truetype('C:/Windows/Fonts/' + ('segoeuib.ttf' if bold else 'segoeui.ttf'), size)
 
 
+VIDEO_EXT = ('mp4', 'mov', 'webm', 'mkv', 'avi')
+CAM = 300  # size of the student's camera picture in the corner
+
+
+def speech_bounds(src):
+    # start and end of the speech in a recording (silence below -40 dB is ignored)
+    err = subprocess.run([FF, '-i', src, '-af', 'silencedetect=noise=-40dB:d=0.3', '-f', 'null', '-'],
+                         capture_output=True, text=True).stderr
+    total = probe(src)
+    starts = [float(l.split('silence_start: ')[1].split()[0]) for l in err.splitlines() if 'silence_start: ' in l]
+    ends = [float(l.split('silence_end: ')[1].split()[0]) for l in err.splitlines() if 'silence_end: ' in l]
+    a = ends[0] if starts and starts[0] <= 0.05 and ends else 0.0
+    b = starts[-1] if starts and (len(ends) < len(starts) or ends[-1] >= total - 0.05) else total
+    return max(0.0, a - 0.15), min(total, b + 0.25)
+
+
+def own_camera(work, sid, wav, cam):
+    # the student's video of a scene: voice/<scene id>.mp4 (or .mov/.webm); its sound becomes the narration and
+    # its picture is shown in a corner. Returns the length, or None if there is no video for this scene.
+    for ext in VIDEO_EXT:
+        src = os.path.join(work, 'voice', f'{sid}.{ext}')
+        if os.path.exists(src):
+            a, b = speech_bounds(src)
+            run(['-ss', f'{a:.2f}', '-to', f'{b:.2f}', '-i', src, '-vn', '-af', 'loudnorm=I=-16:TP=-1.5,aresample=44100', '-ac', '1', wav])
+            run(['-ss', f'{a:.2f}', '-to', f'{b:.2f}', '-i', src, '-an', '-vf',
+                 f"crop='min(iw,ih)':'min(iw,ih)',scale={CAM}:{CAM},pad={CAM + 12}:{CAM + 12}:6:6:color=0x304711,fps={FPS}",
+                 '-c:v', 'libx264', '-crf', '20', '-preset', 'fast', cam])
+            return b - a
+    return None
+
+
 def own_voice(work, sid, path):
     # the student's recording of a scene: voice/<scene id>.m4a/.mp3/.wav/... (any phone recorder format);
     # silence at the start and end is cut and the loudness is made even. Returns its length, or None if not recorded.
@@ -95,7 +126,7 @@ def app_background(visual, path):
     y = 430
     for p in pts:
         d.ellipse([112, y + 18, 132, y + 38], fill=LIME); d.text((160, y), p, font=font(42), fill=TEXT); y += 90
-    d.text((110, H - 90), 'ELDERA  |  Application demonstration', font=font(28), fill='#55604A')
+    d.text((110, 60), 'ELDERA  |  Application demonstration', font=font(28), fill='#55604A')
     im.save(path)
 
 
@@ -113,13 +144,22 @@ def build(work, out):
     parts, srt, script, t0, missing = [], [], [], 0.0, []
     for i, (sid, kind, visual, text) in enumerate(SCENES):
         wav = os.path.join(tmp, f'{sid}.wav')
-        mine = own_voice(work, sid, wav)
+        cam = os.path.join(tmp, f'{sid}_cam.mp4')
+        mine = own_camera(work, sid, wav, cam)
+        if mine is None:
+            cam = None; mine = own_voice(work, sid, wav)
         if mine is None:
             missing.append(sid)
         dur = (mine if mine is not None else speak(text, wav)) + PAD
         seg = os.path.join(tmp, f'{sid}.mp4')
         if kind == 'slide':
-            run(['-loop', '1', '-framerate', str(FPS), '-i', os.path.join(work, 'slides', f'{visual}.png'), '-i', wav,
+            if cam:
+                run(['-loop', '1', '-framerate', str(FPS), '-i', os.path.join(work, 'slides', f'{visual}.png'), '-i', cam, '-i', wav,
+                     '-filter_complex', f'[0]scale=1600:900,pad={W}:{H}:0:0:color=0xF1F3EE[b];'
+                     f'[b][1]overlay=x=W-w-12:y=H-h-12:eof_action=pass,format=yuv420p[v];[2]apad[a]', '-map', '[v]', '-map', '[a]',
+                     '-t', f'{dur:.2f}', '-r', str(FPS), '-c:v', 'libx264', '-preset', 'medium', '-crf', '20', '-c:a', 'aac', '-ar', '44100', '-ac', '2', seg])
+            else:
+              run(['-loop', '1', '-framerate', str(FPS), '-i', os.path.join(work, 'slides', f'{visual}.png'), '-i', wav,
                  '-filter_complex', f'[0]scale={W}:{H},format=yuv420p[v];[1]apad[a]', '-map', '[v]', '-map', '[a]',
                  '-t', f'{dur:.2f}', '-r', str(FPS), '-c:v', 'libx264', '-preset', 'medium', '-crf', '20', '-c:a', 'aac', '-ar', '44100', '-ac', '2', seg])
         else:
@@ -130,9 +170,10 @@ def build(work, out):
             # a clip longer than the narration is played faster (at most 2.5x) and the scene is made long enough for it
             clen = probe(clip); dur = max(dur, clen / MAX_SPEED); speed = max(1.0, clen / dur)
             # phone video on the right, 1000 px high; when the clip is shorter than the narration its last frame is held
-            run(['-loop', '1', '-framerate', str(FPS), '-i', bg, '-i', clip, '-i', wav, '-filter_complex',
+            camin, camfl, vout = (['-i', cam], f'[m][3]overlay=x=110:y=H-h-40:eof_action=pass[c];', '[c]') if cam else ([], '', '[m]')
+            run(['-loop', '1', '-framerate', str(FPS), '-i', bg, '-i', clip, '-i', wav] + camin + ['-filter_complex',
                  f'[1]setpts=(PTS-STARTPTS)/{speed:.3f},fps={FPS},scale=-2:1000,tpad=stop_mode=clone:stop_duration=600[p];'
-                 f'[0][p]overlay=x=W-w-170:y=(H-h)/2:shortest=0,format=yuv420p[v];[2]apad[a]',
+                 f'[0][p]overlay=x=W-w-170:y=(H-h)/2:shortest=0[m];{camfl}{vout}format=yuv420p[v];[2]apad[a]',
                  '-map', '[v]', '-map', '[a]', '-t', f'{dur:.2f}', '-r', str(FPS), '-c:v', 'libx264', '-preset', 'medium',
                  '-crf', '20', '-c:a', 'aac', '-ar', '44100', '-ac', '2', seg])
         parts.append(seg)
@@ -147,7 +188,7 @@ def build(work, out):
     joined = os.path.join(tmp, 'joined.mp4'); run(['-f', 'concat', '-safe', '0', '-i', lst, '-c', 'copy', joined])
     srt_path = os.path.join(out, 'ELDERA_Video_captions.srt'); open(srt_path, 'w', encoding='utf-8').write('\n'.join(srt))
     sub = srt_path.replace('\\', '/').replace(':', '\\:')
-    style = "FontName=Segoe UI,FontSize=13,PrimaryColour=&H00FFFFFF,BackColour=&H30000000,BorderStyle=4,Outline=0,Shadow=0,MarginV=24"
+    style = "FontName=Segoe UI,FontSize=13,PrimaryColour=&H00FFFFFF,BackColour=&H30000000,BorderStyle=4,Outline=0,Shadow=0,MarginV=24,MarginL=45,MarginR=30"
     vf = f"subtitles='{sub}':force_style='{style}'"
     run(['-i', joined, '-vf', vf, '-c:v', 'libx264', '-preset', 'medium', '-crf', '21', '-c:a', 'copy', os.path.join(out, 'ELDERA_Video.mp4' if missing else 'ELDERA_Video_my_voice.mp4')])
     run(['-i', joined, '-vf', vf, '-an', '-c:v', 'libx264', '-preset', 'medium', '-crf', '21', os.path.join(out, 'ELDERA_Video_no_voice.mp4')])
