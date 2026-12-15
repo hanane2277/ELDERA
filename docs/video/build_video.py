@@ -78,18 +78,42 @@ def speech_bounds(src):
     return max(0.0, a - 0.15), min(total, b + 0.25)
 
 
+TEMPO = float(os.environ.get('TEMPO', '1.0'))   # >1 speaks a little faster (camera picture follows)
+GAP = 0.35                                        # longest pause kept between sentences
+
+
+def speech_segments(src, a, b):
+    # parts of [a, b] with speech; the pauses between sentences are shortened to GAP seconds
+    err = subprocess.run([FF, '-i', src, '-af', 'silencedetect=noise=-40dB:d=0.45', '-vn', '-f', 'null', '-'],
+                         capture_output=True, text=True).stderr
+    starts = [float(l.split('silence_start: ')[1].split()[0]) for l in err.splitlines() if 'silence_start: ' in l]
+    ends = [float(l.split('silence_end: ')[1].split()[0]) for l in err.splitlines() if 'silence_end: ' in l]
+    segs, t = [], a
+    for s0, e0 in zip(starts, ends):
+        if s0 <= a or e0 >= b:
+            continue
+        segs.append((t, s0 + GAP / 2)); t = e0 - GAP / 2
+    segs.append((t, b))
+    return [(x, y) for x, y in segs if y - x > 0.05]
+
+
 def own_camera(work, sid, wav, cam):
     # the student's video of a scene: voice/<scene id>.mp4 (or .mov/.webm); its sound becomes the narration and
-    # its picture is shown in a corner. Returns the length, or None if there is no video for this scene.
+    # its picture is shown in a corner; long pauses are cut from both so the lips stay in time.
     for ext in VIDEO_EXT:
         src = os.path.join(work, 'voice', f'{sid}.{ext}')
         if os.path.exists(src):
             a, b = speech_bounds(src)
-            run(['-ss', f'{a:.2f}', '-to', f'{b:.2f}', '-i', src, '-vn', '-af', 'loudnorm=I=-16:TP=-1.5,aresample=44100', '-ac', '1', wav])
-            run(['-ss', f'{a:.2f}', '-to', f'{b:.2f}', '-i', src, '-an', '-vf',
+            segs = speech_segments(src, a, b)
+            sel = '+'.join(f'between(t,{x:.3f},{y:.3f})' for x, y in segs)
+            run(['-i', src, '-vn', '-af', f"aselect='{sel}',asetpts=N/SR/TB,atempo={TEMPO},"
+                 'loudnorm=I=-16:TP=-1.5,aresample=44100', '-ac', '1', wav])
+            run(['-i', src, '-an', '-vf',
+                 f"select='{sel}',setpts=N/FRAME_RATE/TB/{TEMPO},"
                  f"crop='min(iw,ih)':'min(iw,ih)',scale={CAM}:{CAM},pad={CAM + 12}:{CAM + 12}:6:6:color=0x304711,fps={FPS}",
                  '-c:v', 'libx264', '-crf', '20', '-preset', 'fast', cam])
-            return b - a
+            with wave.open(wav) as w:
+                return w.getnframes() / w.getframerate()
     return None
 
 
@@ -122,8 +146,8 @@ def app_background(visual, path):
         t = x / W; d.line([(x, 0), (x, H)], fill=tuple(int(a + (b - a) * t) for a, b in zip((0xF1, 0xF3, 0xEE), (0xE8, 0xF4, 0xDC))))
     title, pts = APP_TITLES[visual]
     d.rectangle([0, 0, 18, H], fill=DARK)
-    d.text((110, 300), title, font=font(64, True), fill=DARK)
-    y = 430
+    d.text((110, 470), title, font=font(64, True), fill=DARK)
+    y = 590
     for p in pts:
         d.ellipse([112, y + 18, 132, y + 38], fill=LIME); d.text((160, y), p, font=font(42), fill=TEXT); y += 90
     d.text((110, 60), 'ELDERA  |  Application demonstration', font=font(28), fill='#55604A')
@@ -170,7 +194,7 @@ def build(work, out):
             # a clip longer than the narration is played faster (at most 2.5x) and the scene is made long enough for it
             clen = probe(clip); dur = max(dur, clen / MAX_SPEED); speed = max(1.0, clen / dur)
             # phone video on the right, 1000 px high; when the clip is shorter than the narration its last frame is held
-            camin, camfl, vout = (['-i', cam], f'[m][3]overlay=x=110:y=H-h-40:eof_action=pass[c];', '[c]') if cam else ([], '', '[m]')
+            camin, camfl, vout = (['-i', cam], f'[m][3]overlay=x=110:y=120:eof_action=pass[c];', '[c]') if cam else ([], '', '[m]')
             run(['-loop', '1', '-framerate', str(FPS), '-i', bg, '-i', clip, '-i', wav] + camin + ['-filter_complex',
                  f'[1]setpts=(PTS-STARTPTS)/{speed:.3f},fps={FPS},scale=-2:1000,tpad=stop_mode=clone:stop_duration=600[p];'
                  f'[0][p]overlay=x=W-w-170:y=(H-h)/2:shortest=0[m];{camfl}{vout}format=yuv420p[v];[2]apad[a]',
