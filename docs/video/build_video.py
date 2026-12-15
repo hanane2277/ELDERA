@@ -2,6 +2,7 @@
 #   python build_video.py <work_dir> <out_dir>
 # work_dir holds slides/<visual>.png and clips/<visual>.mp4. Outputs:
 #   ELDERA_Video.mp4            draft voice (Windows text-to-speech) + captions
+#   ELDERA_Video_my_voice.mp4   when every scene has a recording in work_dir/voice/<scene id>.<m4a|mp3|wav|...>
 #   ELDERA_Video_no_voice.mp4   captions only, for the student to record her own voice over it
 #   ELDERA_Video_script.txt     the narration with the start time of each scene
 import os, subprocess, sys, wave
@@ -61,6 +62,21 @@ def font(size, bold=False):
     return ImageFont.truetype('C:/Windows/Fonts/' + ('segoeuib.ttf' if bold else 'segoeui.ttf'), size)
 
 
+def own_voice(work, sid, path):
+    # the student's recording of a scene: voice/<scene id>.m4a/.mp3/.wav/... (any phone recorder format);
+    # silence at the start and end is cut and the loudness is made even. Returns its length, or None if not recorded.
+    folder = os.path.join(work, 'voice')
+    for ext in ('m4a', 'mp3', 'wav', 'aac', 'ogg', 'opus', 'webm', 'amr', '3gp'):
+        src = os.path.join(folder, f'{sid}.{ext}')
+        if os.path.exists(src):
+            trim = 'silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.15'
+            run(['-i', src, '-af', f'{trim},areverse,{trim},areverse,loudnorm=I=-16:TP=-1.5,aresample=44100',
+                 '-ac', '1', path])
+            with wave.open(path) as w:
+                return w.getnframes() / w.getframerate()
+    return None
+
+
 def speak(text, path):
     ps = ("Add-Type -AssemblyName System.Speech; $s = New-Object System.Speech.Synthesis.SpeechSynthesizer; "
           "$s.SelectVoice('Microsoft Zira Desktop'); $s.Rate = 0; $s.SetOutputToWaveFile($env:OUT); $s.Speak($env:TXT); $s.Dispose()")
@@ -94,9 +110,13 @@ def chunks(text, n=14):
 def build(work, out):
     tmp = os.path.join(work, 'tmp'); os.makedirs(tmp, exist_ok=True); os.makedirs(out, exist_ok=True)
     prepare_clips(os.path.join(work, 'clips'))
-    parts, srt, script, t0 = [], [], [], 0.0
+    parts, srt, script, t0, missing = [], [], [], 0.0, []
     for i, (sid, kind, visual, text) in enumerate(SCENES):
-        wav = os.path.join(tmp, f'{sid}.wav'); dur = speak(text, wav) + PAD
+        wav = os.path.join(tmp, f'{sid}.wav')
+        mine = own_voice(work, sid, wav)
+        if mine is None:
+            missing.append(sid)
+        dur = (mine if mine is not None else speak(text, wav)) + PAD
         seg = os.path.join(tmp, f'{sid}.mp4')
         if kind == 'slide':
             run(['-loop', '1', '-framerate', str(FPS), '-i', os.path.join(work, 'slides', f'{visual}.png'), '-i', wav,
@@ -129,11 +149,11 @@ def build(work, out):
     sub = srt_path.replace('\\', '/').replace(':', '\\:')
     style = "FontName=Segoe UI,FontSize=13,PrimaryColour=&H00FFFFFF,BackColour=&H30000000,BorderStyle=4,Outline=0,Shadow=0,MarginV=24"
     vf = f"subtitles='{sub}':force_style='{style}'"
-    run(['-i', joined, '-vf', vf, '-c:v', 'libx264', '-preset', 'medium', '-crf', '21', '-c:a', 'copy', os.path.join(out, 'ELDERA_Video.mp4')])
+    run(['-i', joined, '-vf', vf, '-c:v', 'libx264', '-preset', 'medium', '-crf', '21', '-c:a', 'copy', os.path.join(out, 'ELDERA_Video.mp4' if missing else 'ELDERA_Video_my_voice.mp4')])
     run(['-i', joined, '-vf', vf, '-an', '-c:v', 'libx264', '-preset', 'medium', '-crf', '21', os.path.join(out, 'ELDERA_Video_no_voice.mp4')])
     open(os.path.join(out, 'ELDERA_Video_script.txt'), 'w', encoding='utf-8').write(
         f'ELDERA video narration ({t0 / 60:.1f} minutes). Each scene starts at the time shown.\n\n' + '\n'.join(script))
-    print(f'done: {t0 / 60:.2f} min')
+    print(f'done: {t0 / 60:.2f} min' + (f'; draft voice used for: {" ".join(missing)}' if missing else '; all scenes in your own voice'))
 
 
 if __name__ == '__main__':
