@@ -86,7 +86,42 @@ def supervisor_fixes(T):
     T.append(492, 'The records of every Sprint Review, namely the step-by-step test guide with the result of each step and the change '
                   'requests that followed, were kept in the project repository. Every use case of SRS Version 2.0 carries its user '
                   'story and acceptance criteria and is traced to its test cases in the STD (Appendix A of the STD).')
+    chapter_titles(T)
     print('Supervisor fixes: done')
+
+
+def chapter_titles(T):
+    # Chapters 2-6: the title is centred under "CHAPTER n" like Chapter 1 (the FYP1 file had them left-aligned)
+    for par in list(T.body.iter(q('p'))):
+        ppr = par.find(q('pPr'))
+        st = ppr.find(q('pStyle')) if ppr is not None else None
+        if st is None or st.get(q('val')) != 'Heading1':
+            continue
+        jc = ppr.find(q('jc'))
+        if jc is not None:
+            ppr.remove(jc)
+        if ppr.find(q('ind')) is None:
+            ind = etree.SubElement(ppr, q('ind')); ind.set(q('left'), '0')
+            # keep the schema order: ind comes before jc/rPr
+            r = ppr.find(q('rPr'))
+            if r is not None:
+                r.addprevious(ind)
+        # title on its own line under "CHAPTER n" (Chapter 1 has three line breaks before its title)
+        first = next((r for r in par.iter(q('r')) if r.find(q('t')) is not None or r.find(q('br')) is not None), None)
+        if first is not None and first.find(q('br')) is None:
+            t = first.find(q('t'))
+            for _ in range(3):
+                t.addprevious(etree.Element(q('br')))
+        # every chapter starts at the top of a new page; empty paragraphs left before it in the FYP1 file are removed
+        prev = par.getprevious()
+        while prev is not None and prev.tag == q('p') and not ''.join(prev.itertext()).strip() \
+                and next(prev.iter(q('sectPr'), q('drawing'), q('pict'), q('object'), q('fldChar'), q('bookmarkStart')), None) is None:
+            nxt = prev.getprevious(); prev.getparent().remove(prev); prev = nxt
+        if ppr.find(q('pageBreakBefore')) is None:
+            pb = etree.Element(q('pageBreakBefore')); st.addnext(pb)
+        if ppr.find(q('tabs')) is None:
+            tabs = etree.Element(q('tabs')); tab = etree.SubElement(tabs, q('tab'))
+            tab.set(q('val'), 'clear'); tab.set(q('pos'), '3417'); ppr.find(q('pageBreakBefore')).addnext(tabs)
 
 
 def admin_accounts(T):
