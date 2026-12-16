@@ -1,6 +1,7 @@
 // ELDERA FYP2 presentation: FYP1 recap (slides 1-5), live demo roadmap (6), results and closing after the demo (7-9).
 //   NODE_PATH=<folder with pptxgenjs, react-icons, react, react-dom, sharp> node build_deck.cjs <out.pptx>
 const path = require('path');
+const NOTES = require('./speech_notes.json'); // full speech per slide, taken from presentation_guide.py
 const pptxgen = require('pptxgenjs');
 const React = require('react');
 const ReactDOMServer = require('react-dom/server');
@@ -73,8 +74,7 @@ async function icon(name, color, size = 256) {
   s.addText('Smart Elderly Care System using AI', { placeholder: 'body' });
   text(s, 'Hanane Mohsen Molla Mirzaie  (QIU231SECJ005)\nSupervisor: Mr. Sasan Sarbast\nFinal Year Project 2  ·  Faculty of Computing, UTM  ·  December 2026',
        { x: 1, y: 4.1, w: 8, h: 1.0, fontSize: 13, color: C.background1, align: 'center', paraSpaceAfter: 2 });
-  s.addNotes('Greet the panel. "Good morning. My name is Hanane, and my project is ELDERA, a smart elderly care app, supervised by Mr. Sasan Sarbast. ' +
-    'I will start with a short summary of FYP 1, then I will show the finished application live, and at the end the test results."');
+  s.addNotes(NOTES['1']);
 
   // ------------------------------------------------------------------ 2 problem + survey
   s = pres.addSlide({ masterName: 'ELDERA_CONTENT', sectionTitle: 'FYP 1 recap' });
@@ -96,9 +96,7 @@ async function icon(name, color, size = 256) {
     catAxisLabelColor: HEX.accent5, catAxisLabelFontSize: 10, catAxisLabelFontFace: '+mn-lt', valAxisHidden: true, valAxisMaxVal: 100,
     valGridLine: { style: 'none' }, catGridLine: { style: 'none' }, showLegend: false,
   });
-  s.addNotes('FYP 1 recap, problem. "The number of older people is growing, and many live alone. In my survey of 30 respondents, emergency response ' +
-    'and managing medicines were the biggest daily challenges. Existing apps each solve only one need, so families use several apps. ' +
-    'Of the respondents who had used an elderly care app, 59 percent were not satisfied."');
+  s.addNotes(NOTES['2']);
 
   // ------------------------------------------------------------------ 3 objectives + scope
   s = pres.addSlide({ masterName: 'ELDERA_CONTENT', sectionTitle: 'FYP 1 recap' });
@@ -124,8 +122,7 @@ async function icon(name, color, size = 256) {
     text(s, roles[i][1], { x: x + 0.15, y: y + 0.8, w: 1.85, h: 0.32, fontSize: 15, bold: true, color: C.text2 });
     text(s, roles[i][2], { x: x + 0.15, y: y + 1.12, w: 1.85, h: 0.6, fontSize: 11, color: C.accent5 });
   }
-  s.addNotes('"The aim was one app for four users: the elderly person, their family, caregivers and an administrator. ' +
-    'Objectives one and two were done in FYP 1; objectives three and four, development and testing, are what I did in FYP 2."');
+  s.addNotes(NOTES['3']);
 
   // ------------------------------------------------------------------ 4 FYP1 design
   s = pres.addSlide({ masterName: 'ELDERA_CONTENT', sectionTitle: 'FYP 1 recap' });
@@ -143,9 +140,7 @@ async function icon(name, color, size = 256) {
   text(s, 'Use case diagram', { x: 3.3, y: 4.95, w: 2.75, h: 0.25, fontSize: 10, italic: true, color: C.accent5, align: 'center' });
   text(s, 'System architecture', { x: 6.2, y: 4.05, w: 3.3, h: 0.25, fontSize: 10, italic: true, color: C.accent5, align: 'center' });
   text(s, 'Full-size diagrams: backup slides at the end', { x: 6.2, y: 4.55, w: 3.3, h: 0.3, fontSize: 10, color: C.accent5, align: 'center' });
-  s.addNotes('"I used Scrum. In FYP 1, Sprint 0, I gathered the requirements, wrote the product backlog and designed the system: ' +
-    '28 use cases in the SRS and a three-layer architecture in the SDD. In FYP 2 I built it in four sprints. ' +
-    'Each sprint ended with a review and a test." (If asked about the diagrams, they are in the SRS and SDD appendices.)');
+  s.addNotes(NOTES['4']);
 
   // ------------------------------------------------------------------ 5 FYP1 -> FYP2
   s = pres.addSlide({ masterName: 'ELDERA_CONTENT', sectionTitle: 'FYP 1 recap' });
@@ -167,9 +162,7 @@ async function icon(name, color, size = 256) {
     await circleIcon(s, adds[i][0], x, y, 0.5, C.accent6, HEX.dk2);
     text(s, adds[i][1], { x: x + 0.62, y, w: 2.35, h: 0.5, fontSize: 13, valign: 'middle' });
   }
-  s.addNotes('"In FYP 2 each sprint delivered one part. I also added features that came from testing and feedback: a wellbeing score that ' +
-    'explains itself, SOS by text message when there is no internet, a daily mood check-in, blood pressure and sugar readings, ' +
-    'read-aloud and voice typing for users who find reading hard, and an online server so the app works on any phone. Now I will show the app."');
+  s.addNotes(NOTES['5']);
 
   // ------------------------------------------------------------------ 6 demo roadmap
   pres.addSection({ title: 'Live demo' });
@@ -184,7 +177,7 @@ async function icon(name, color, size = 256) {
     text(s, (i + 1) + '. ' + demo[i][1], { x: x + 0.1, y: 2.8, w: 1.9, h: 0.4, fontSize: 17, bold: true, color: C.background1, align: 'center' });
     text(s, demo[i][2], { x: x + 0.15, y: 3.25, w: 1.8, h: 1.1, fontSize: 12, color: C.accent6, align: 'center' });
   }
-  s.addNotes('Switch to the emulator now. Follow the demo order in the presentation guide: elderly user, caregiver, family member, administrator.');
+  s.addNotes(NOTES['6']);
 
   // ------------------------------------------------------------------ 7 results
   pres.addSection({ title: 'Results' });
@@ -210,9 +203,7 @@ async function icon(name, color, size = 256) {
   text(s, 'Performance', { x: 5.55, y: 3.85, w: 3.8, h: 0.3, fontSize: 13, bold: true, color: C.text2 });
   text(s, 'Slowest request 72 ms · SOS delivered in ≤ 108 ms\n50 concurrent users, 1 000 requests, 0 errors · 100% availability',
        { x: 5.55, y: 4.17, w: 3.85, h: 0.75, fontSize: 11, color: C.text1 });
-  s.addNotes('"21 real users tested the app: 7 elderly people, 8 family members and 6 caregivers. 83 percent of the tasks were done without help ' +
-    'and the usability score was 82, well above the average of 68. All 88 black-box cases passed, and the automated tests run on every change. ' +
-    'The non-functional requirements were measured too: response time, SOS delivery, 50 users at once and availability."');
+  s.addNotes(NOTES['7']);
 
   // ------------------------------------------------------------------ 8 limitations + future
   s = pres.addSlide({ masterName: 'ELDERA_CONTENT', sectionTitle: 'Results' });
@@ -229,8 +220,7 @@ async function icon(name, color, size = 256) {
     s.addText(cols[i][2].map((t, k) => ({ text: t, options: { bullet: true, breakLine: k < cols[i][2].length - 1 } })),
               { isTextBox: true, x: x + 0.2, y: 2.0, w: 4.0, h: 2.9, fontSize: 13, color: C.text1, paraSpaceAfter: 6, valign: 'top', margin: 0 });
   }
-  s.addNotes('"The AI is rule-based and explainable; with enough real data it can be compared with machine learning. The wellbeing score warns ' +
-    'the family, it is not a diagnosis. Next steps would be fall detection, connected health devices, iOS and more languages."');
+  s.addNotes(NOTES['8']);
 
   // ------------------------------------------------------------------ 9 thank you
   s = pres.addSlide({ masterName: 'ELDERA_DARK', sectionTitle: 'Results' });
@@ -239,7 +229,7 @@ async function icon(name, color, size = 256) {
   s.addText('Questions are welcome', { placeholder: 'body' });
   text(s, 'Code and APK: github.com/hanane2277/ELDERA\nDemo video: youtu.be/p1MThzd4pxo',
        { x: 1, y: 4.15, w: 8, h: 0.8, fontSize: 13, color: C.background1, align: 'center' });
-  s.addNotes('Thank the panel and the supervisor, then wait for questions. The Q&A preparation is in the presentation guide.');
+  s.addNotes(NOTES['9']);
 
   // ------------------------------------------------------------------ backup slides (only if the panel asks)
   pres.addSection({ title: 'Backup' });

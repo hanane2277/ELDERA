@@ -1,13 +1,17 @@
-# Presentation guide (Persian, with the English sentences to say) for the live FYP 2 presentation:
-# timing, preparation, the live demo step by step, what to do if something fails, and likely questions with answers.
+# Presentation script (Persian instructions, English speech) for the live FYP 2 presentation:
+# timing, preparation, the full speech for every slide, the live app demo step by step with a picture of each screen,
+# what to do if something fails, and likely questions with answers.
 #   python presentation_guide.py <out.docx>
+import os
 import sys
 from docx import Document
+from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 from docx.shared import Cm, Pt, RGBColor
 
 GREEN = RGBColor(0x30, 0x47, 0x11)
+SHOTS = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'screenshots')
 d = Document()
 for s in d.sections:
     s.left_margin = s.right_margin = Cm(2); s.top_margin = s.bottom_margin = Cm(1.8)
@@ -35,9 +39,10 @@ def fa(text, bold=False, size=None):
     return rtl(p)
 
 
-def h(text, size=15):
+def h(text, size=15, new_page=False):
     p = fa(text, bold=True, size=size); p.runs[0].font.color.rgb = GREEN
-    p.paragraph_format.space_before = Pt(12)
+    p.paragraph_format.space_before = Pt(12); p.paragraph_format.keep_with_next = True
+    p.paragraph_format.page_break_before = new_page
     return p
 
 
@@ -46,12 +51,30 @@ def step(n, text):
     return p
 
 
+def show(text):
+    # what is on the screen / what to show (Persian, shaded grey)
+    p = fa('👁 ' + text); shade(p, 'F1F3EE')
+    return p
+
+
 def say(text):
-    # the English sentence to say, left to right, in a shaded box
-    p = d.add_paragraph(); r = p.add_run('🗣 ' + text); r.italic = True; r.font.name = 'Calibri'; r.font.size = Pt(11.5)
-    p.paragraph_format.left_indent = Cm(0.8); p.paragraph_format.right_indent = Cm(0.8)
+    # the English speech, left to right, in a shaded box
+    p = d.add_paragraph(); r = p.add_run('🗣 ' + text); r.font.name = 'Calibri'; r.font.size = Pt(12)
+    p.paragraph_format.left_indent = Cm(0.6); p.paragraph_format.right_indent = Cm(0.6)
+    p.paragraph_format.space_after = Pt(8)
     shade(p, 'EEF4E6')
     return p
+
+
+def shots(files):
+    # small phone screenshots side by side: "this is the screen you should see"
+    files = [f for f in files if os.path.exists(os.path.join(SHOTS, f))]
+    if not files:
+        return
+    t = d.add_table(rows=1, cols=len(files))
+    for c, f in zip(t.rows[0].cells, files):
+        p = c.paragraphs[0]; p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        p.add_run().add_picture(os.path.join(SHOTS, f), width=Cm(3.1))
 
 
 def qa(q, a):
@@ -61,112 +84,303 @@ def qa(q, a):
     p.paragraph_format.left_indent = Cm(0.5)
 
 
-p = fa('راهنمای ارائهٔ زندهٔ FYP 2 — ELDERA', bold=True, size=18); p.runs[0].font.color.rgb = GREEN
-fa('این راهنما سه بخش دارد: آماده‌سازی، دموی زندهٔ اپ قدم‌به‌قدم، و جواب سؤال‌های احتمالی. جمله‌های داخل کادر سبز (🗣) '
-   'همان چیزی است که می‌توانید به انگلیسی بگویید؛ لازم نیست کلمه‌به‌کلمه حفظ کنید، فقط ایده را برسانید. '
-   'متن اسلایدها هم در Notes هر اسلاید (پایین PowerPoint) آمده است.')
+# ================================================================ cover
+p = fa('متن کامل ارائهٔ زندهٔ FYP 2 — ELDERA', bold=True, size=18); p.runs[0].font.color.rgb = GREEN
+fa('این فایل همهٔ چیزی است که برای ارائه لازم دارید، به ترتیب: هر اسلاید و هر صفحهٔ اپ، به این شکل:')
+show('کادر خاکستری: چه چیزی روی صفحه است، یا کجا را باید نشان دهید.')
+fa('عدد‌ها: دقیقاً روی کدام دکمه بزنید (اسم دکمه همان چیزی است که در اپ نوشته شده).')
+say('Green box: what you say, in English.')
+fa('لازم نیست متن را کلمه‌به‌کلمه حفظ کنید؛ اگر یک بار بلند بخوانید و تمرین کنید، موقع ارائه راحت می‌گویید. '
+   'همین متن اسلایدها در Notes پایین هر اسلاید در PowerPoint هم هست (در Presenter View فقط خودتان می‌بینید).')
 
-# ---------------------------------------------------------------- timing
+# ================================================================ timing
 h('۱. زمان‌بندی (حدود ۲۰ دقیقه + سؤال)')
 t = d.add_table(rows=1, cols=3); t.style = 'Light Grid Accent 3'
 t._tbl.tblPr.append(OxmlElement('w:bidiVisual'))
-for c, x in zip(t.rows[0].cells, ['زمان', 'چه چیزی', 'اسلاید']):
+for c, x in zip(t.rows[0].cells, ['زمان', 'چه چیزی', 'کجا']):
     c.text = x
-for a, b, c in [('۴ دقیقه', 'خلاصهٔ FYP 1: مسئله، هدف‌ها، طراحی، چیزهایی که در FYP 2 اضافه شد', '1 تا 5'),
-                ('۱۲ دقیقه', 'دموی زندهٔ اپ: سالمند ← مراقب ← خانواده ← ادمین', '6، بعد emulator'),
-                ('۲ دقیقه', 'نتیجهٔ تست‌ها، محدودیت‌ها و کارهای آینده', '7 و 8'),
-                ('باقی وقت', 'سؤال و جواب (اسلایدهای Backup 10 تا 15 برای جواب دادن)', '9 تا 15')]:
+for a, b, c in [('۴ دقیقه', 'مقدمه و خلاصهٔ FYP 1', 'اسلاید 1 تا 5'),
+                ('۱۲ دقیقه', 'دموی زندهٔ اپ: سالمند ← مراقب ← خانواده ← ادمین', 'اسلاید 6، بعد emulator'),
+                ('۳ دقیقه', 'نتیجهٔ تست‌ها، محدودیت‌ها و کارهای آینده، تشکر', 'اسلاید 7 تا 9'),
+                ('باقی وقت', 'سؤال و جواب', 'اسلایدهای Backup 10 تا 15')]:
     r = t.add_row().cells; r[0].text, r[1].text, r[2].text = a, b, c
 for row in t.rows:
     for c in row.cells:
         for p in c.paragraphs:
             rtl(p)
-fa('اگر وقت کمتر بود، از دمو این‌ها را کوتاه کنید: اضافه کردن دارو، چت و ثبت فشار خون. '
-   'SOS و پیشنهاد AI مراقب را حتماً نشان دهید؛ مهم‌ترین قسمت‌ها هستند.')
+fa('اگر گفتند وقت کم است: در دمو قسمت‌های «دارو»، «فشار خون» و «چت» را فقط یک جمله بگویید و رد شوید. '
+   'پیشنهاد AI مراقب، SOS و wellbeing را حتماً کامل نشان دهید؛ مهم‌ترین قسمت‌ها هستند.')
 
-# ---------------------------------------------------------------- preparation
+# ================================================================ preparation
 h('۲. آماده‌سازی')
-fa('روز قبل (یک بار کل دمو را تمرین کنید):', bold=True)
-step(1, 'Emulator را روشن کنید. آدرس سرور اپ باید سرور آنلاین باشد (الان همین است). برای چک کردن: در صفحهٔ ورود روی کلمهٔ ELDERA نگه دارید؛ باید https://api-production-9d0c289e.up.railway.app باشد.')
-step(2, 'اکانت‌ها روی سرور آنلاین: سالمند layla.h ، خانواده dilan.h ، مراقب demo.shilan و ادمین admin (با رمز جدیدی که خودتان گذاشتید). '
-        'رمز بقیه در فایل tools\\screenshots\\test-accounts.local است.')
-step(3, 'یک بار با هر اکانت وارد شوید و ببینید داده دارد: حداقل یک دارو و یک فشار خون برای layla.h ، و لینک خانواده بین layla.h و dilan.h. اگر نبود، همان روز اضافه کنید تا داشبورد خانواده و امتیاز wellbeing خالی نباشد.')
-step(4, 'برای قسمت ادمین: یک اکانت مراقب جدید بسازید (مثلاً demo.newcarer) و تأییدش نکنید، تا موقع ارائه ادمین آن را زنده تأیید کند.')
-step(5, 'بهتر است دو دستگاه داشته باشید: گوشی خودتان با APK برای «سالمند» و emulator برای «خانواده/مراقب». '
-        'اینطوری SOS را روی گوشی می‌زنید و هشدار را همان لحظه روی emulator نشان می‌دهید (اگر گوشی را با دوربین یا scrcpy نشان می‌دهید). '
-        'اگر فقط emulator دارید، بین نقش‌ها Logout و Login کنید؛ هشدار در Notifications دیده می‌شود.')
+fa('روز قبل (یک بار کل ارائه را با همین متن تمرین کنید):', bold=True)
+step(1, 'Emulator (یا گوشی) را روشن کنید. آدرس سرور اپ باید سرور آنلاین باشد. برای چک کردن: در صفحهٔ ورود روی کلمهٔ ELDERA چند ثانیه نگه دارید؛ باید https://api-production-9d0c289e.up.railway.app باشد.')
+step(2, 'اکانت‌ها روی سرور آنلاین: سالمند layla.h ، خانواده dilan.h ، مراقب demo.shilan ، ادمین admin (با رمز جدیدی که خودتان گذاشتید). '
+        'رمز بقیه در فایل tools\\screenshots\\test-accounts.local است. رمزها را روی یک کاغذ کنار دستتان داشته باشید.')
+step(3, 'با هر اکانت یک بار وارد شوید و ببینید این‌ها هست: برای layla.h حداقل یک دارو و یک فشار خون؛ لینک خانواده بین layla.h و dilan.h؛ '
+        'demo.shilan روی Available باشد. اگر چیزی نبود همان روز اضافه کنید، وگرنه داشبورد خانواده و wellbeing خالی می‌آید.')
+step(4, 'برای قسمت ادمین: یک اکانت مراقب جدید بسازید (مثلاً demo.newcarer) و تأییدش نکنید، تا ادمین موقع ارائه آن را زنده تأیید کند.')
+step(5, 'یک بار هم با layla.h یک SOS بزنید و با dilan.h ببینید رسیده، بعد handled کنید؛ تا مطمئن شوید هشدار کار می‌کند.')
 fa('۳۰ دقیقه قبل از ارائه:', bold=True)
-step(1, 'Emulator را روشن کنید و اپ را یک بار باز کنید (سرور آنلاین بعد از مدتی بیکاری، اولین درخواست را چند ثانیه دیرتر جواب می‌دهد؛ با این کار بیدار می‌شود).')
-step(2, 'با اکانت layla.h وارد شوید و روی صفحهٔ ورود/خانه بمانید. صدای emulator را روشن کنید (برای دکمهٔ بلندگو).')
-step(3, 'در Zoom/Teams: هم پنجرهٔ PowerPoint و هم پنجرهٔ emulator را آماده کنید که سریع بین‌شان share را عوض کنید (یا کل صفحه را share کنید).')
-step(4, 'نوتیفیکیشن‌های ویندوز و برنامه‌های دیگر را ببندید. لینک ویدیو (youtu.be/p1MThzd4pxo) را آماده نگه دارید برای وقتی که چیزی خراب شد.')
+step(1, 'Emulator را روشن کنید و اپ را یک بار باز کنید (سرور آنلاین بعد از بیکاری، اولین درخواست را چند ثانیه دیرتر جواب می‌دهد؛ اینطوری بیدار می‌شود).')
+step(2, 'با اکانت layla.h وارد شوید و بعد Log out کنید تا صفحهٔ ورود آماده باشد. صدای کامپیوتر را روشن کنید (برای دکمهٔ بلندگوی اپ).')
+step(3, 'PowerPoint را باز کنید و روی اسلاید 1 بگذارید. در Zoom/Teams کل صفحه (Entire screen) را share کنید تا بین PowerPoint و emulator فقط با Alt+Tab جابه‌جا شوید.')
+step(4, 'نوتیفیکیشن‌های ویندوز و برنامه‌های دیگر را ببندید. لینک ویدیو (youtu.be/p1MThzd4pxo) را در مرورگر باز نگه دارید، برای وقتی که دمو خراب شد.')
 
-# ---------------------------------------------------------------- demo
-h('۳. دموی زنده، قدم‌به‌قدم')
-fa('ترتیب: سالمند ← مراقب ← خانواده ← ادمین. این همان ترتیب اسلاید 6 است.', bold=True)
+# ================================================================ slides 1-6
+h('۳. اسلایدهای مقدمه (FYP 1)', new_page=True)
 
-h('الف) صفحهٔ ورود', 13)
-step(1, 'صفحهٔ ورود را نشان دهید.')
-say('This is the login screen. All four roles use the same app; after login each user only sees the screens of their own role. '
-    'Users can log in with their email, phone number or username, and there is a Forgot Password flow with a code sent by e-mail.')
-step(2, 'دکمهٔ Create an account را باز کنید و نقش‌ها را نشان دهید (ثبت‌نام نکنید)، بعد برگردید.')
-say('A new user chooses a role. A caregiver also enters experience and specialization, and cannot receive requests until the administrator approves them. '
-    'Administrators cannot register in the app; their accounts are created by the developer.')
+h('اسلاید 1 — عنوان', 13)
+show('اسم پروژه ELDERA، اسم شما، شمارهٔ دانشجویی، سوپروایزر.')
+say('Good morning, and thank you for being here. My name is Hanane Mohsen Molla Mirzaie, and my Final Year Project is ELDERA, '
+    'a smart elderly care system using AI. My supervisor is Mr. Sasan Sarbast. '
+    'I will start with a short summary of what I did in FYP 1, then I will show you the application running live, '
+    'and at the end I will present the testing results, the limitations and the future work.')
 
-h('ب) سالمند (layla.h)', 13)
-step(1, 'وارد شوید. سؤال «How do you feel today?» را نشان دهید و یکی را انتخاب کنید.')
-say('This is the elderly home screen: large buttons, a picture on every option and clear text. Every day the app asks how she feels; '
-    'the answer goes to her family and into the wellbeing score.')
-step(2, 'دکمهٔ بلندگو کنار یک ردیف را بزنید.')
-say('Many elderly users find reading hard, so every row has a speaker button that reads it aloud. Forms and chat also accept voice typing.')
-step(3, 'Request Service ← نوع کمک، روز، ساعت، مدت، یادداشت ← Find a caregiver.')
-say('She needs help at home, so she requests a service: what kind of help, when, and for how long.')
-step(4, 'روی لیست مراقب‌های پیشنهادی بمانید و توضیح دهید. یکی را انتخاب و Send request کنید.')
-say('Now the AI recommendation. It first filters caregivers: approved, available, free at that time and within 10 kilometres. '
-    'Then it gives each one a score out of 100 from distance, rating and experience, and shows the best match first. '
-    'The user sees why: the distance, the stars and the years of experience. If the caregiver declines, the request is forwarded to the next one automatically.')
-step(5, 'Medication ← دارو را نشان دهید (یا یکی اضافه کنید).')
-say('She manages her medicines: the dose and the times. At each time a full-screen reminder appears with "I took it" or "Remind me in 15 minutes". '
-    'If she misses a dose, her family is told.')
-step(6, 'My Health ← فشار خون را نشان دهید و نمودار را.')
-say('She can record her blood pressure and blood sugar. Readings outside the normal range are marked, and the chart shows the last 30 days.')
-step(7, 'Chat را کوتاه نشان دهید.')
-say('Chat works in real time with Socket.IO, with her family and her caregiver.')
-step(8, 'Emergency Alert ← دکمهٔ SOS را ۳ ثانیه نگه دارید. صفحهٔ «SOS Alert Sent!» و لیست افرادی که خبر شدند را نشان دهید.')
-say('In an emergency she presses and holds the SOS button for three seconds, so it cannot be pressed by accident. '
-    'Her family and her caregiver get the alert at once with her location. If there is no internet, the app sends a text message instead.')
+h('اسلاید 2 — مسئله', 13)
+show('سه ردیف آیکون سمت چپ، و نمودار نتایج survey سمت راست. وقتی دربارهٔ نمودار حرف می‌زنید، با موس به دو میلهٔ بالا اشاره کنید.')
+say('First, the problem. More and more older people live alone, because their children often live far away for study or work. '
+    'They have many daily needs: taking medicines on time, getting help in an emergency, daily tasks, and company.')
+say('In FYP 1 I ran a survey with thirty respondents. As you can see in the chart, the biggest daily challenges were emergency response, '
+    'with seventy-nine percent, and managing medicines, with seventy-two percent, followed by transportation, finding a caregiver, '
+    'contacting family and loneliness.')
+say('There are apps for these needs, such as CareZone and MyTherapy for medicines, Papa for company, and Honor for caregivers, '
+    'but each app covers only one need, so a family has to use several apps. ELDERA brings all of these needs into one application.')
 
-h('ج) مراقب (demo.shilan)', 13)
-step(1, 'Logout ← با demo.shilan وارد شوید (یا روی دستگاه دوم).')
-say('This is the caregiver. Her home screen shows her rating, her experience and whether she is available.')
-step(2, 'Availability را نشان دهید (روشن/خاموش).')
-say('She can turn her availability on or off; only available caregivers are recommended.')
-step(3, 'New Requests ← درخواست layla.h ← Accept. بعد در My Schedule: Start service ← Complete service.')
-say('Here is the request from the elderly user, with the time, the address, the distance and her note. She accepts it, '
-    'and later starts and completes the service. Each step notifies the elderly user and her family.')
-step(4, '(اختیاری، اگر وقت هست) دوباره با layla.h وارد شوید و به مراقب ستاره بدهید.')
-say('After the service the elderly user or her family rates the caregiver, and this rating is used by the recommendation next time.')
+h('اسلاید 3 — هدف‌ها و کاربران', 13)
+show('چهار هدف سمت چپ (عدد 1 تا 4) و چهار کارت نقش سمت راست.')
+say('The project had four objectives: first, to gather the requirements from elderly people, families and caregivers; '
+    'second, to design the application and its modules, which is documented in the SRS and the SDD; '
+    'third, to develop it with Kotlin for Android, Node.js for the server and MySQL for the database, with a rule-based AI that recommends caregivers; '
+    'and fourth, to test it with functional testing and user acceptance testing.')
+say('The app has four users. The elderly user requests help, manages medicines, sends an SOS and records mood and health. '
+    'The family member follows a relative and receives alerts. The caregiver receives and completes requests. '
+    'And the administrator approves caregivers and follows all the requests.')
 
-h('د) خانواده (dilan.h)', 13)
-step(1, 'با dilan.h وارد شوید. بنر قرمز SOS بالای صفحه را نشان دهید و بازش کنید.')
-say('This is the family member. The SOS alert from her mother is here, with the time and her location, which opens in Maps. '
-    'The family can mark it as handled so everyone knows someone is taking care of it.')
-step(2, 'صفحهٔ سالمند (layla.h) را باز کنید: حال امروز، داروهای امروز، درخواست‌ها، فشار خون.')
-say('The family dashboard shows how she feels today, which medicines she took, her requests and her latest health readings.')
-step(3, 'روی Wellbeing بمانید و دلیل‌ها را بخوانید.')
-say('This is the second AI part: the wellbeing risk score. It combines her mood, missed medicines, SOS alerts, app activity and health readings '
-    'into a score from 0 to 100, and it explains itself in sentences such as "missed 4 of 6 doses in the last 3 days". '
+h('اسلاید 4 — FYP 1: روش و طراحی', 13)
+show('سه عدد سمت چپ (28، 3، 5)، use case diagram در وسط و معماری سمت راست. نسخهٔ بزرگ این دو نمودار در اسلایدهای Backup هست.')
+say('I used the Scrum methodology. FYP 1 was Sprint 0: I gathered the requirements, wrote the product backlog and designed the system.')
+say('The requirements are described as twenty-eight use cases, each with a user story and acceptance criteria. This is the use case diagram, '
+    'with the four actors. The system has three layers: the Android app, a REST API on the server, and the MySQL database. '
+    'Then FYP 2 had four sprints to build and test it.')
+
+h('اسلاید 5 — FYP 2: چهار Sprint', 13)
+show('چهار کارت Sprint بالا، و شش قابلیت جدید پایین.')
+say('In FYP 2 each sprint delivered one part. Sprint 1 built the accounts: registration, login, roles and the approval of caregivers. '
+    'Sprint 2 built the care services: requests, the AI recommendation and the rating. Sprint 3 built the safety features: SOS, medicine reminders and chat. '
+    'And Sprint 4 built the family dashboard, the administrator screens, and the release.')
+say('I also added features beyond the FYP 1 plan, based on feedback and testing: a wellbeing score that explains its reasons, '
+    'SOS by text message when there is no internet, a daily mood check-in, blood pressure and sugar records, read-aloud and voice typing for elderly users, '
+    'and an online server, so the app works on any phone.')
+
+h('اسلاید 6 — دموی زنده', 13)
+show('چهار کارت: Elderly ← Caregiver ← Family ← Admin. بعد از گفتن این جمله، با Alt+Tab به emulator بروید.')
+say('Now I will show you the application running live. I will follow one story through the four users: '
+    'an elderly user, Layla, asks for help and sends an emergency alert; a caregiver accepts and completes her request; '
+    'her daughter, as the family member, receives the alert and follows her wellbeing; and finally the administrator. '
+    'The app is connected to the online server, so this is the same version that the users tested.')
+
+# ================================================================ demo
+h('۴. دموی زندهٔ اپ، قدم‌به‌قدم', new_page=True)
+fa('قانون کلی: اول دکمه را بزنید، صبر کنید صفحه باز شود، بعد حرف بزنید. آرام کار کنید تا استادها ببینند کجا را می‌زنید. '
+   'اسم کاربرها در عکس‌ها ممکن است با اکانت‌های شما فرق کند؛ صفحه‌ها همین‌ها هستند.', bold=True)
+
+h('۴.۱ صفحهٔ ورود و ثبت‌نام (۱ دقیقه)', 13)
+shots(['s1-app-login.png', 's1-app-register-role.png', 's1-app-register-form.png'])
+show('صفحهٔ ورود را نشان دهید.')
+say('This is the login screen. All four users use the same app, and after login each user sees only the screens of their own role. '
+    'Users can log in with their email, their phone number or their username, because many elderly people do not remember their email. '
+    'If they forget the password, Forgot your password sends a code to their email.')
+step(1, 'روی Create an account بزنید.')
+show('صفحهٔ «Who are you?» با سه نقش.')
+say('A new user first chooses who they are: an elderly user, a caregiver or a family member. '
+    'There is no administrator here: administrator accounts are created only by the developer, for security.')
+step(2, 'روی Caregiver بزنید تا فرم را ببینند، کمی پایین بروید (ثبت‌نام نکنید).')
+say('A caregiver also enters their years of experience and their specialization. A caregiver cannot receive any request '
+    'until the administrator checks and approves the account. I will show this approval at the end.')
+step(3, 'با دکمهٔ برگشت به صفحهٔ ورود برگردید و با layla.h وارد شوید (Log In).')
+
+h('۴.۲ سالمند: صفحهٔ اصلی، حال امروز، بلندگو (۱ دقیقه)', 13)
+shots(['s1-app-elderly-home.png', 's3-app-notifications.png'])
+show('صفحهٔ اصلی سالمند: دکمهٔ قرمز Emergency Alert، سؤال «How do you feel today?» و دکمه‌های Quick actions.')
+say('This is the home screen of the elderly user. It was designed for older people: large buttons, a picture on every button, '
+    'short words and strong colours. At the top is the emergency button, and below are the quick actions.')
+step(1, 'زیر «How do you feel today?» روی یکی بزنید (مثلاً Okay).')
+say('Every day the app asks: how do you feel today? She answers with one tap: good, okay or not well. '
+    'Her family sees the answer, and it is also used in the wellbeing score that I will show later.')
+step(2, 'روی دکمهٔ بلندگو (🔊) یکی از ردیف‌ها بزنید و بگذارید بخواند.')
+say('Many older people have weak eyesight, so most screens have a speaker button that reads the text aloud. '
+    'Forms and chat also accept voice typing, so she can speak instead of type.')
+step(3, '(اختیاری) زنگوله بالای صفحه را بزنید و Notifications را نشان دهید، بعد برگردید.')
+
+h('۴.۳ سالمند: درخواست خدمت و پیشنهاد AI مراقب (۳ دقیقه — مهم‌ترین قسمت)', 13)
+shots(['s2-app-request-form.png', 's2-app-summary.png', 's2-app-recommendations.png'])
+step(1, 'روی Request Service بزنید.')
+say('Now Layla needs help at home, so she requests a service. She chooses what kind of help she needs, the day, the time and how long. '
+    'Her address is filled in from her profile, and she can add a note for the caregiver.')
+step(2, 'نوع کمک را انتخاب کنید، روز (Today یا Tomorrow)، ساعت و مدت را بزنید. اگر خواستید در Note بنویسید یا با میکروفون بگویید.')
+step(3, 'روی Find a caregiver بزنید.')
+show('صفحهٔ «Is this right?» — خلاصهٔ درخواست.')
+say('Before sending, the app shows a summary and asks: is this right? This prevents mistakes, which is important for elderly users.')
+step(4, 'روی Yes, send بزنید.')
+show('صفحهٔ «Recommended caregivers»: کارت‌ها با Score، فاصله (km)، ستاره و سال تجربه. «Best match» بالای اولی است. روی همین صفحه بمانید و توضیح دهید.')
+say('This is the AI part of the project: the caregiver recommendation. It works in two steps.')
+say('First, it filters: it keeps only caregivers who are approved by the administrator, who are available, who are free at that time, '
+    'and who are within ten kilometres of her address. The distance is calculated from the GPS location with the Haversine formula.')
+say('Second, it scores each caregiver from zero to one hundred: distance counts for about forty-three percent, the rating for thirty-six percent, '
+    'and experience for twenty-one percent. These weights come from the priorities in my FYP 1 survey. '
+    'The best match is shown first, and she can see why: the distance, the stars and the years of experience.')
+say('The recommendation is explainable: the elderly user and her family can understand why a caregiver is suggested. '
+    'If the chosen caregiver declines or does not answer in time, the request is forwarded automatically to the next caregiver in the list.')
+step(5, 'روی Listen یکی از کارت‌ها بزنید تا بخواند (اختیاری)، بعد روی دکمهٔ Choose زیر مراقب اول (demo.shilan) بزنید و در پنجرهٔ تأیید، تأیید کنید.')
+say('She chooses the caregiver, and the caregiver gets a notification immediately.')
+step(6, 'به صفحهٔ اصلی برگردید و My Requests را باز کنید.')
+shots(['s2-app-my-requests.png', 's2-app-request-waiting.png'])
+say('In My Requests she can follow the status of each request: waiting for the caregiver, accepted, in progress or completed.')
+
+h('۴.۴ سالمند: دارو (۱ دقیقه)', 13)
+shots(['s3-app-med-list.png', 's3-app-med-form.png', 's3-app-med-fullscreen.png'])
+step(1, 'به صفحهٔ اصلی برگردید و روی Medication بزنید.')
+say('Here she manages her medicines. Each medicine has the amount, how to take it, and the times of the day.')
+step(2, '(اختیاری) روی Add a medicine بزنید، فرم را نشان دهید و برگردید (یا Save کنید).')
+say('At each time the phone shows a full-screen reminder, even without internet, with two buttons: I took it, or snooze for fifteen minutes. '
+    'If she misses a dose, her family receives a notification. Her family, and her caregiver during a service, can also manage her medicines.')
+
+h('۴.۵ سالمند: My Health — فشار خون و قند (۱ دقیقه)', 13)
+shots(['cr41-app-my-health.png', 'cr41-app-add-reading.png', 'cr41-app-chart.png'])
+step(1, 'به صفحهٔ اصلی برگردید و روی My Health بزنید.')
+say('In My Health she records her blood pressure and blood sugar after she measures them.')
+step(2, 'روی Add کنار Blood pressure بزنید، یک عدد وارد و Save کنید (یا فقط فرم را نشان دهید). بعد نمودار را نشان دهید.')
+say('A reading outside the normal range is marked in red, and the chart shows the last thirty days. '
+    'Her family can see these readings too, and abnormal readings are part of the wellbeing score.')
+
+h('۴.۶ سالمند: چت (نیم دقیقه)', 13)
+shots(['s3-app-chat-contacts.png', 's3-app-chat-elderly.png'])
+step(1, 'روی Chat بزنید، یک نفر (dilan.h یا مراقب) را باز کنید و یک پیام کوتاه بفرستید.')
+say('Chat works in real time with Socket.IO. She can talk with her family and with her caregiver, by typing or by voice, '
+    'and the speaker button reads the messages aloud.')
+
+h('۴.۷ سالمند: SOS (۱.۵ دقیقه — مهم)', 13)
+shots(['s3-app-sos-confirm.png', 's3-app-sos-sent.png', 'cr40-app-offline-sms.png'])
+step(1, 'به صفحهٔ اصلی برگردید و روی دکمهٔ قرمز Emergency Alert بزنید.')
+say('Now the most important feature: the emergency alert.')
+step(2, 'دکمهٔ SOS را ۳ ثانیه نگه دارید تا پر شود.')
+say('She has to press and hold the button for three seconds. This prevents false alarms if she touches it by accident.')
+show('صفحهٔ تأیید ارسال SOS و لیست کسانی که خبر شدند.')
+say('The alert is sent immediately to her family members and her caregiver, with her GPS location. In my tests the server delivered it '
+    'in about one tenth of a second. The screen tells her who has been notified, so she knows help is coming.')
+say('If there is no internet, the app sends a text message with her location to her emergency contact instead. '
+    'And if it was a mistake, she can cancel the alert.')
+step(3, 'هشدار را cancel نکنید؛ Log out کنید (آیکون آدم بالای صفحه ← Log out) تا در قسمت خانواده نشانش دهید.')
+
+h('۴.۸ مراقب: پذیرفتن و انجام خدمت (۲ دقیقه)', 13)
+shots(['s1-app-caregiver-home.png', 's2-app-availability.png', 's2-app-caregiver-offers.png'])
+step(1, 'با demo.shilan وارد شوید.')
+say('Now I log in as the caregiver. Her home screen shows her rating, her experience and whether she is available.')
+step(2, 'روی Availability بزنید و نشان دهید روشن (On) است، بعد برگردید.')
+say('She can turn her availability on or off. Only available caregivers are recommended by the AI. '
+    'Her location is used only to find requests near her.')
+step(3, 'روی New Requests بزنید و درخواست layla.h را باز کنید.')
+shots(['s2-app-caregiver-offer-detail.png', 's2-app-accepted.png', 's2-app-in-progress.png'])
+say('Here is the request from Layla: the type of help, the time, the address, the distance and her note. '
+    'She has a limited time to answer; if she does not, the request moves to the next caregiver.')
+step(4, 'روی Accept بزنید.')
+say('She accepts, and Layla and her family are notified.')
+step(5, 'My Schedule را باز کنید، درخواست را باز کنید، Start service و بعد Complete service را بزنید.')
+say('When she arrives she taps Start service, and when she finishes, Complete service. Each step updates the status for the elderly user and her family. '
+    'During the service the caregiver can also see the medicines of the person she is caring for.')
+say('After the service is completed, the elderly user rates the caregiver from one to five stars, '
+    'and this rating is used by the AI the next time.')
+step(6, 'Log out کنید.')
+
+h('۴.۹ خانواده: هشدار SOS، داشبورد، wellbeing (۲.۵ دقیقه — مهم)', 13)
+shots(['s3-app-sos-banner-family.png', 's3-app-sos-alert.png', 's3-app-sos-handled.png'])
+step(1, 'با dilan.h وارد شوید.')
+show('بنر قرمز SOS بالای صفحه.')
+say('Now I am the family member, Layla\'s daughter. The SOS alert from her mother is at the top of the screen, '
+    'and she also received a push notification on her phone.')
+step(2, 'روی بنر قرمز بزنید.')
+say('She can see when the alert was sent and where her mother is; the location opens in Maps, and she can call her mother directly.')
+step(3, 'روی Mark as handled بزنید و در پنجره Yes, handled را بزنید.')
+say('When someone takes care of it, they mark the alert as handled, so the rest of the family knows that someone is already helping.')
+step(4, 'به صفحهٔ اصلی برگردید و روی layla.h بزنید تا داشبوردش باز شود.')
+shots(['s4-app-family-dashboard.png', 'cr39-app-wellbeing.png', 'cr41-app-family-health.png'])
+say('This is the family dashboard. In one screen she sees how her mother feels today, which medicines she has taken, '
+    'her service requests, and her latest blood pressure and sugar readings.')
+step(5, 'روی قسمت Wellbeing بمانید (یا بازش کنید) و دلیل‌ها را نشان دهید.')
+say('This is the second AI feature: the wellbeing score. It looks at the signals the app already collects, the way a careful relative would: '
+    'her mood, missed medicines, SOS alerts, whether she has stopped using the app, and abnormal health readings. '
+    'It combines them into a score from zero to one hundred, with three levels: low, keep an eye, and high.')
+say('The important part is that it explains itself. It does not only show a number; it tells the family why, '
+    'for example: she missed two of six medicine doses in the last three days. '
     'It is an early warning for the family, not a medical diagnosis. The family is also alerted when there has been no news from her for too long.')
+step(6, '(اختیاری) My Family / Link Elderly را نشان دهید و بگویید چطور لینک می‌شوند.')
+say('To follow a relative, the family member sends a link request with the relative\'s username or phone number, '
+    'and the elderly user must accept it. This protects her privacy.')
+step(7, 'Log out کنید.')
 
-h('هـ) ادمین (admin)', 13)
-step(1, 'با admin وارد شوید ← Pending ← مراقب جدید را باز کنید و Approve بزنید.')
-say('Finally the administrator. New caregivers wait here until the administrator checks their details and approves or rejects them with a reason.')
-step(2, 'Users و Requests را نشان دهید (فیلتر وضعیت).')
-say('The administrator can also manage users and follow every service request and its status. That is the whole application. I will now show the test results.')
-step(3, 'برگردید به PowerPoint، اسلاید 7.')
+h('۴.۱۰ ادمین (۱ دقیقه)', 13)
+shots(['s1-app-admin-pending.png', 's1-app-admin-users.png', 's4-app-admin-requests.png'])
+step(1, 'با admin وارد شوید.')
+say('Finally, the administrator.')
+step(2, 'تب Pending را باز کنید، مراقب جدید (demo.newcarer) را باز کنید و Approve Caregiver را بزنید.')
+say('New caregivers wait here. The administrator checks their details and approves them, or rejects them with a reason. '
+    'Only after approval can the caregiver receive requests. This keeps the elderly users safe.')
+step(3, 'تب Users را نشان دهید (جستجو/فیلتر).')
+say('The administrator can search all users, see their details, and deactivate an account if needed.')
+step(4, 'تب Requests را نشان دهید و یک درخواست را باز کنید.')
+say('And the administrator can follow every service request and its full history. '
+    'That was the whole application. Now I will go back to the slides for the testing results.')
+step(5, 'با Alt+Tab به PowerPoint برگردید و اسلاید 7 را بیاورید.')
+
+# ================================================================ slides 7-9
+h('۵. اسلایدهای پایانی', new_page=True)
+
+h('اسلاید 7 — نتیجهٔ تست‌ها', 13)
+show('چهار عدد بزرگ سمت چپ، نمودار سه گروه سمت راست، و کارت Performance پایین.')
+say('I tested the system at several levels. First, user acceptance testing with twenty-one real users: seven elderly people, '
+    'eight family members and six caregivers. Eighty-three point three percent of the tasks were completed without any help, '
+    'and every task was completed in the end. The target was eighty percent. As the chart shows, elderly users did best, with eighty-seven percent.')
+say('The participants also filled in the System Usability Scale. The mean score was eighty-two point one; the target was sixty-eight, '
+    'and above eighty is considered excellent.')
+say('For functional testing, I designed eighty-eight black-box test cases with equivalence partitioning and boundary value analysis, '
+    'and all eighty-eight passed. There are also three hundred and forty-seven automated tests: two hundred and sixty-one on the back end '
+    'and eighty-six on Android, and they all pass.')
+say('For performance, the slowest request took seventy-two milliseconds, the SOS was delivered within one hundred and eight milliseconds, '
+    'and fifty concurrent users sent one thousand requests with no errors.')
+
+h('اسلاید 8 — محدودیت‌ها و کارهای آینده', 13)
+show('دو کارت: Limitations سمت چپ، Future work سمت راست.')
+say('The project has some limitations. The AI is rule-based: the weights are set by design, not learned from data, '
+    'because there was no real data to train a model. The wellbeing score is an early warning, not a medical diagnosis. '
+    'The app is Android only and in English only. When the SOS is sent by SMS, the app cannot confirm that it was delivered. '
+    'And the user test had twenty-one users over two days, without an administrator.')
+say('For future work: compare the rules with machine learning once real data exists, add fall detection and readings from health devices, '
+    'build an iOS version and add Kurdish and Arabic, add video calls with family and caregivers, and payment for care services.')
+
+h('اسلاید 9 — تشکر', 13)
+show('Thank you و لینک GitHub و ویدیو.')
+say('To conclude: ELDERA brings care, safety and company for older people into one application, and it met all its acceptance criteria. '
+    'I would like to thank my supervisor, Mr. Sasan Sarbast, for his guidance, and all the participants who tested the app. '
+    'The code, the APK and the demo video are available at these links. Thank you for listening; I am happy to answer your questions.')
+fa('بعد از این، ساکت شوید و منتظر سؤال بمانید. برای جواب، اسلاید Backup مربوط را بیاورید (پایین را ببینید). '
+   'برای پریدن به یک اسلاید در حالت Slide Show: شمارهٔ اسلاید را تایپ کنید و Enter بزنید (مثلاً 11 Enter).')
+
+h('اسلایدهای Backup (فقط اگر پرسیدند)', 13)
+t = d.add_table(rows=1, cols=2); t.style = 'Light Grid Accent 3'
+t._tbl.tblPr.append(OxmlElement('w:bidiVisual'))
+t.rows[0].cells[0].text = 'اسلاید'; t.rows[0].cells[1].text = 'برای کدام سؤال'
+for a, b in [('10', 'use case diagram، include / extend'), ('11', 'sequence diagram درخواست خدمت (UC005)'),
+             ('12', 'sequence diagram SOS (UC003)'), ('13', 'معماری سیستم'), ('14', 'دیتابیس (ERD، 16 جدول)'),
+             ('15', 'فرمول دو مدل AI')]:
+    r = t.add_row().cells; r[0].text, r[1].text = a, b
+for row in t.rows:
+    for c in row.cells:
+        for p in c.paragraphs:
+            rtl(p)
 
 # ---------------------------------------------------------------- problems
-h('۴. اگر چیزی خراب شد')
+h('۶. اگر چیزی خراب شد', new_page=True)
 for a, b in [('اپ «Cannot reach the ELDERA server» می‌گوید', 'اینترنت را چک کنید و Try again بزنید. سرور آنلاین گاهی چند ثانیه طول می‌کشد. اگر نشد: بگویید «the online server is not responding, I will show the same flow in my recorded demo» و ویدیو را از همان قسمت پخش کنید.'),
              ('Emulator هنگ کرد', 'emulator را ببندید و از Android Studio دوباره (Cold Boot) روشن کنید؛ تا آن موقع اسلایدهای نتیجه را ارائه دهید.'),
              ('لیست مراقب پیشنهادی خالی بود', 'یعنی هیچ مراقب آزاد/نزدیک در آن ساعت نیست. ساعت دیگری انتخاب کنید یا در اکانت مراقب Availability را روشن کنید. این را هم می‌توانید مثبت توضیح دهید: «the filter works: no caregiver is free at that time».'),
@@ -174,7 +388,7 @@ for a, b in [('اپ «Cannot reach the ELDERA server» می‌گوید', 'این
     fa('• ' + a, bold=True); fa(b)
 
 # ---------------------------------------------------------------- Q&A
-h('۵. سؤال‌های احتمالی و جواب‌ها')
+h('۷. سؤال‌های احتمالی و جواب‌ها', new_page=True)
 fa('در FYP 1 درباره use case، sequence diagram و SRS پرسیدند؛ این‌ها اول آمده‌اند. برای جواب دادن، اسلاید Backup مربوط را نشان دهید (اسلاید 10 تا 15). '
    'جواب‌ها کوتاه و به انگلیسی است.')
 
