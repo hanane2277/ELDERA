@@ -252,7 +252,7 @@ say('Now the most important feature: the emergency alert.')
 step(2, 'دکمهٔ SOS را ۳ ثانیه نگه دارید تا پر شود.')
 say('She has to press and hold the button for three seconds. This prevents false alarms if she touches it by accident.')
 show('صفحهٔ تأیید ارسال SOS و لیست کسانی که خبر شدند.')
-say('The alert is sent immediately to her family members and her caregiver, with her GPS location. In my tests the server delivered it '
+say('The alert is sent immediately to her family members, her current caregiver and available caregivers nearby, with her GPS location. In my tests the server delivered it '
     'in about one tenth of a second. The screen tells her who has been notified, so she knows help is coming.')
 say('If there is no internet, the app sends a text message with her location to her emergency contact instead. '
     'And if it was a mistake, she can cancel the alert.')
@@ -458,5 +458,122 @@ qa('How is the system secured?',
 qa('What would you do next, or do differently?',
    'Fall detection with the phone sensors and readings from connected health devices, an iOS version, Kurdish and Arabic, video calls, '
    'payment for services, and comparing the AI rules with machine learning once there is real data. I would also test with more users over a longer time, including administrators.')
+
+# ---------------------------------------------------------------- questions about the app itself
+h('سؤال‌های مربوط به خود اپ (موقع یا بعد از دمو)', 14, new_page=True)
+fa('این سؤال‌ها معمولاً وسط دمو یا بعدش پرسیده می‌شوند: «اگر فلان اتفاق بیفتد چه می‌شود؟». جواب‌ها از کد خود اپ گرفته شده است.')
+
+h('درخواست خدمت و مراقب', 13)
+qa('What happens if the caregiver does not answer the request?',
+   'Each offer has a time limit of thirty minutes. If the caregiver does not answer, or declines, the server forwards the request '
+   'automatically to the next caregiver in the stored top-five list. If nobody is left, the elderly user is told that no caregiver is available.')
+qa('What if no caregiver is available?',
+   'The app says that no caregiver is free near her at that time and suggests choosing another time. Nothing is sent to anybody.')
+qa('Can two elderly users book the same caregiver at the same time?',
+   'The recommendation removes caregivers who are already booked at an overlapping time, so a busy caregiver is not offered. '
+   'The server also uses status checks so that one request can never be accepted by two caregivers.')
+qa('How do you know the caregiver\'s location?',
+   'When the caregiver turns on availability, the phone sends the GPS location; it is used only to calculate the distance to requests. '
+   'The elderly user\'s address location is taken when she makes the request.')
+qa('How do you make sure a caregiver is trustworthy?',
+   'A caregiver cannot receive requests until the administrator checks the account and approves it. After each service the elderly user rates '
+   'the caregiver, and the rating affects future recommendations. In a real deployment the administrator would also check documents such as certificates.')
+qa('What is the difference between Request Service and Companionship?',
+   'Request Service is for practical help, such as home care, shopping or a hospital visit. Companionship is for someone to spend time with her, '
+   'to reduce loneliness. Both use the same AI recommendation.')
+qa('Can the elderly user cancel a request?',
+   'Yes, before the service starts. After the caregiver starts the service it cannot be cancelled from the app.')
+
+h('SOS', 13)
+qa('What if she presses SOS by mistake?',
+   'She has to hold the button for three seconds, so a light touch does nothing. If it was still a mistake, she taps "Yes, I am safe" '
+   'and everybody who was alerted is told that the alert was cancelled.')
+qa('Who receives the SOS?',
+   'Three groups: the caregiver working with her now, approved and available caregivers within ten kilometres, and all her approved family members. '
+   'They get a push notification and a red banner in the app with her location, and the elderly user sees the list of who was told.')
+qa('What if there is no internet?',
+   'The app sends a text message with her location to the emergency contact in her profile, using the phone\'s SIM card. '
+   'If there is no mobile network either, no alert can leave the phone; that is stated as a limitation.')
+qa('Why not call an ambulance automatically?',
+   'Calling emergency services automatically could cause false calls, and the numbers differ by country. The family decides; '
+   'the alert screen has a button to call the elderly user or the emergency contact directly.')
+
+h('دارو و سلامتی', 13)
+qa('Do medicine reminders work without internet?',
+   'Yes. The reminders are scheduled on the phone with Android AlarmManager, so they ring even offline, and they are set again after the phone restarts. '
+   'The result of each dose is queued and sent to the server when the internet comes back.')
+qa('How does the app know a dose was missed?',
+   'At the time, a reminder appears with "Taken" or "Snooze 15 min". If there is no answer for fifteen minutes, a second reminder appears; '
+   'if there is still no answer after another fifteen minutes, the dose is marked as missed and her family is notified.')
+qa('Who can add medicines?',
+   'The elderly user, an approved family member, and a caregiver who has an active request with her. Other users cannot see or change them.')
+qa('What are the normal ranges for blood pressure and sugar?',
+   'Blood pressure is high from 140 over 90 and low below 90 over 60. Blood sugar is low below 70, and high above 130 fasting, '
+   'above 180 after a meal, or above 200 at a random time. An abnormal reading notifies the family and counts in the wellbeing score.')
+qa('Is the app giving medical advice?',
+   'No. It only records readings and marks them as low, normal or high using common reference ranges. It does not diagnose or suggest treatment.')
+
+h('خانواده و wellbeing', 13)
+qa('How is a family member linked to an elderly user?',
+   'The family member sends a link request with the elderly user\'s username or phone number and the relationship. '
+   'The elderly user must accept it; until then the family member cannot see anything. She can remove the link later.')
+qa('Can an elderly user have more than one family member?',
+   'Yes. Several family members can be linked, and they all receive the alerts and see the dashboard.')
+qa('What is the "no news" alert?',
+   'If by midday the elderly user has not answered the mood question and has not used the app since midnight, her family gets one alert that day, '
+   'so they can call her.')
+qa('How often is the wellbeing score calculated?',
+   'The server checks every fifteen minutes. When the level becomes high, the family receives a notification with the reasons.')
+qa('What if the elderly user does not use the app at all?',
+   'Then the no-news alert and the inactivity factor of the wellbeing score warn the family. That is exactly the situation the family needs to know about.')
+
+h('طراحی برای سالمند (accessibility)', 13)
+qa('How did you make the app easy for elderly people?',
+   'Large text and buttons, a picture on every option, short words, high contrast, a speaker button that reads the text aloud, voice typing, '
+   'a confirmation summary before sending, and the most important action, SOS, always at the top of the home screen. '
+   'In the user test, elderly users completed eighty-seven percent of the tasks without help, the highest of the three groups.')
+qa('What if the elderly user cannot use a smartphone at all?',
+   'A family member can still manage her medicines and follow her care from their own phone, but she would need at least the SOS button and reminders. '
+   'For people who cannot use a phone at all, a wearable device would be future work.')
+
+h('فنی و امنیت', 13)
+qa('How does the app communicate with the server?',
+   'Through a REST API over HTTPS using Retrofit, with a JWT token in each request. Chat and live updates such as the SOS banner use Socket.IO, '
+   'and notifications when the app is closed use Firebase Cloud Messaging.')
+qa('What is the architecture of the Android app?',
+   'MVVM: the screens are written in Jetpack Compose, each screen has a ViewModel that holds its state, and repositories talk to the API. '
+   'A simple dependency container creates these objects. This separation made the ViewModels easy to unit-test.')
+qa('Where is the data stored, and where is the server?',
+   'In a MySQL database with sixteen tables. The API and the database run on Railway, a cloud platform, so the app works on any phone with internet. '
+   'For development they run in Docker on my laptop.')
+qa('How are passwords protected?',
+   'They are never stored in plain text: they are hashed with bcrypt. Login is limited to ten attempts in fifteen minutes to stop guessing, '
+   'and a reset code is sent by e-mail and is valid for fifteen minutes.')
+qa('How long does a login last?',
+   'The JWT token is valid for seven days, so elderly users do not have to log in every day. Logging out removes the token from the phone.')
+qa('Can a family member see another family\'s data?',
+   'No. Every API route checks the role and the relationship: for example, a family member can only read data of an elderly user who accepted the link. '
+   'I tested this: all unauthorised requests were refused with an error.')
+qa('What about privacy laws, such as personal data protection?',
+   'The app collects only the data it needs, location is used only for SOS and distance, family access needs the elderly user\'s consent, '
+   'and passwords are hashed. A full legal review, for example against the Malaysian PDPA, would be needed before a real launch.')
+qa('What happens if the server is down?',
+   'Medicine reminders still work, because they are on the phone, and SOS falls back to SMS. Other features show "Cannot reach the ELDERA server" '
+   'with a Try again button. During the availability test, the server answered all 120 checks.')
+qa('Can the system handle many users?',
+   'In the load test fifty users at the same time sent one thousand requests with no errors, and the slowest took seventy-two milliseconds. '
+   'For many more users the API can be run on several servers, because it keeps no state in memory except the live socket connections.')
+
+h('دربارهٔ کار خودتان', 13)
+qa('What was the most difficult part?',
+   'Making the app really usable for elderly people. The first design was too complex, so I redesigned the screens with larger buttons, pictures '
+   'and read-aloud. Technically, the hardest part was the reminders that must work offline and the automatic forwarding of requests.')
+qa('What did you change after FYP 1?',
+   'I added eight use cases that were missing, for example nobody could create a medicine schedule or set a rating, and I turned availability '
+   'from a weight into a filter in the AI. All the changes are recorded as change requests with the reason.')
+qa('Is the app ready for real users?',
+   'It is a working release, tested by twenty-one real users and available as an APK. Before a public launch it would need a longer field test, '
+   'a legal review of privacy, and checking caregiver documents.')
+
 
 d.save(sys.argv[1]); print('saved')
