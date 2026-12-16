@@ -65,9 +65,19 @@ MEETINGS = [
                    'abstract and PSM 2 forms prepared; demonstration video recorded on the emulator.',
      'Submit the final report and attend the PSM 2 presentation.'),
 ]
-SUPERVISOR = {4: 'Written review of the full report: correct the date and objective numbering, add figure and table references, '
-                 'simplify the use case diagram, add acceptance criteria, test the non-functional requirements, keep the '
-                 'thesis, SRS, SDD and STD in one file.'}
+SUPERVISOR = {
+    0: 'Sprint 1 accepted. Keep the user stories and acceptance criteria of each use case up to date, and record the test '
+       'results of every Sprint.',
+    1: 'Recommendation works as planned. Explain the ranking rules (distance, rating, experience) clearly in the report and '
+       'keep the interface simple for elderly users.',
+    2: 'Good progress. Prepare the SRS and SDD version 2.0, and plan the user acceptance test with real elderly users, family '
+       'members and caregivers.',
+    3: 'Include the UAT results and the SUS score in Chapter 5. Send the full report (thesis with SRS, SDD and STD) for review.',
+    4: 'Written review of the full report: correct the date and objective numbering, add figure and table references, '
+       'simplify the use case diagram, add acceptance criteria, test the non-functional requirements, keep the '
+       'thesis, SRS, SDD and STD in one file.',
+    5: 'Corrections checked. Complete the PSM 2 forms and the video, and prepare for the presentation.',
+}
 
 body = d.element.body
 W = '{http://schemas.openxmlformats.org/wordprocessingml/2006/main}'
@@ -95,7 +105,7 @@ tables = [Table(t, d._body) for t in body.iter(W + 'tbl') if 'Meeting:' in ''.jo
 for k, (tb, (date, work, plan)) in enumerate(zip(tables, MEETINGS)):
     write(tb.rows[0].cells[1], [f': {date}      Meeting: {k + 1}   (by phone / chat)'])
     write(tb.rows[1].cells[1], [': ' + work])
-    write(tb.rows[2].cells[1], [': ' + SUPERVISOR.get(k, '')] + [''] * 6)
+    write(tb.rows[2].cells[1], [': ' + SUPERVISOR.get(k, '')] + [''] * 3)
     write(tb.rows[3].cells[1], [': ' + plan])
 # every meeting on its own page; semester and type filled in
 from docx.oxml import OxmlElement
