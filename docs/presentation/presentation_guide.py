@@ -94,13 +94,13 @@ fa('لازم نیست متن را کلمه‌به‌کلمه حفظ کنید؛ �
    'همین متن اسلایدها در Notes پایین هر اسلاید در PowerPoint هم هست (در Presenter View فقط خودتان می‌بینید).')
 
 # ================================================================ timing
-h('۱. زمان‌بندی (حدود ۲۰ دقیقه + سؤال)')
+h('۱. زمان‌بندی (حدود ۱۹ دقیقه + سؤال؛ بیشتر وقت برای FYP 2)')
 t = d.add_table(rows=1, cols=3); t.style = 'Light Grid Accent 3'
 t._tbl.tblPr.append(OxmlElement('w:bidiVisual'))
 for c, x in zip(t.rows[0].cells, ['زمان', 'چه چیزی', 'کجا']):
     c.text = x
-for a, b, c in [('۴ دقیقه', 'مقدمه و خلاصهٔ FYP 1', 'اسلاید 1 تا 5'),
-                ('۱۲ دقیقه', 'دموی زندهٔ اپ: سالمند ← مراقب ← خانواده ← ادمین', 'اسلاید 6، بعد emulator'),
+for a, b, c in [('۲ دقیقه', 'مقدمه و خلاصهٔ کوتاه FYP 1', 'اسلاید 1 تا 5'),
+                ('۱۴ دقیقه', 'دموی زندهٔ اپ: سالمند ← مراقب ← خانواده ← ادمین', 'اسلاید 6، بعد emulator'),
                 ('۳ دقیقه', 'نتیجهٔ تست‌ها، محدودیت‌ها و کارهای آینده، تشکر', 'اسلاید 7 تا 9'),
                 ('باقی وقت', 'سؤال و جواب', 'اسلایدهای Backup 10 تا 15')]:
     r = t.add_row().cells; r[0].text, r[1].text, r[2].text = a, b, c
@@ -130,48 +130,33 @@ step(4, 'نوتیفیکیشن‌های ویندوز و برنامه‌های د�
 # ================================================================ slides 1-6
 h('۳. اسلایدهای مقدمه (FYP 1)', new_page=True)
 
-h('اسلاید 1 — عنوان', 13)
-show('اسم پروژه ELDERA، اسم شما، شمارهٔ دانشجویی، سوپروایزر.')
-say('Good morning, and thank you for being here. My name is Hanane Mohsen Molla Mirzaie, and my Final Year Project is ELDERA, '
-    'a smart elderly care system using AI. My supervisor is Mr. Sasan Sarbast. '
-    'I will start with a short summary of what I did in FYP 1, then I will show you the application running live, '
-    'and at the end I will present the testing results, the limitations and the future work.')
+fa('مقدمه کوتاه است (حدود ۲ دقیقه برای ۵ اسلاید) تا بیشتر وقت برای FYP 2 و دمو بماند. روی هر اسلاید فقط همین چند جمله را بگویید و رد شوید.', bold=True)
 
-h('اسلاید 2 — مسئله', 13)
-show('سه ردیف آیکون سمت چپ، و نمودار نتایج survey سمت راست. وقتی دربارهٔ نمودار حرف می‌زنید، با موس به دو میلهٔ بالا اشاره کنید.')
-say('First, the problem. More and more older people live alone, because their children often live far away for study or work. '
-    'They have many daily needs: taking medicines on time, getting help in an emergency, daily tasks, and company.')
-say('In FYP 1 I ran a survey with thirty respondents. As you can see in the chart, the biggest daily challenges were emergency response, '
-    'with seventy-nine percent, and managing medicines, with seventy-two percent, followed by transportation, finding a caregiver, '
-    'contacting family and loneliness.')
-say('There are apps for these needs, such as CareZone and MyTherapy for medicines, Papa for company, and Honor for caregivers, '
-    'but each app covers only one need, so a family has to use several apps. ELDERA brings all of these needs into one application.')
+h('اسلاید 1 — عنوان (۱۵ ثانیه)', 13)
+show('اسم پروژه، اسم شما، سوپروایزر.')
+say('Good morning. I am Hanane Mohsen Molla Mirzaie, and my project is ELDERA, a smart elderly care system using AI, '
+    'supervised by Mr. Sasan Sarbast. I will briefly recap FYP 1, then spend most of the time on the live application.')
 
-h('اسلاید 3 — هدف‌ها و کاربران', 13)
-show('چهار هدف سمت چپ (عدد 1 تا 4) و چهار کارت نقش سمت راست.')
-say('The project had four objectives: first, to gather the requirements from elderly people, families and caregivers; '
-    'second, to design the application and its modules, which is documented in the SRS and the SDD; '
-    'third, to develop it with Kotlin for Android, Node.js for the server and MySQL for the database, with a rule-based AI that recommends caregivers; '
-    'and fourth, to test it with functional testing and user acceptance testing.')
-say('The app has four users. The elderly user requests help, manages medicines, sends an SOS and records mood and health. '
-    'The family member follows a relative and receives alerts. The caregiver receives and completes requests. '
-    'And the administrator approves caregivers and follows all the requests.')
+h('اسلاید 2 — مسئله (۳۰ ثانیه)', 13)
+show('با موس به دو میلهٔ بالای نمودار اشاره کنید.')
+say('Many older people live alone, far from their children. In my FYP 1 survey, the biggest challenges were emergencies and medicines. '
+    'Existing apps each cover only one need, so ELDERA brings them together in one app.')
 
-h('اسلاید 4 — FYP 1: روش و طراحی', 13)
-show('سه عدد سمت چپ (28، 3، 5)، use case diagram در وسط و معماری سمت راست. نسخهٔ بزرگ این دو نمودار در اسلایدهای Backup هست.')
-say('I used the Scrum methodology. FYP 1 was Sprint 0: I gathered the requirements, wrote the product backlog and designed the system.')
-say('The requirements are described as twenty-eight use cases, each with a user story and acceptance criteria. This is the use case diagram, '
-    'with the four actors. The system has three layers: the Android app, a REST API on the server, and the MySQL database. '
-    'Then FYP 2 had four sprints to build and test it.')
+h('اسلاید 3 — هدف‌ها و کاربران (۲۰ ثانیه)', 13)
+show('چهار کارت نقش سمت راست.')
+say('The objectives were to gather the requirements, design, develop and test the app. It has four users: '
+    'the elderly user, the family member, the caregiver and the administrator.')
 
-h('اسلاید 5 — FYP 2: چهار Sprint', 13)
-show('چهار کارت Sprint بالا، و شش قابلیت جدید پایین.')
-say('In FYP 2 each sprint delivered one part. Sprint 1 built the accounts: registration, login, roles and the approval of caregivers. '
-    'Sprint 2 built the care services: requests, the AI recommendation and the rating. Sprint 3 built the safety features: SOS, medicine reminders and chat. '
-    'And Sprint 4 built the family dashboard, the administrator screens, and the release.')
-say('I also added features beyond the FYP 1 plan, based on feedback and testing: a wellbeing score that explains its reasons, '
-    'SOS by text message when there is no internet, a daily mood check-in, blood pressure and sugar records, read-aloud and voice typing for elderly users, '
-    'and an online server, so the app works on any phone.')
+h('اسلاید 4 — FYP 1 (۲۰ ثانیه)', 13)
+show('عدد 28 و use case diagram.')
+say('I used Scrum. In FYP 1, Sprint 0, I wrote the requirements as twenty-eight use cases and designed a three-layer system: '
+    'an Android app, a REST API and a MySQL database.')
+
+h('اسلاید 5 — FYP 2 (۳۰ ثانیه)', 13)
+show('چهار Sprint بالا، شش قابلیت جدید پایین.')
+say('In FYP 2 I built it in four sprints: accounts, care services, safety, and monitoring. '
+    'I also added new features beyond the plan, such as the wellbeing score, SOS by SMS without internet, and mood and health records. '
+    'Let me show you all of this in the app.')
 
 h('اسلاید 6 — دموی زنده', 13)
 show('چهار کارت: Elderly ← Caregiver ← Family ← Admin. بعد از گفتن این جمله، با Alt+Tab به emulator بروید.')
