@@ -13,6 +13,8 @@ with an explainable AI caregiver recommendation, emergency SOS alerts, medicine 
 ![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
 ![Tests](https://img.shields.io/badge/tests-435%20passing-brightgreen)
 
+[![Download APK](https://img.shields.io/badge/Download-APK%201.0.4-304711?style=for-the-badge&logo=android&logoColor=white)](https://github.com/hanane2277/ELDERA/releases/latest)
+
 <img src="docs/readme/hero.png" alt="ELDERA screens: elderly home, recommended caregivers, SOS alert, medicine reminder, wellbeing score, chat" width="100%">
 
 </div>
