@@ -129,7 +129,7 @@ def checklist_form(src, out):
     session(root)
     # tick every document that is ready: the cells after the item names get "✓ Done" with the file name
     ready = {'Thesis document': 'ELDERA_FYP2_Full_Report.docx / .pdf',
-             'Abstract': 'in the thesis document (ABSTRACT and ABSTRAK pages)',
+             'Abstract': 'ELDERA_FYP2_Abstract.pdf',
              'Short Paper': 'ELDERA_Short_Paper.docx / .pdf',
              'Manual': 'ELDERA_User_Manual.pdf and README.txt',
              'Code Booklet': 'ELDERA_Code_Booklet.pdf; source code ELDERA_source_code.zip (to SV)'}

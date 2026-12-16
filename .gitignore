@@ -38,3 +38,8 @@ captures/
 *.jks
 android/keystore.properties
 dist/
+
+# Database dumps (contain user data)
+backend/cloud/
+*.sql.gz
+*-dump.sql
